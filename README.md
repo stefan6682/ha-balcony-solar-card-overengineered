@@ -188,7 +188,7 @@ For the SolarFlow 2400 Pro, use `battery_model: zendure_2400`.
 
 ### Language
 
-The card and its visual editor are available in English and German. They use the language of your Home Assistant profile; all other languages show English. Names you enter yourself are not translated.
+The card and its visual editor are available in English, German, French, Dutch and Italian. They use the language of your Home Assistant profile; all other languages show English. Names you enter yourself are not translated.
 
 Numbers use the **Number format** set in your Home Assistant profile.
 

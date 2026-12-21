@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.4.0
+
+- New: the card and the visual editor in French, Dutch and Italian. The language of your Home Assistant profile decides; other languages still show English.
+
 ## 2.3.0
 
 - New: `short_view_below` switches to the short view while the card is narrower than the given width, for example on phones.

@@ -2,6 +2,12 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.2.1
+
+- Removed `ecoflow-powerstream-card.js`, which only loaded the new file. A dashboard resource must point to `balcony-solar-card-overengineered.js`; the card type `custom:ecoflow-powerstream-card` still works.
+- Removed `preview.html` from the repository.
+- The HACS check is skipped while the repository is private.
+
 ## 2.2.0
 
 - The visual editor groups the general options into sections: Layout, Totals at the bottom, Charts, Controls, Warnings, and Lines and moving dots. The capacity of each battery moved to Batteries.

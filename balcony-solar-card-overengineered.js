@@ -2838,7 +2838,7 @@ class BalconySolarCardEditor extends HTMLElement {
   }
 }
 
-// A second copy of the card, e.g. the old file next to the new one, must not stop it
+// A second copy of the card, e.g. loaded by two resources, must not stop it
 const define = (name, element) => {
   if (!customElements.get(name)) customElements.define(name, element);
 };

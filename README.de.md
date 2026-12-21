@@ -220,6 +220,7 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 | `show_week` | `false` | Die letzten 7 Tage anzeigen; siehe [Wochenansicht](#wochenansicht) |
 | `week_days` | `7` | `7` oder `30` Tage oder `12` Monate im Balkendiagramm zu Beginn; die Knöpfe darüber schalten um |
 | `week_collapsed` | `false` | Das Balkendiagramm beginnt eingeklappt; ein Klick auf seinen Titel öffnet es |
+| `week_output` | `false` | Auch den Ausgang des Wechselrichters im Balkendiagramm zeigen, aus der täglichen oder monatlichen Änderung von `energy_year` |
 | `compact_header` | `false` | Titel, aktuelle Solarleistung und Status in einer Zeile, mit kleinerem Titel |
 | `show_warnings` | `true` | Geräte, die Aufmerksamkeit brauchen, rot umranden; siehe [Warnungen](#warnungen) |
 | `stale_minutes` | `0` | Auch warnen, wenn kein Sensor eines Geräts so viele Minuten lang etwas gemeldet hat; `0` schaltet das aus |
@@ -436,15 +437,17 @@ Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der 
 
 ### Diagramm
 
-`show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
+`show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), den Ausgang des Wechselrichters (gestrichelt, aus `shelly_power`, sonst `ps_output`), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
 
-Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ein, ein weiterer öffnet es wieder. Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet.
+Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ein, ein weiterer öffnet es wieder. Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Wechselrichter, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet.
 
 `chart_battery: true` fügt eine Linie für die Akkus hinzu: über null, während sie Strom liefern, unter null, während sie laden. Sie zählt `battery_discharge` minus `battery_charge` und `ps_battery` zusammen, soweit eingetragen.
 
 ### Wochenansicht
 
 `show_week: true` zeigt für jeden der letzten 7 Tage Balken: Solarenergie, Netzbezug und Einspeisung. Zeige auf einen Tag, um seine Werte zu sehen. Sie verwendet die stündlichen Langzeitstatistiken der Modul-Sensoren und von `grid_power`, deshalb wächst der Balken von heute einmal pro Stunde.
+
+`week_output: true` fügt einen grünen Balken für die Energie hinzu, die der Wechselrichter geliefert hat, aus der täglichen oder monatlichen Änderung von `energy_year`, zum Beispiel der Jahresenergie der Shelly-Steckdose.
 
 Ein Klick auf den Titel klappt die Balken ein, ein weiterer öffnet sie wieder. Die Knöpfe **7 Tage**, **30 Tage** und **12 Monate** über den Balken wechseln zwischen der letzten Woche, dem letzten Monat und dem letzten Jahr mit einem Balken je Monat; `week_days: 30` oder `12` beginnt damit. Die Monate werden einmal am Tag geladen. Klicke auf einen Namen unter den Balken, um sie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit `show_chart: true` zeigt ein Klick auf einen Tag dessen Leistung im Tagesdiagramm; ein Klick auf denselben Tag, auf heute oder auf **Zurück zu heute** führt zurück. Monate lassen sich nicht im Tagesdiagramm öffnen.
 

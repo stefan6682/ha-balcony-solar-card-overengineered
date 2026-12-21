@@ -220,6 +220,7 @@ Numbers use the **Number format** set in your Home Assistant profile.
 | `show_week` | `false` | Show the last 7 days; see [Week view](#week-view) |
 | `week_days` | `7` | `7` or `30` days, or `12` months, in the bar chart at first; the buttons above it switch |
 | `week_collapsed` | `false` | The bar chart starts folded; click its title to open it |
+| `week_output` | `false` | Also show the inverter output in the bar chart, from the daily or monthly change of `energy_year` |
 | `compact_header` | `false` | Title, current solar power and status in one line, with a smaller title |
 | `show_warnings` | `true` | Mark devices that need attention with a red border; see [Warnings](#warnings) |
 | `stale_minutes` | `0` | Also warn when no sensor of a device has reported for this many minutes; `0` turns it off |
@@ -436,15 +437,17 @@ With four totals, the normal layout puts them in two rows of two and the short v
 
 ### Chart
 
-`show_chart: true` shows the power since midnight: solar (all panels together), home consumption and the grid, below zero while you export. It uses the 5-minute averages that Home Assistant records, so it needs power sensors with a `state_class` and is updated every 5 minutes. A line whose sensors are missing is left out.
+`show_chart: true` shows the power since midnight: solar (all panels together), the inverter output (dashed, from `shelly_power`, otherwise `ps_output`), home consumption and the grid, below zero while you export. It uses the 5-minute averages that Home Assistant records, so it needs power sensors with a `state_class` and is updated every 5 minutes. A line whose sensors are missing is left out.
 
-Click the title, for example **Power today**, to fold the chart away, and click it again to open it. Point at the chart, or touch it on a phone, to see the values at that time. Below the chart, each name shows its power right now. Click a name to hide its line, and click it again to show it. Use ‹ and › next to the title to go back and forward one day at a time; a past day shows its solar, home consumption, from-grid and feed-in energy above the chart. Home Assistant keeps the 5-minute values for 10 days by default; older days are drawn from the hourly values.
+Click the title, for example **Power today**, to fold the chart away, and click it again to open it. Point at the chart, or touch it on a phone, to see the values at that time. Below the chart, each name shows its power right now. Click a name to hide its line, and click it again to show it. Use ‹ and › next to the title to go back and forward one day at a time; a past day shows its solar, inverter, home consumption, from-grid and feed-in energy above the chart. Home Assistant keeps the 5-minute values for 10 days by default; older days are drawn from the hourly values.
 
 `chart_battery: true` adds a line for the batteries: above zero while they supply power, below zero while they charge. It adds up `battery_discharge` minus `battery_charge` and `ps_battery`, as far as they are set.
 
 ### Week view
 
 `show_week: true` shows a bar for each of the last 7 days: solar energy, energy drawn from the grid and feed-in. Point at a day to see its values. It uses the hourly long-term statistics of the panel sensors and of `grid_power`, so today's bar grows once an hour.
+
+`week_output: true` adds a green bar for the energy the inverter delivered, from the daily or monthly change of `energy_year`, for example the yearly energy of the Shelly plug.
 
 Click the title to fold the bars away, and click it again to open them. The buttons **7 days**, **30 days** and **12 months** above the bars switch between the last week, the last month and the last year with one bar per month; `week_days: 30` or `12` starts with them. The months load once a day. Click a name below the bars to hide them, and click it again to show them. With `show_chart: true`, click a day to see its power in the day chart; click it again, today, or **Back to today** to return. Months cannot be opened in the day chart.
 

@@ -359,7 +359,7 @@ Im normalen Layout stehen die Verbraucher mit dem höchsten Verbrauch unter dem 
 
 #### Nicht erfasster Verbrauch
 
-`show_untracked: true` fügt einen weiteren Verbraucher hinzu für alles, was deine Verbraucher nicht abdecken. Er zeigt den Hausverbrauch minus die Leistung aller Verbraucher. Die Summe unter **Verbraucher** entspricht dann dem Hausverbrauch. Den Namen änderst du mit `untracked_name`.
+`show_untracked: true` fügt einen weiteren Verbraucher hinzu für alles, was deine Verbraucher nicht abdecken. Er zeigt den Hausverbrauch minus die Leistung aller Verbraucher. Die Summe unter **Verbraucher** entfällt dann, weil sie dem Hausverbrauch entspräche. Den Namen änderst du mit `untracked_name`.
 
 Dafür ist mindestens ein Verbraucher nötig. Einen Verlauf gibt es nicht, weil die Karte den Wert selbst berechnet.
 

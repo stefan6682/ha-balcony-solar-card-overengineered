@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.6.1
+
+- With `show_untracked: true`, the box **Consumers** no longer shows a total: it always equalled the home consumption.
+
 ## 2.6.0
 
 - New: click a name below the day chart to hide its line, and click again to show it. The scale fits the lines that are left. Works with the keyboard too (Enter or Space).

@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.6.0";
+const VERSION = "2.6.1";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -2677,7 +2677,9 @@ class BalconySolarCard extends HTMLElement {
       .sort((a, b) => (b.power ?? -1) - (a.power ?? -1));
     const known = list.filter((x) => x.power !== null);
     const total = known.length ? known.reduce((sum, x) => sum + x.power, 0) : null;
-    this._text("consumer-total", this._watts(total));
+    // With the untracked consumption the total would only repeat the home consumption
+    const withUntracked = this._consumers.some(({ key }) => !key);
+    this._text("consumer-total", withUntracked ? "" : this._watts(total));
     const share = (power) => (this._config.show_consumer_share && home > 0 && power !== null ? Math.min(1, power / home) : null);
     const percent = (power) => (share(power) === null ? "" : ` (${this._format(Math.round(share(power) * 100))} %)`);
     this._text("consumer-list", list.map((x) => `${x.name}: ${this._watts(x.power)}${percent(x.power)}`).join("\n"));

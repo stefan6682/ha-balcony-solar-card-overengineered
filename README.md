@@ -359,7 +359,7 @@ In the normal layout the consumers stand below Home: the ones that use the most,
 
 #### Untracked consumption
 
-`show_untracked: true` adds one more consumer for everything your consumers do not cover. It is the home consumption minus the power of all consumers, and the total under **Consumers** then equals the home consumption. Change its name with `untracked_name`.
+`show_untracked: true` adds one more consumer for everything your consumers do not cover. It is the home consumption minus the power of all consumers. The total under **Consumers** is then left out, because it would equal the home consumption. Change its name with `untracked_name`.
 
 It needs at least one consumer. It has no history to open, because the card calculates it.
 

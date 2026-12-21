@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.5.0";
+const VERSION = "2.6.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -1482,12 +1482,17 @@ const STYLE = `
   .chart-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
   .chart-legend > span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .chart-legend [role="button"] { cursor: pointer; user-select: none; border-radius: 4px; }
+  .chart-legend [role="button"]:focus-visible { outline: 2px solid var(--home); outline-offset: 2px; }
+  .chart-legend .off { opacity: 0.5; }
+  .chart-legend .off > span { text-decoration: line-through; }
   .chart-legend .solar::before { background: var(--solar); }
   .chart-legend .home::before { background: var(--home); }
   .chart-legend .grid::before { background: var(--grid); }
   .chart path.battery { stroke: var(--battery); }
   .chart-legend .battery::before { background: var(--battery); }
   .chart-legend .export::before { background: var(--export); }
+  .chart-legend .off::before { background: none; box-shadow: inset 0 0 0 2px var(--muted); }
   .chart .cursor { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; display: none; }
   .day-frame { display: grid; grid-template-columns: 30px 1fr; column-gap: 6px; margin-top: 28px; }
   .day-frame .chart-plot { height: 140px; margin-top: 0; }
@@ -1681,7 +1686,7 @@ const TEMPLATE = `
         <div class="day-x"><span style="left: 0%">0:00</span><span style="left: 16.667%">4:00</span><span style="left: 33.333%">8:00</span><span style="left: 50%">12:00</span><span style="left: 66.667%">16:00</span><span style="left: 83.333%">20:00</span><span style="left: 100%">24:00</span></div>
       </div>
       <div class="chart-legend">
-        <span class="solar" id="legend-solar"><span data-t="Solar"></span><small id="now-solar"></small></span><span class="home" id="legend-home"><span data-t="Home consumption"></span><small id="now-home"></small></span><span class="battery" id="legend-battery"><span data-t="Battery"></span><small id="now-battery"></small></span><span class="grid" id="legend-grid"><span data-t="Grid"></span><small id="now-grid"></small></span>
+        <span class="solar" id="legend-solar" role="button" tabindex="0" aria-pressed="true"><span data-t="Solar"></span><small id="now-solar"></small></span><span class="home" id="legend-home" role="button" tabindex="0" aria-pressed="true"><span data-t="Home consumption"></span><small id="now-home"></small></span><span class="battery" id="legend-battery" role="button" tabindex="0" aria-pressed="true"><span data-t="Battery"></span><small id="now-battery"></small></span><span class="grid" id="legend-grid" role="button" tabindex="0" aria-pressed="true"><span data-t="Grid"></span><small id="now-grid"></small></span>
       </div>
     </div>
 
@@ -2334,6 +2339,21 @@ class BalconySolarCard extends HTMLElement {
       this._dragging = false;
       this._set("ps_load", "number", "set_value", "value", Number(load.value));
     });
+    // The names below the day chart switch their line on and off
+    this._chartOff = new Set();
+    for (const key of ["solar", "home", "battery", "grid"]) {
+      const legend = this._$(`legend-${key}`);
+      const toggle = () => {
+        if (!this._chartOff.delete(key)) this._chartOff.add(key);
+        this._renderChart();
+      };
+      legend.addEventListener("click", toggle);
+      legend.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        toggle();
+      });
+    }
     for (const [plot, point] of [["chart-plot", (ev) => this._pointChart(ev)], ["week-plot", (ev) => this._pointWeek(ev)]]) {
       this._$(plot).addEventListener("pointermove", point);
       this._$(plot).addEventListener("pointerdown", point);
@@ -2802,7 +2822,10 @@ class BalconySolarCard extends HTMLElement {
         if (series[output]) lines.home = at.map((t) => [t, Math.abs(maps[output].get(t) ?? 0) + maps[grid].get(t)]);
       }
     }
-    const values = Object.values(lines).flat().map(([, v]) => v);
+    // Lines switched off in the legend are left out, also from the scale
+    const off = this._chartOff ?? new Set();
+    const shown = Object.fromEntries(Object.entries(lines).filter(([key]) => !off.has(key)));
+    const values = Object.values(shown).flat().map(([, v]) => v);
     const max = Math.max(0, ...values);
     const min = Math.min(0, ...values);
     // About four steps of 1, 2, 2.5 or 5 times a power of ten, at least 100 W
@@ -2829,19 +2852,22 @@ class BalconySolarCard extends HTMLElement {
     ].join("");
     const live = this._chartNow();
     for (const key of ["solar", "home", "battery", "grid"]) {
-      const points = lines[key] ?? [];
+      const points = shown[key] ?? [];
       const path = points.map(([t, v]) => `${x(t)} ${y(v)}`).join(" L");
       this._$(`chart-${key}`).setAttribute("d", points.length ? `M${path}` : "");
       this._$(`chart-area-${key}`).setAttribute("d", points.length > 1
         ? `M${x(points[0][0])} ${y(0)} L${path} L${x(points[points.length - 1][0])} ${y(0)} Z` : "");
-      this._$(`legend-${key}`).hidden = !points.length;
+      const legend = this._$(`legend-${key}`);
+      legend.hidden = !lines[key]?.length;
+      legend.classList.toggle("off", off.has(key));
+      legend.setAttribute("aria-pressed", String(!off.has(key)));
       this._text(`now-${key}`, live[key] === null ? "" : this._kw(live[key]));
     }
     const zero = this._$("chart-zero");
     zero.setAttribute("y1", y(0));
     zero.setAttribute("y2", y(0));
-    this._$("chart-empty").hidden = values.length > 0;
-    this._chartData = { midnight, times, top, lines: Object.fromEntries(Object.entries(lines).map(([key, points]) => [key, new Map(points)])) };
+    this._$("chart-empty").hidden = Object.keys(lines).length > 0;
+    this._chartData = { midnight, times, top, lines: Object.fromEntries(Object.entries(shown).map(([key, points]) => [key, new Map(points)])) };
   }
 
   // The power right now, for the legend of the chart; + is power from the batteries
@@ -2890,7 +2916,7 @@ class BalconySolarCard extends HTMLElement {
       cursor.style.display = "none";
       dots.replaceChildren();
     };
-    if (!ev || !data?.times.length) return hide();
+    if (!ev || !data?.times.length || !Object.keys(data.lines).length) return hide();
     const rect = plot.getBoundingClientRect();
     const at = data.midnight + Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width)) * 864e5 - 150000;
     const time = data.times.reduce((best, t) => (Math.abs(t - at) < Math.abs(best - at) ? t : best), data.times[0]);

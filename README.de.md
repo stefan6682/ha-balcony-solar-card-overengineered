@@ -425,7 +425,7 @@ Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der 
 
 `show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
 
-Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment.
+Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen.
 
 `chart_battery: true` fügt eine Linie für die Akkus hinzu: über null, während sie Strom liefern, unter null, während sie laden. Sie zählt `battery_discharge` minus `battery_charge` und `ps_battery` zusammen, soweit eingetragen.
 

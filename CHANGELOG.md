@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.6.0
+
+- New: click a name below the day chart to hide its line, and click again to show it. The scale fits the lines that are left. Works with the keyboard too (Enter or Space).
+
 ## 2.5.0
 
 - The day chart looks like the power chart of Home Assistant: a scale in kW with grid lines, every 4 hours on the time axis, shaded areas under all lines, a dashed cursor with dots on the lines, a tip with one line per value, and the power right now next to each name below the chart.

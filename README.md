@@ -197,6 +197,7 @@ Numbers use the **Number format** set in your Home Assistant profile.
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `title` | `Solar` | Card title. If it is empty, only the status is shown at the top |
+| `show_diagram` | `true` | `false` hides the energy flow diagram; the card shows only the charts, the totals and the controls |
 | `widescreen` | `false` | Use the left-to-right layout for a double-width section |
 | `short_view` | `false` | Short view with less height: small pictures (panels to the left of their values), battery bars beside the battery when nothing is on the battery port, otherwise two in a row (numbered 1, 2, …), shorter lines and all totals in one row (two rows on narrow cards). Not with `widescreen` |
 | `short_view_below` | `0` | Switches to the short view while the card is narrower than this many pixels, for example `450` for phones. `0` turns it off. Not with `widescreen` on wide screens |

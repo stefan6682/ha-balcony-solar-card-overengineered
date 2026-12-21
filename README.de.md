@@ -197,6 +197,7 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 | Option | Standard | Bedeutung |
 | --- | --- | --- |
 | `title` | `Solar` | Titel der Karte. Ist er leer, steht oben nur der Status |
+| `show_diagram` | `true` | `false` blendet das Energiefluss-Diagramm aus; die Karte zeigt nur die Diagramme, die Summen und die Regler |
 | `widescreen` | `false` | Layout von links nach rechts für einen doppelt breiten Abschnitt |
 | `short_view` | `false` | Kurze Ansicht mit weniger Höhe: kleine Bilder (bei Modulen links neben dem Wert), Akkubalken neben dem Akku, wenn am Batterieanschluss nichts ist, sonst zu zweit in einer Reihe, kürzere Linien und alle Summen in einer Reihe (bei schmalen Karten in zwei). Nicht mit `widescreen` |
 | `short_view_below` | `0` | Wechselt in die kurze Ansicht, solange die Karte schmaler als so viele Pixel ist, zum Beispiel `450` für Handys. `0` schaltet es aus. Nicht mit `widescreen` auf breiten Bildschirmen |

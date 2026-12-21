@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.11.0
+
+- New: `show_diagram: false` hides the energy flow diagram, so the card shows only the charts, the totals and the controls. In the editor it is under Layout.
+
 ## 2.10.0
 
 - New: click the title of a chart, for example **Power today** or **Last 7 days**, to fold it away; click it again to open it. `chart_collapsed: true` and `week_collapsed: true` start with the chart folded.

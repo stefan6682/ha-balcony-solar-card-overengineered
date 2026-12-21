@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.10.0";
+const VERSION = "2.11.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -105,6 +105,7 @@ const DEFAULTS = {
   // Utility meter: + = drawn from the grid, - = exported. Home consumption = grid + PowerStream output.
   grid_power: "",
 
+  show_diagram: true, // false hides the energy flow diagram; the charts and totals stay
   widescreen: false, // left-to-right layout where the card is wide enough
   short_view: false, // normal layout with less height: small pictures, closer rows, totals in one row
   short_view_below: 0, // px; the short view also turns on while the card is narrower than this (0: off)
@@ -173,7 +174,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "week_days", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -346,6 +347,7 @@ const GERMAN = {
   "Capacity of each battery": "Kapazität je Akku",
   "Ignore flows below": "Leistungen ignorieren unter",
   Layout: "Darstellung",
+  "Show the energy flow diagram (off: only the charts and totals)": "Energiefluss-Diagramm anzeigen (aus: nur Diagramme und Summen)",
   "Short view on narrow cards below (0: off)": "Kurze Ansicht bei schmalen Karten unter (0: aus)",
   "Totals at the bottom": "Summen unten",
   Charts: "Diagramme",
@@ -541,6 +543,7 @@ const FRENCH = {
   "Capacity of each battery": "Capacité de chaque batterie",
   "Ignore flows below": "Ignorer les flux inférieurs à",
   Layout: "Disposition",
+  "Show the energy flow diagram (off: only the charts and totals)": "Afficher le schéma des flux d'énergie (désactivé : seulement les graphiques et les totaux)",
   "Short view on narrow cards below (0: off)": "Vue courte pour les cartes plus étroites que (0 : désactivé)",
   "Totals at the bottom": "Totaux en bas",
   Charts: "Graphiques",
@@ -736,6 +739,7 @@ const DUTCH = {
   "Capacity of each battery": "Capaciteit per batterij",
   "Ignore flows below": "Stromen negeren onder",
   Layout: "Weergave",
+  "Show the energy flow diagram (off: only the charts and totals)": "Energiestroomschema tonen (uit: alleen grafieken en totalen)",
   "Short view on narrow cards below (0: off)": "Korte weergave bij kaarten smaller dan (0: uit)",
   "Totals at the bottom": "Totalen onderaan",
   Charts: "Grafieken",
@@ -931,6 +935,7 @@ const ITALIAN = {
   "Capacity of each battery": "Capacità di ogni batteria",
   "Ignore flows below": "Ignora i flussi sotto",
   Layout: "Aspetto",
+  "Show the energy flow diagram (off: only the charts and totals)": "Mostra lo schema dei flussi di energia (spento: solo grafici e totali)",
   "Short view on narrow cards below (0: off)": "Vista corta per schede più strette di (0: disattivato)",
   "Totals at the bottom": "Totali in basso",
   Charts: "Grafici",
@@ -1600,6 +1605,9 @@ const STYLE = `
   .chart-step.gone { visibility: hidden; }
   .chart-sum { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .chart-sum[hidden] { display: none; }
+  /* The first block under the header needs no line above it */
+  .no-diagram #flow + .chart:not([hidden]), .no-diagram #flow + .chart[hidden] + .chart:not([hidden]),
+  .no-diagram #flow + .chart[hidden] + .chart[hidden] + .row > .energy:first-child { margin-top: 0; padding-top: 0; border-top: none; }
   .chart-fold { all: unset; cursor: pointer; border-radius: 4px; }
   .chart-fold::after { content: "▾"; display: inline-block; margin-left: 5px; transition: transform 0.2s; }
   .chart-fold:focus-visible { outline: 2px solid var(--home); outline-offset: 2px; }
@@ -1682,7 +1690,7 @@ const TEMPLATE = `
   <style>${STYLE}</style>
   <ha-card>
     <header id="header"><h2 id="title"></h2><div class="header-solar" id="header-solar"></div><div class="status" id="status"></div></header>
-    <svg viewBox="0 0 420 452">
+    <svg id="flow" viewBox="0 0 420 452">
       ${wire("f-pv1", "solar", "M62 58 V302 Q62 318 78 318 H135")}
       ${wire("f-pvn", "solar", "M210 58 V106")}
       ${wire("f-pvd", "solar", "M352 58 V106")}
@@ -1860,6 +1868,9 @@ class BalconySolarCard extends HTMLElement {
     this._$("feed-cell").hidden = !show_feed_in;
     this._$("chart").hidden = !this._config.show_chart;
     this._$("week").hidden = !this._config.show_week;
+    // Without the diagram only the header, the charts, the totals and the controls are left
+    this._$("flow").style.display = this._config.show_diagram === false ? "none" : "";
+    this.shadowRoot.querySelector("ha-card").classList.toggle("no-diagram", this._config.show_diagram === false);
     this.shadowRoot.querySelector("ha-card").classList.toggle("no-animation", this._config.animation === "off");
     this.shadowRoot.querySelector("ha-card").classList.toggle("compact-header", Boolean(this._config.compact_header));
     this.shadowRoot.querySelectorAll(".share").forEach((el) => (el.style.display = this._config.show_consumer_share ? "" : "none"));
@@ -2389,7 +2400,7 @@ class BalconySolarCard extends HTMLElement {
   }
 
   _canvas(top, width, height, maxWidth) {
-    const svg = this.shadowRoot.querySelector("svg");
+    const svg = this._$("flow");
     svg.setAttribute("viewBox", `0 ${top} ${width} ${height}`);
     svg.style.maxWidth = `${maxWidth}px`;
   }
@@ -3458,6 +3469,7 @@ const LABELS = {
   min_flow: "Ignore flows below",
   animation: "Moving dots",
   animation_full_power: "Fastest dots from",
+  show_diagram: "Show the energy flow diagram (off: only the charts and totals)",
   widescreen: "Widescreen layout (for a double-width section)",
   short_view: "Short view (less height; not with widescreen)",
   short_view_below: "Short view on narrow cards below (0: off)",
@@ -3550,6 +3562,7 @@ const section = (title, schema) => ({ type: "expandable", name: "", flatten: tru
 const SCHEMA = [
   { name: "title", selector: { text: {} } },
   section("Layout", [
+    { name: "show_diagram", selector: { boolean: {} } },
     { name: "widescreen", selector: { boolean: {} } },
     { name: "short_view", selector: { boolean: {} } },
     { name: "short_view_below", selector: { number: { min: 0, max: 1200, step: 10, mode: "box", unit_of_measurement: "px" } } },

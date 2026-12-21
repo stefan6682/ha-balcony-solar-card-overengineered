@@ -430,6 +430,8 @@ Die Karte sieht eine neue Meldung nur, wenn sich ein Wert ändert. Ein Solareing
 
 `show_grid_energy: true` und `show_feed_in: true` zeigen die heute aus dem Netz bezogene und eingespeiste Energie, aus denselben Mittelwerten von `grid_power`.
 
+Zählt dein Stromzähler die Energie auch selbst, trage `grid_energy_in` (Netzbezug, zum Beispiel `sensor.power_total_in`) und `grid_energy_out` (Einspeisung, zum Beispiel `sensor.power_total_out`) ein. Das sind Zähler in kWh mit `state_class: total_increasing`. Die Karte nimmt die heutige Energie dann von ihnen, den Zählerstand jetzt minus den um Mitternacht, statt `grid_power` aufzusummieren, und das ist genauer. Autarkie und die Balken der Wochenansicht nutzen sie auch. Bis ein Zähler einen Stand von Mitternacht hat, springt der berechnete Wert ein.
+
 Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der kurzen Ansicht in einer eigenen Reihe. Bei fünf oder sechs stehen sie in Reihen zu je drei. Das Breitbild zeigt bis zu 8 Werte in einer Reihe, zusammen mit heute, diesem Monat und diesem Jahr; bei sechs Summen bekommen sie eine eigene Reihe.
 
 ### Diagramm
@@ -489,6 +491,7 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 | `solar_power` | keine; **Solar jetzt** ist die Summe der Solareingänge. Mit ihr zeigt **Solar jetzt** diesen Sensor und öffnet bei einem Klick seinen Verlauf; ohne sie öffnet ein Klick den Sensor des einzigen Solareingangs, falls es nur einen gibt |
 | `energy_today`, `energy_month`, `energy_year` | keine; diese Summen zeigen „–“ |
 | `grid_power` | keine; Netz und Hausverbrauch zeigen „–“ |
+| `grid_energy_in`, `grid_energy_out` | die Netzenergie von heute und in der Wochenansicht wird aus `grid_power` aufsummiert |
 | `battery_solar` | keine; die Module am Akku zeigen „–“ |
 | `battery_energy_today` | keine; wird aus `battery_solar` berechnet, falls eingetragen |
 | `battery_level` | keine; das Akku-Feld zeigt seine Ausgangsleistung |

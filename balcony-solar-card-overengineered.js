@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.13.0";
+const VERSION = "2.14.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -113,6 +113,10 @@ const DEFAULTS = {
   // All entities are empty by default.
   // Utility meter: + = drawn from the grid, - = exported. Home consumption = grid + PowerStream output.
   grid_power: "",
+  // Optional energy meters of the grid (kWh, total_increasing). With them the energy drawn from and fed into
+  // the grid comes from the meter instead of being added up from grid_power, which is more precise.
+  grid_energy_in: "",
+  grid_energy_out: "",
 
   show_diagram: true, // false hides the energy flow diagram; the charts and totals stay
   widescreen: false, // left-to-right layout where the card is wide enough
@@ -347,6 +351,8 @@ const GERMAN = {
   "Show solar energy today": "Solarenergie von heute anzeigen",
   "Show total battery capacity": "Gesamte Akkukapazität anzeigen",
   "Show self-sufficiency today": "Autarkie von heute anzeigen",
+  "Energy meter drawn from the grid (kWh, optional, more precise)": "Energiezähler Netzbezug (kWh, optional, genauer)",
+  "Energy meter fed into the grid (kWh, optional, more precise)": "Energiezähler Einspeisung (kWh, optional, genauer)",
   "Show energy from the grid today": "Netzbezug von heute anzeigen",
   "Show feed-in today": "Einspeisung von heute anzeigen",
   "Show chart of today": "Diagramm von heute anzeigen",
@@ -555,6 +561,8 @@ const FRENCH = {
   "Show solar energy today": "Afficher l'énergie solaire d'aujourd'hui",
   "Show total battery capacity": "Afficher la capacité totale des batteries",
   "Show self-sufficiency today": "Afficher l'autonomie d'aujourd'hui",
+  "Energy meter drawn from the grid (kWh, optional, more precise)": "Compteur d'énergie soutirée du réseau (kWh, facultatif, plus précis)",
+  "Energy meter fed into the grid (kWh, optional, more precise)": "Compteur d'énergie injectée dans le réseau (kWh, facultatif, plus précis)",
   "Show energy from the grid today": "Afficher l'énergie du réseau d'aujourd'hui",
   "Show feed-in today": "Afficher l'injection d'aujourd'hui",
   "Show chart of today": "Afficher le graphique d'aujourd'hui",
@@ -763,6 +771,8 @@ const DUTCH = {
   "Show solar energy today": "Zonne-energie van vandaag tonen",
   "Show total battery capacity": "Totale batterijcapaciteit tonen",
   "Show self-sufficiency today": "Zelfvoorziening van vandaag tonen",
+  "Energy meter drawn from the grid (kWh, optional, more precise)": "Energiemeter afname van het net (kWh, optioneel, nauwkeuriger)",
+  "Energy meter fed into the grid (kWh, optional, more precise)": "Energiemeter teruglevering aan het net (kWh, optioneel, nauwkeuriger)",
   "Show energy from the grid today": "Energie van het net van vandaag tonen",
   "Show feed-in today": "Teruglevering van vandaag tonen",
   "Show chart of today": "Grafiek van vandaag tonen",
@@ -971,6 +981,8 @@ const ITALIAN = {
   "Show solar energy today": "Mostra l'energia solare di oggi",
   "Show total battery capacity": "Mostra la capacità totale delle batterie",
   "Show self-sufficiency today": "Mostra l'autosufficienza di oggi",
+  "Energy meter drawn from the grid (kWh, optional, more precise)": "Contatore energia prelevata dalla rete (kWh, facoltativo, più preciso)",
+  "Energy meter fed into the grid (kWh, optional, more precise)": "Contatore energia immessa in rete (kWh, facoltativo, più preciso)",
   "Show energy from the grid today": "Mostra l'energia dalla rete di oggi",
   "Show feed-in today": "Mostra l'immissione di oggi",
   "Show chart of today": "Mostra il grafico di oggi",
@@ -2891,6 +2903,8 @@ class BalconySolarCard extends HTMLElement {
       ...(c.show_chart ? [...this._chartSolar(), ...this._chartBattery().map(([id]) => id), outputId, c.grid_power] : []),
     ].filter(Boolean);
     if (statistics.length) this._loadToday([...new Set(statistics)]);
+    const meters = [c.grid_energy_in, c.grid_energy_out].filter(Boolean);
+    if (meters.length && (c.show_self_sufficiency || c.show_grid_energy || c.show_feed_in)) this._loadMeters(meters);
     if (c.show_solar_energy) this._renderSolarEnergy();
     if (c.show_capacity) this._renderCapacity();
     if (c.show_self_sufficiency) this._renderSelfSufficiency();
@@ -3102,6 +3116,59 @@ class BalconySolarCard extends HTMLElement {
     return lines;
   }
 
+  // Readings of the energy meters at midnight, from the hourly statistics of the hour before
+  async _loadMeters(ids) {
+    const midnight = new Date().setHours(0, 0, 0, 0);
+    const key = ids.join(",");
+    const same = this._meters?.midnight === midnight && this._meters.key === key;
+    // A reading that is missing is asked for again after 5 minutes
+    if (same && (ids.every((id) => id in this._meters.start) || Date.now() - this._meters.loaded < 300000)) return;
+    const meters = { midnight, key, loaded: Date.now(), start: same ? this._meters.start : {} };
+    this._meters = meters;
+    try {
+      const result = await this._hass.callWS({
+        type: "recorder/statistics_during_period",
+        start_time: new Date(midnight - 3600000).toISOString(),
+        end_time: new Date(midnight).toISOString(),
+        statistic_ids: ids,
+        period: "hour",
+        types: ["state"],
+        units: { energy: "kWh" },
+      });
+      for (const [id, rows] of Object.entries(result)) {
+        const state = rows.at(-1)?.state;
+        if (typeof state === "number") meters.start[id] = state;
+      }
+    } catch (err) {
+      console.warn(`${CARD}: could not load the energy meters`, err);
+    }
+    if (this._meters === meters) this._render();
+  }
+
+  // Energy in kWh since midnight of a grid energy meter (grid_energy_in or grid_energy_out); null if unknown
+  _meterToday(key) {
+    const id = this._config[key];
+    const start = id && this._meters?.midnight === new Date().setHours(0, 0, 0, 0) ? this._meters.start[id] : undefined;
+    const now = this._number(key);
+    if (start === undefined || now === null) return null;
+    const unit = this._state(key).attributes.unit_of_measurement;
+    const kwh = now * ({ Wh: 0.001, MWh: 1000 }[unit] ?? 1) - start;
+    // A meter that was reset since midnight cannot tell
+    return kwh >= 0 ? kwh : null;
+  }
+
+  // Energy drawn from (pos) and fed into (neg) the grid today: the meters where set, else added up from grid_power
+  _gridToday() {
+    const c = this._config;
+    const split = this._solar?.split;
+    const known = split && c.grid_power && this._hass.states[c.grid_power]?.attributes.state_class;
+    const calculated = known ? split[c.grid_power] ?? { pos: 0, neg: 0 } : null;
+    // Until a meter has a reading from midnight, the calculated value stands in
+    const pos = (c.grid_energy_in ? this._meterToday("grid_energy_in") : null) ?? calculated?.pos ?? null;
+    const neg = (c.grid_energy_out ? this._meterToday("grid_energy_out") : null) ?? calculated?.neg ?? null;
+    return { pos, neg };
+  }
+
   // Share of today's home consumption that came from the inverter and not from the grid.
   // Home consumption = inverter output + drawn from the grid - fed into the grid.
   _renderSelfSufficiency() {
@@ -3109,9 +3176,9 @@ class BalconySolarCard extends HTMLElement {
     const output = c.shelly_power || c.ps_output;
     const split = this._solar?.split;
     let share = null;
-    if (split && output && c.grid_power && [output, c.grid_power].every((id) => this._hass.states[id]?.attributes.state_class)) {
+    const grid = this._gridToday();
+    if (split && output && this._hass.states[output]?.attributes.state_class && grid.pos !== null && grid.neg !== null) {
       const out = split[output] ?? { pos: 0, neg: 0 };
-      const grid = split[c.grid_power] ?? { pos: 0, neg: 0 };
       // A plug may count its output as negative
       const produced = out.pos + out.neg;
       const home = produced + grid.pos - grid.neg;
@@ -3124,14 +3191,11 @@ class BalconySolarCard extends HTMLElement {
     return n === null ? "–" : `${this._format(n, n < 10 ? 2 : 1)} kWh`;
   }
 
-  // Energy drawn from and fed into the grid today, from the 5-minute averages of grid_power
+  // Energy drawn from and fed into the grid today, from the meters or the 5-minute averages of grid_power
   _renderGridEnergy() {
-    const c = this._config;
-    const split = this._solar?.split;
-    const known = split && c.grid_power && this._hass.states[c.grid_power]?.attributes.state_class;
-    const grid = known ? split[c.grid_power] ?? { pos: 0, neg: 0 } : null;
-    this._text("grid-today", this._kwh(grid ? grid.pos : null));
-    this._text("feed-today", this._kwh(grid ? grid.neg : null));
+    const grid = this._gridToday();
+    this._text("grid-today", this._kwh(grid.pos));
+    this._text("feed-today", this._kwh(grid.neg));
   }
 
   // Power sensors of all panels for the chart
@@ -3372,7 +3436,8 @@ class BalconySolarCard extends HTMLElement {
     const now = new Date();
     // A year of hours is a lot of data, so the months load once a day
     const months = count === 12;
-    const key = `${ids.join(",")}|${count}|${now.toDateString()}${months ? "" : ` ${now.getHours()}`}`;
+    const meterIds = [this._config.grid_energy_in, this._config.grid_energy_out].filter(Boolean).join(",");
+    const key = `${ids.join(",")}|${meterIds}|${count}|${now.toDateString()}${months ? "" : ` ${now.getHours()}`}`;
     if (this._week?.key === key) return;
     // Keep the old bars while the new ones load, unless the number of days changes
     const week = { key, days: this._week?.days?.length === count ? this._week.days : null };
@@ -3382,7 +3447,8 @@ class BalconySolarCard extends HTMLElement {
     if (months) first.setMonth(first.getMonth() - 11, 1);
     else first.setDate(first.getDate() - count + 1);
     try {
-      const result = await this._hass.callWS({
+      // Without power sensors only the energy meters are asked for
+      const result = !ids.length ? {} : await this._hass.callWS({
         type: "recorder/statistics_during_period",
         start_time: first.toISOString(),
         statistic_ids: ids,
@@ -3408,6 +3474,25 @@ class BalconySolarCard extends HTMLElement {
           else e.neg -= kwh;
         }
       }
+      // The grid energy meters, where set, give their change per day or month
+      const meters = [this._config.grid_energy_in, this._config.grid_energy_out].filter(Boolean);
+      if (meters.length) {
+        const changes = await this._hass.callWS({
+          type: "recorder/statistics_during_period",
+          start_time: first.toISOString(),
+          statistic_ids: meters,
+          period: months ? "month" : "day",
+          types: ["change"],
+          units: { energy: "kWh" },
+        });
+        for (const [id, rows] of Object.entries(changes)) {
+          for (const r of rows) {
+            const start = typeof r.start === "number" ? r.start : Date.parse(r.start);
+            const day = days.findLast((d) => d.start <= start);
+            if (day && typeof r.change === "number") day.meter = { ...day.meter, [id]: (day.meter?.[id] ?? 0) + r.change };
+          }
+        }
+      }
       week.days = days;
     } catch (err) {
       console.warn(`${CARD}: could not load the statistics of the week`, err);
@@ -3424,7 +3509,7 @@ class BalconySolarCard extends HTMLElement {
     const wanted = this._weekDays ?? Number(c.week_days);
     const count = [7, 30, 12].includes(wanted) ? wanted : 7;
     const months = count === 12;
-    if (ids.length) this._loadWeek(ids, count);
+    if (ids.length || c.grid_energy_in || c.grid_energy_out) this._loadWeek(ids, count);
     this._text("week-title", this._t({ 7: "Last 7 days", 30: "Last 30 days", 12: "Last 12 months" }[count]));
     for (const n of [7, 30, 12]) {
       this._$(`week-${n}`).classList.toggle("on", n === count);
@@ -3435,8 +3520,9 @@ class BalconySolarCard extends HTMLElement {
     const bars = (days ?? []).map((d) => ({
       start: d.start,
       solar: solarIds.some(known) ? solarIds.reduce((sum, id) => sum + (d.energy[id] ? d.energy[id].pos + d.energy[id].neg : 0), 0) : null,
-      grid: grid && known(grid) ? d.energy[grid]?.pos ?? 0 : null,
-      feed: grid && known(grid) ? d.energy[grid]?.neg ?? 0 : null,
+      // The meters where set, else added up from grid_power
+      grid: c.grid_energy_in ? d.meter?.[c.grid_energy_in] ?? 0 : grid && known(grid) ? d.energy[grid]?.pos ?? 0 : null,
+      feed: c.grid_energy_out ? d.meter?.[c.grid_energy_out] ?? 0 : grid && known(grid) ? d.energy[grid]?.neg ?? 0 : null,
     }));
     const off = this._weekOff ?? new Set();
     const kinds = [["solar", "solar", 17], ["grid", "grid", 39], ["export", "feed", 61]].filter(([kind]) => !off.has(kind));
@@ -3754,6 +3840,8 @@ const LABELS = {
   energy_year: "Energy this year",
   shelly_power: "Live power",
   grid_power: "Grid meter power (negative when exporting)",
+  grid_energy_in: "Energy meter drawn from the grid (kWh, optional, more precise)",
+  grid_energy_out: "Energy meter fed into the grid (kWh, optional, more precise)",
 };
 
 for (const slot of CONSUMER_SLOTS) {

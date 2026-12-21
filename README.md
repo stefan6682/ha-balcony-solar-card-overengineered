@@ -430,6 +430,8 @@ The card only sees a new report when a value changes. A solar input that stays a
 
 `show_grid_energy: true` and `show_feed_in: true` show the energy drawn from and fed into the grid today, from the same averages of `grid_power`.
 
+If your grid meter also counts the energy itself, set `grid_energy_in` (drawn from the grid, for example `sensor.power_total_in`) and `grid_energy_out` (fed into the grid, for example `sensor.power_total_out`). These are meters in kWh with `state_class: total_increasing`. The card then takes today's energy from them, the reading now minus the reading at midnight, instead of adding up `grid_power`, which is more precise. Self-sufficiency and the bars of the week view use them too. Until a meter has a reading from midnight, the calculated value stands in.
+
 With four totals, the normal layout puts them in two rows of two and the short view gives them a row of their own. With five or six, they stand in rows of three. The widescreen layout shows up to 8 values in one row, together with today, this month and this year; with six totals they get a row of their own.
 
 ### Chart
@@ -489,6 +491,7 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 | `solar_power` | none; **Solar now** is the sum of the solar inputs. With it, **Solar now** shows this sensor and opens its history when clicked; without it, a click opens the sensor of the only solar input, if there is just one |
 | `energy_today`, `energy_month`, `energy_year` | none; these totals show "–" |
 | `grid_power` | none; the grid and the home consumption show "–" |
+| `grid_energy_in`, `grid_energy_out` | grid energy today and in the week view is added up from `grid_power` |
 | `battery_solar` | none; the panels on the battery show "–" |
 | `battery_energy_today` | none; calculated from `battery_solar` if that is set |
 | `battery_level` | none; the battery box shows its output power |

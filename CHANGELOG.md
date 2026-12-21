@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.14.0
+
+- New: `grid_energy_in` and `grid_energy_out`, the energy meters of the grid (for example `Power_total_in` and `Power_total_out`). With them the energy drawn from and fed into the grid today, self-sufficiency and the bars of the week view come from the meters instead of being added up from `grid_power`, which is more precise.
+
 ## 2.13.0
 
 - New: **12 months** in the bar chart, one bar per month of the last year; `week_days: 12` starts with it.

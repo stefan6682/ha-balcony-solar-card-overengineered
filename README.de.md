@@ -213,6 +213,7 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 | `show_chart` | `false` | Ein Diagramm von heute anzeigen; siehe [Diagramm](#diagramm) |
 | `chart_battery` | `false` | Auch die Leistung der Akkus im Diagramm anzeigen |
 | `show_week` | `false` | Die letzten 7 Tage anzeigen; siehe [Wochenansicht](#wochenansicht) |
+| `week_days` | `7` | `7` oder `30` Tage im Balkendiagramm zu Beginn; die Knöpfe darüber schalten um |
 | `compact_header` | `false` | Titel, aktuelle Solarleistung und Status in einer Zeile, mit kleinerem Titel |
 | `show_warnings` | `true` | Geräte, die Aufmerksamkeit brauchen, rot umranden; siehe [Warnungen](#warnungen) |
 | `stale_minutes` | `0` | Auch warnen, wenn kein Sensor eines Geräts so viele Minuten lang etwas gemeldet hat; `0` schaltet das aus |
@@ -425,7 +426,7 @@ Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der 
 
 `show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
 
-Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen.
+& Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet.
 
 `chart_battery: true` fügt eine Linie für die Akkus hinzu: über null, während sie Strom liefern, unter null, während sie laden. Sie zählt `battery_discharge` minus `battery_charge` und `ps_battery` zusammen, soweit eingetragen.
 
@@ -433,7 +434,7 @@ Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzei
 
 `show_week: true` zeigt für jeden der letzten 7 Tage Balken: Solarenergie, Netzbezug und Einspeisung. Zeige auf einen Tag, um seine Werte zu sehen. Sie verwendet die stündlichen Langzeitstatistiken der Modul-Sensoren und von `grid_power`, deshalb wächst der Balken von heute einmal pro Stunde.
 
-Klicke auf einen Namen unter den Balken, um sie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit `show_chart: true` zeigt ein Klick auf einen Tag dessen Leistung im Tagesdiagramm; ein Klick auf denselben Tag, auf heute oder auf **Zurück zu heute** führt zurück. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf, daher lässt sich jeder Tag der Woche zeigen.
+Die Knöpfe **7 Tage** und **30 Tage** über den Balken wechseln zwischen der letzten Woche und dem letzten Monat; `week_days: 30` beginnt mit dem Monat. Klicke auf einen Namen unter den Balken, um sie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit `show_chart: true` zeigt ein Klick auf einen Tag dessen Leistung im Tagesdiagramm; ein Klick auf denselben Tag, auf heute oder auf **Zurück zu heute** führt zurück.
 
 ### Bewegte Punkte
 

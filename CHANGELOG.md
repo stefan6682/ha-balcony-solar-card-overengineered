@@ -2,6 +2,12 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.8.0
+
+- New: ‹ and › next to the title of the day chart go back and forward one day at a time. Days older than the 5-minute values Home Assistant keeps (10 days by default) are drawn from the hourly values.
+- New: a past day shows its solar, home consumption, from-grid and feed-in energy above the day chart.
+- New: the buttons **7 days** and **30 days** above the bar chart switch between the last week and the last month. `week_days: 30` starts with the month.
+
 ## 2.7.0
 
 - New: click a day in the week chart to see its power in the day chart. Click it again, today, or **Back to today** to return.

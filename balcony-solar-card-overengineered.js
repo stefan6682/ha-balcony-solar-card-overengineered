@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.7.0";
+const VERSION = "2.8.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -33,6 +33,7 @@ const DEFAULTS = {
   show_chart: false, // chart of solar, home and grid power since midnight
   chart_battery: false, // also the power of the batteries in the chart
   show_week: false, // solar, from the grid and feed-in of the last 7 days
+  week_days: "7", // 7 or 30 days in the bar chart at first; buttons above it switch
   compact_header: false, // title, solar power and status in one line
   show_consumer_share: false, // a bar under each consumer with its share of the home consumption
   show_warnings: true, // red box and status for devices that are offline and batteries at their discharge limit
@@ -168,7 +169,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "week_days", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -280,6 +281,12 @@ const GERMAN = {
   "No data yet": "Noch keine Daten",
   "up to": "bis",
   "Last 7 days": "Letzte 7 Tage",
+  "Last 30 days": "Letzte 30 Tage",
+  "7 days": "7 Tage",
+  "30 days": "30 Tage",
+  "Previous day": "Vorheriger Tag",
+  "Next day": "Nächster Tag",
+  "Days in the bar chart at first": "Tage im Balkendiagramm zu Beginn",
   SoH: "SoH",
   cycles: "Zyklen",
   "Share of today's home consumption that did not come from the grid": "Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam",
@@ -466,6 +473,12 @@ const FRENCH = {
   "No data yet": "Pas encore de données",
   "up to": "jusqu'à",
   "Last 7 days": "7 derniers jours",
+  "Last 30 days": "30 derniers jours",
+  "7 days": "7 jours",
+  "30 days": "30 jours",
+  "Previous day": "Jour précédent",
+  "Next day": "Jour suivant",
+  "Days in the bar chart at first": "Jours dans le graphique à barres au départ",
   SoH: "SoH",
   cycles: "cycles",
   "Share of today's home consumption that did not come from the grid": "Part de la consommation de la maison aujourd'hui qui ne venait pas du réseau",
@@ -652,6 +665,12 @@ const DUTCH = {
   "No data yet": "Nog geen gegevens",
   "up to": "tot",
   "Last 7 days": "Laatste 7 dagen",
+  "Last 30 days": "Laatste 30 dagen",
+  "7 days": "7 dagen",
+  "30 days": "30 dagen",
+  "Previous day": "Vorige dag",
+  "Next day": "Volgende dag",
+  "Days in the bar chart at first": "Dagen in het staafdiagram bij het begin",
   SoH: "SoH",
   cycles: "cycli",
   "Share of today's home consumption that did not come from the grid": "Deel van het huisverbruik van vandaag dat niet van het net kwam",
@@ -838,6 +857,12 @@ const ITALIAN = {
   "No data yet": "Ancora nessun dato",
   "up to": "fino a",
   "Last 7 days": "Ultimi 7 giorni",
+  "Last 30 days": "Ultimi 30 giorni",
+  "7 days": "7 giorni",
+  "30 days": "30 giorni",
+  "Previous day": "Giorno precedente",
+  "Next day": "Giorno successivo",
+  "Days in the bar chart at first": "Giorni nel grafico a barre all'inizio",
   SoH: "SoH",
   cycles: "cicli",
   "Share of today's home consumption that did not come from the grid": "Quota del consumo di casa di oggi che non è venuta dalla rete",
@@ -1552,6 +1577,16 @@ const STYLE = `
   .chart-back { all: unset; cursor: pointer; font-size: 13px; color: var(--home); }
   .chart-back:focus-visible { outline: 2px solid var(--home); outline-offset: 2px; border-radius: 4px; }
   .chart-back[hidden] { display: none; }
+  .day-nav { display: flex; align-items: center; gap: 6px; }
+  .chart-step { all: unset; cursor: pointer; width: 22px; height: 22px; line-height: 20px; text-align: center; border-radius: 50%; font-size: 18px; color: var(--text); }
+  .chart-step:hover { background: var(--line); }
+  .chart-step:focus-visible, .range:focus-visible { outline: 2px solid var(--home); outline-offset: 1px; }
+  .chart-step.gone { visibility: hidden; }
+  .chart-sum { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .chart-sum[hidden] { display: none; }
+  .chart-sum b { color: var(--text); font-weight: 500; }
+  .range { all: unset; cursor: pointer; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; }
+  .range.on { background: var(--home); border-color: var(--home); color: #fff; }
   .share { fill: var(--home); opacity: 0.7; }
   .header-solar { display: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
   .compact-header header { margin-bottom: 6px; }
@@ -1695,7 +1730,8 @@ const TEMPLATE = `
     </svg>
 
     <div class="chart" id="chart">
-      <div class="chart-head"><span id="chart-title"></span><button class="chart-back" id="chart-today" data-t="Back to today" hidden></button></div>
+      <div class="chart-head"><span class="day-nav"><button class="chart-step" id="chart-prev">‹</button><span id="chart-title"></span><button class="chart-step" id="chart-next">›</button></span><button class="chart-back" id="chart-today" data-t="Back to today" hidden></button></div>
+      <div class="chart-sum" id="chart-sum" hidden></div>
       <div class="day-frame">
         <div class="day-y" id="chart-y"></div>
         <div class="chart-plot" id="chart-plot">
@@ -1724,7 +1760,7 @@ const TEMPLATE = `
     </div>
 
     <div class="chart week" id="week">
-      <div class="chart-head"><span data-t="Last 7 days"></span><span id="week-max"></span></div>
+      <div class="chart-head"><span class="day-nav"><span id="week-title"></span><button class="range" id="week-7" data-t="7 days"></button><button class="range" id="week-30" data-t="30 days"></button></span><span id="week-max"></span></div>
       <div class="chart-plot" id="week-plot">
         <svg viewBox="0 0 700 100" preserveAspectRatio="none" id="week-bars"></svg>
         <span class="chart-empty" id="week-empty" data-t="No data yet"></span>
@@ -2398,10 +2434,25 @@ class BalconySolarCard extends HTMLElement {
       const bars = this._weekData?.bars;
       if (!this._config.show_chart || !bars?.length) return;
       const rect = this._$("week-plot").getBoundingClientRect();
-      const start = bars[Math.min(6, Math.max(0, Math.floor(((ev.clientX - rect.left) / rect.width) * 7)))].start;
-      this._showDay(start === bars[6].start || start === this._chartDay ? null : start);
+      const start = bars[Math.min(bars.length - 1, Math.max(0, Math.floor(((ev.clientX - rect.left) / rect.width) * bars.length)))].start;
+      this._showDay(start === bars[bars.length - 1].start || start === this._chartDay ? null : start);
     });
     this._$("chart-today").addEventListener("click", () => this._showDay(null));
+    // ‹ and › go back and forward one day at a time
+    const step = (days) => {
+      const date = new Date(this._chartDay ?? new Date().setHours(0, 0, 0, 0));
+      date.setDate(date.getDate() + days);
+      this._showDay(date.getTime() >= new Date().setHours(0, 0, 0, 0) ? null : date.getTime());
+    };
+    this._$("chart-prev").addEventListener("click", () => step(-1));
+    this._$("chart-next").addEventListener("click", () => step(1));
+    // 7 or 30 days in the bar chart
+    for (const n of [7, 30]) {
+      this._$(`week-${n}`).addEventListener("click", () => {
+        this._weekDays = n;
+        this._renderWeek();
+      });
+    }
     for (const [plot, point] of [["chart-plot", (ev) => this._pointChart(ev)], ["week-plot", (ev) => this._pointWeek(ev)]]) {
       this._$(plot).addEventListener("pointermove", point);
       this._$(plot).addEventListener("pointerdown", point);
@@ -2859,16 +2910,22 @@ class BalconySolarCard extends HTMLElement {
     const grid = c.grid_power;
     const day = this._chartDay;
     let series = this._solar?.series;
+    // The averages belong to the middle of their 5 minutes, or of their hour for older days
+    let half = 150000;
     if (day) {
       const ids = [...new Set([...this._chartSolar(), ...this._chartBattery().map(([id]) => id), output, grid])].filter(Boolean);
       this._loadDay(ids, day);
       series = this._day?.key === `${ids.join(",")}|${day}` ? this._day.series : null;
+      if (series) half = this._day.interval / 2;
     }
     const title = day
       ? `${this._t("Power on")} ${new Date(day).toLocaleDateString(languageOf(this._hass), { weekday: "short", day: "numeric", month: "short" })}`
       : this._t("Power today");
     this._text("chart-title", title);
     this._$("chart-today").hidden = !day;
+    this._$("chart-next").classList.toggle("gone", !day);
+    this._$("chart-prev").setAttribute("aria-label", this._t("Previous day"));
+    this._$("chart-next").setAttribute("aria-label", this._t("Next day"));
     const solarIds = this._chartSolar().filter((id) => series?.[id]);
     const batteryIds = this._chartBattery().filter(([id]) => series?.[id]);
     const lines = {};
@@ -2899,8 +2956,7 @@ class BalconySolarCard extends HTMLElement {
     const ticks = [];
     for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v));
     const midnight = day ?? new Date().setHours(0, 0, 0, 0);
-    // The averages belong to the middle of their 5 minutes
-    const x = (t) => (((t + 150000 - midnight) / 864e5) * 1000).toFixed(1);
+    const x = (t) => (((t + half - midnight) / 864e5) * 1000).toFixed(1);
     const top = (v) => ((hi - v) / (hi - lo)) * 100;
     const y = (v) => top(v).toFixed(2);
     const digits = step % 1000 === 0 ? 0 : step % 100 === 0 ? 1 : 2;
@@ -2929,7 +2985,19 @@ class BalconySolarCard extends HTMLElement {
     zero.setAttribute("y1", y(0));
     zero.setAttribute("y2", y(0));
     this._$("chart-empty").hidden = Object.keys(lines).length > 0;
-    this._chartData = { midnight, times, top, lines: Object.fromEntries(Object.entries(shown).map(([key, points]) => [key, new Map(points)])) };
+    // The energy of a past day, from the same averages
+    const total = (key, sign) => {
+      if (!lines[key]) return null;
+      const watts = lines[key].reduce((s, [, v]) => s + (sign > 0 ? Math.max(0, v) : sign < 0 ? Math.max(0, -v) : Math.abs(v)), 0);
+      return (watts * half * 2) / 3.6e9;
+    };
+    const sums = [["Solar", total("solar")], ["Home consumption", total("home")], ["From grid", total("grid", 1)], ["Feed-in", total("grid", -1)]]
+      .filter(([, kwh]) => kwh !== null);
+    const sum = this._$("chart-sum");
+    sum.hidden = !day || !sums.length;
+    sum.replaceChildren(...sums.flatMap(([label, kwh], i) =>
+      [...(i ? [" · "] : []), `${this._t(label)} `, Object.assign(document.createElement("b"), { textContent: this._kwh(kwh) })]));
+    this._chartData = { midnight, half, times, top, lines: Object.fromEntries(Object.entries(shown).map(([key, points]) => [key, new Map(points)])) };
   }
 
   // The power right now, for the legend of the chart; + is power from the batteries
@@ -2961,24 +3029,30 @@ class BalconySolarCard extends HTMLElement {
     if (this._config.show_week) this._renderWeek();
   }
 
-  // The 5-minute averages of a past day; they do not change, so they are loaded once
+  // The 5-minute averages of a past day; they do not change, so they are loaded once.
+  // Home Assistant keeps them for 10 days by default; older days fall back to the hourly averages.
   async _loadDay(ids, start) {
     const key = `${ids.join(",")}|${start}`;
     if (this._day?.key === key) return;
-    const day = { key, series: null };
+    const day = { key, series: null, interval: 300000 };
     this._day = day;
     const end = new Date(start);
     end.setDate(end.getDate() + 1);
+    const load = (period) => this._hass.callWS({
+      type: "recorder/statistics_during_period",
+      start_time: new Date(start).toISOString(),
+      end_time: end.toISOString(),
+      statistic_ids: ids,
+      period,
+      types: ["mean"],
+      units: { power: "W" },
+    });
     try {
-      const result = await this._hass.callWS({
-        type: "recorder/statistics_during_period",
-        start_time: new Date(start).toISOString(),
-        end_time: end.toISOString(),
-        statistic_ids: ids,
-        period: "5minute",
-        types: ["mean"],
-        units: { power: "W" },
-      });
+      let result = await load("5minute");
+      if (!Object.values(result).some((rows) => rows.length)) {
+        result = await load("hour");
+        day.interval = 3600000;
+      }
       day.series = Object.fromEntries(Object.entries(result).map(([id, rows]) =>
         [id, rows.map((r) => [typeof r.start === "number" ? r.start : Date.parse(r.start), r.mean ?? 0])]));
     } catch (err) {
@@ -3014,14 +3088,14 @@ class BalconySolarCard extends HTMLElement {
     };
     if (!ev || !data?.times.length || !Object.keys(data.lines).length) return hide();
     const rect = plot.getBoundingClientRect();
-    const at = data.midnight + Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width)) * 864e5 - 150000;
+    const at = data.midnight + Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width)) * 864e5 - data.half;
     const time = data.times.reduce((best, t) => (Math.abs(t - at) < Math.abs(best - at) ? t : best), data.times[0]);
-    if (Math.abs(time - at) > 900000) return hide();
-    const x = (time + 150000 - data.midnight) / 864e5;
+    if (Math.abs(time - at) > Math.max(900000, data.half * 3)) return hide();
+    const x = (time + data.half - data.midnight) / 864e5;
     cursor.setAttribute("x1", x * 1000);
     cursor.setAttribute("x2", x * 1000);
     cursor.style.display = "inline";
-    const clock = new Date(time + 150000).toLocaleTimeString(languageOf(this._hass), { hour: "2-digit", minute: "2-digit" });
+    const clock = new Date(time + data.half).toLocaleTimeString(languageOf(this._hass), { hour: "2-digit", minute: "2-digit" });
     const shown = [["solar", "Solar"], ["home", "Home consumption"], ["battery", "Battery"], ["grid", "Grid"]].filter(([key]) => data.lines[key]?.has(time));
     dots.replaceChildren(...shown.map(([key]) => Object.assign(document.createElement("span"), {
       style: `left: ${x * 100}%; top: ${data.top(data.lines[key].get(time))}%; background: var(--${key})`,
@@ -3040,15 +3114,16 @@ class BalconySolarCard extends HTMLElement {
   }
 
   // Solar, from the grid and feed-in of the last 7 days, from the hourly long-term statistics
-  async _loadWeek(ids) {
+  async _loadWeek(ids, count) {
     const now = new Date();
-    const key = `${ids.join(",")}|${now.toDateString()} ${now.getHours()}`;
+    const key = `${ids.join(",")}|${count}|${now.toDateString()} ${now.getHours()}`;
     if (this._week?.key === key) return;
-    const week = { key, days: this._week?.days ?? null };
+    // Keep the old bars while the new ones load, unless the number of days changes
+    const week = { key, days: this._week?.days?.length === count ? this._week.days : null };
     this._week = week;
     const first = new Date();
     first.setHours(0, 0, 0, 0);
-    first.setDate(first.getDate() - 6);
+    first.setDate(first.getDate() - count + 1);
     try {
       const result = await this._hass.callWS({
         type: "recorder/statistics_during_period",
@@ -3058,7 +3133,7 @@ class BalconySolarCard extends HTMLElement {
         types: ["mean"],
         units: { power: "W" },
       });
-      const days = Array.from({ length: 7 }, (_, i) => {
+      const days = Array.from({ length: count }, (_, i) => {
         const day = new Date(first);
         day.setDate(first.getDate() + i);
         return { start: day.getTime(), energy: {} };
@@ -3087,7 +3162,14 @@ class BalconySolarCard extends HTMLElement {
     const solarIds = this._chartSolar();
     const grid = c.grid_power;
     const ids = [...solarIds, grid].filter(Boolean);
-    if (ids.length) this._loadWeek(ids);
+    // 7 or 30 days: the buttons above the bars, at first the option week_days
+    const count = this._weekDays ?? (Number(c.week_days) === 30 ? 30 : 7);
+    if (ids.length) this._loadWeek(ids, count);
+    this._text("week-title", this._t(count === 30 ? "Last 30 days" : "Last 7 days"));
+    for (const n of [7, 30]) {
+      this._$(`week-${n}`).classList.toggle("on", n === count);
+      this._$(`week-${n}`).setAttribute("aria-pressed", String(n === count));
+    }
     const days = this._week?.days;
     const known = (id) => this._hass.states[id]?.attributes.state_class;
     const bars = (days ?? []).map((d) => ({
@@ -3111,10 +3193,16 @@ class BalconySolarCard extends HTMLElement {
           return `<rect class="${kind}${dim}" x="${i * 100 + left}" y="${100 - height}" width="20" height="${height}" rx="2"/>`;
         })
     );
+    svg.setAttribute("viewBox", `0 0 ${(bars.length || 7) * 100} 100`);
     svg.innerHTML = rects.join("");
     const language = languageOf(this._hass);
-    const labels = bars.map((b, i) => (i === 6 ? this._t("Today") : new Date(b.start).toLocaleDateString(language, { weekday: "short" })));
-    this._$("week-axis").replaceChildren(...labels.map((label, i) =>
+    const last = bars.length - 1;
+    // The tip names the day; below 30 bars only every fifth day, counted back from today, has a label
+    const labels = bars.map((b, i) => (i === last ? this._t("Today")
+      : new Date(b.start).toLocaleDateString(language, count === 30 ? { weekday: "short", day: "numeric", month: "short" } : { weekday: "short" })));
+    const axis = bars.map((b, i) => (count !== 30 ? labels[i] : (last - i) % 5 ? "" : i === last ? labels[i]
+      : new Date(b.start).toLocaleDateString(language, { day: "numeric", month: "numeric" })));
+    this._$("week-axis").replaceChildren(...axis.map((label, i) =>
       Object.assign(document.createElement("span"), { textContent: label, className: picked && bars[i].start === picked ? "picked" : "" })));
     this._$("week-plot").classList.toggle("week-plot-pick", !!this._config.show_chart);
     this._$("week-empty").hidden = bars.length > 0 && bars.some((b) => b.solar || b.grid || b.feed);
@@ -3137,12 +3225,12 @@ class BalconySolarCard extends HTMLElement {
       return;
     }
     const rect = plot.getBoundingClientRect();
-    const i = Math.min(6, Math.max(0, Math.floor(((ev.clientX - rect.left) / rect.width) * 7)));
+    const i = Math.min(data.bars.length - 1, Math.max(0, Math.floor(((ev.clientX - rect.left) / rect.width) * data.bars.length)));
     const b = data.bars[i];
     const parts = [["Solar", b.solar, "solar"], ["From grid", b.grid, "grid"], ["Feed-in", b.feed, "export"]]
       .filter(([, v, kind]) => v !== null && !data.off.has(kind))
       .map(([label, v]) => `${this._t(label)} ${this._kwh(v)}`);
-    this._tip(plot, tip, (i + 0.5) / 7, [data.labels[i], ...parts].join(" · "));
+    this._tip(plot, tip, (i + 0.5) / data.bars.length, [data.labels[i], ...parts].join(" · "));
   }
   // Power sensors whose statistics give the solar energy today
   _solarStatistics() {
@@ -3294,6 +3382,7 @@ const LABELS = {
   show_chart: "Show chart of today",
   chart_battery: "Show the batteries in the chart",
   show_week: "Show the last 7 days",
+  week_days: "Days in the bar chart at first",
   compact_header: "Compact header (title, solar power and status in one line)",
   show_consumer_share: "Show each consumer's share of the home consumption",
   noah_health: "State of health (%)",
@@ -3435,6 +3524,7 @@ const SCHEMA = [
     { name: "show_chart", selector: { boolean: {} } },
     { name: "chart_battery", selector: { boolean: {} } },
     { name: "show_week", selector: { boolean: {} } },
+    { name: "week_days", selector: { select: { mode: "dropdown", options: [{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }] } } },
   ]),
   section("Controls", [
     { name: "show_power_slider", selector: { boolean: {} } },

@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.19.0
+
+- New: `battery_heating` and `port_heating`, a binary sensor that is on while a battery heats itself (such as the Growatt Noah). While it heats, the battery shows "Heating" in place of charging or discharging, and heat waves rise over its picture.
+
 ## 2.18.2
 
 - New: a second card in the card picker, **Balcony Solar Charts Overengineered** (`custom:balcony-solar-charts-overengineered`), from the same file. It shows only the day chart and the bar chart, and its editor only the options the charts use.

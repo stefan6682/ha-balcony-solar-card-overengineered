@@ -332,6 +332,8 @@ The choice changes only the picture and the name. For another battery, also set 
 
 `show_runtime: true` shows how long a battery takes until it is full or until it reaches its discharge limit, for example **730 W · Full in 1 h 25 min** or **300 W · 3 h 20 min left**. A battery that reports this time itself, like the Delta 2 Max with `port_charge_time` and `port_discharge_time`, keeps its own time. For the others the card calculates it from the level, the capacity (`battery_capacity_…`, `port_capacity_…` or `battery_size`), the discharge limit and the charge or discharge power. The battery at the solar inputs needs `battery_charge` and `battery_discharge`, the one at the battery port `port_in` and `port_out`.
 
+Some batteries, such as the Growatt Noah 2000, heat themselves in the cold. Set `battery_heating` (or `port_heating`) to the binary sensor that is on while it heats, for example `binary_sensor.SERIAL_heating`. While it heats, the line below the level shows **Heating** instead of charging or discharging, and heat waves rise over the picture of the battery.
+
 ### Widescreen
 
 ![The widescreen layout, with sample data](images/screenshot-wide.png)
@@ -548,6 +550,7 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 | `port_status` | none; its connection is not checked |
 | `port_level`, `port_main_level`, `port_extra_level` | none; the level shows "–" and the bars are hidden |
 | `port_temperature` | none |
+| `port_heating` | none; a binary sensor that is on while the battery heats itself |
 | `port_solar_1`, `port_solar_2` | none; its panels show "–" |
 | `inverter_solar_1_volts`, `inverter_solar_1_amps`, `inverter_solar_1_temperature` (also `inverter_solar_2_…`), `port_solar_1_volts`, `port_solar_1_amps` (also `port_solar_2_…`) | none; pointing at the panels shows only their power |
 | `port_in`, `port_out` | none; charging or discharging is not shown |
@@ -562,6 +565,7 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 | `battery_level_1` … `battery_level_4` | none; the bar of each battery without a sensor is hidden |
 | `battery_min_level` | none; no mark at the discharge limit |
 | `battery_temperature` | none |
+| `battery_heating` | none; a binary sensor that is on while the battery heats itself, such as `binary_sensor.SERIAL_heating` of the Noah |
 | `battery_charge`, `battery_discharge` | none |
 | `battery_status` | none; the battery's connection is not checked |
 | `battery_health`, `port_health` | none; state of health in %, shown after the activity in the battery box |

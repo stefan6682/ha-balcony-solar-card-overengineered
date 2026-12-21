@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.18.2";
+const VERSION = "2.19.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -108,6 +108,7 @@ const DEFAULTS = {
   delta_main_level: "",
   delta_extra_level: "",
   delta_temperature: "",
+  delta_heating: "", // binary sensor, on while the battery heats itself
   delta_solar_1: "",
   delta_solar_2: "",
   delta_solar_1_volts: "",
@@ -184,6 +185,7 @@ const DEFAULTS = {
   noah_level_4: "",
   noah_min_level: "", // discharge limit
   noah_temperature: "",
+  noah_heating: "", // binary sensor, on while the battery heats itself (e.g. Growatt Noah)
   noah_charge: "", // charging power
   noah_discharge: "", // discharging power
   noah_health: "", // state of health in %
@@ -482,6 +484,8 @@ const GERMAN = {
   "Battery level, extra battery": "Ladestand Zusatzakku",
   "Battery level, battery": "Ladestand Akku",
   "Battery temperature": "Akkutemperatur",
+  "Battery heating (on while it heats)": "Akkuheizung (an, solange er heizt)",
+  heating: "heizt",
   "Total input power": "Eingangsleistung gesamt",
   "Total output power": "Ausgangsleistung gesamt",
   "Charge remaining time": "Restzeit bis voll",
@@ -703,6 +707,8 @@ const FRENCH = {
   "Battery level, extra battery": "Charge de la batterie supplémentaire",
   "Battery level, battery": "Charge de la batterie",
   "Battery temperature": "Température de la batterie",
+  "Battery heating (on while it heats)": "Chauffage de la batterie (activé pendant le chauffage)",
+  heating: "chauffe",
   "Total input power": "Puissance d'entrée totale",
   "Total output power": "Puissance de sortie totale",
   "Charge remaining time": "Temps restant jusqu'à pleine charge",
@@ -924,6 +930,8 @@ const DUTCH = {
   "Battery level, extra battery": "Laadniveau extra batterij",
   "Battery level, battery": "Laadniveau batterij",
   "Battery temperature": "Batterijtemperatuur",
+  "Battery heating (on while it heats)": "Batterijverwarming (aan zolang hij verwarmt)",
+  heating: "verwarmt",
   "Total input power": "Totaal ingangsvermogen",
   "Total output power": "Totaal uitgangsvermogen",
   "Charge remaining time": "Resterende tijd tot vol",
@@ -1145,6 +1153,8 @@ const ITALIAN = {
   "Battery level, extra battery": "Livello di carica batteria aggiuntiva",
   "Battery level, battery": "Livello di carica batteria",
   "Battery temperature": "Temperatura della batteria",
+  "Battery heating (on while it heats)": "Riscaldamento della batteria (acceso mentre riscalda)",
+  heating: "in riscaldamento",
   "Total input power": "Potenza in ingresso totale",
   "Total output power": "Potenza in uscita totale",
   "Charge remaining time": "Tempo alla carica completa",
@@ -1673,6 +1683,15 @@ const STYLE = `
   .node.warn .box { stroke: var(--warn); stroke-width: 2.5; }
   .no-animation .flow { animation: none; }
   @keyframes move { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+  /* A battery that heats itself: waves rising over its picture */
+  .heat { display: none; pointer-events: none; }
+  .heat.on { display: inline; }
+  .heat path { fill: none; stroke: #ff7043; stroke-width: 2.4; stroke-linecap: round; opacity: 0; animation: heat 1.8s ease-in-out infinite; }
+  .heat path:nth-child(2) { animation-delay: 0.6s; }
+  .heat path:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes heat { 0% { transform: translateY(8px); opacity: 0; } 35% { opacity: 0.95; } 100% { transform: translateY(-10px); opacity: 0; } }
+  .no-animation .heat path { animation: none; opacity: 0.9; }
+  @media (prefers-reduced-motion: reduce) { .heat path { animation: none; opacity: 0.9; } }
   @media (prefers-reduced-motion: reduce) { .flow { animation: none; stroke-dasharray: none; } }
   .energy { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; text-align: center; margin-top: 16px; padding-top: 12px;
             border-top: 1px solid var(--line); }
@@ -1862,14 +1881,14 @@ const TEMPLATE = `
         <text class="name" x="352" y="26" id="pvd-name"></text><text class="value" x="352" y="47" id="pvd"></text>`)}
 
       ${node("n-noah", "ps_solar_2", 150, 106, 120, 82, `
-        <image id="picture_noah" x="158" y="114" width="104" height="60"/>
+        <image id="picture_noah" x="158" y="114" width="104" height="60"/><g class="heat" id="noah-heat" aria-hidden="true"><path d="M-9 0 c-4 -5 4 -9 0 -14 c-4 -5 4 -9 0 -14"/><path d="M0 -3 c-4 -5 4 -9 0 -14 c-4 -5 4 -9 0 -14"/><path d="M9 0 c-4 -5 4 -9 0 -14 c-4 -5 4 -9 0 -14"/></g>
         <g id="noah-body"><text class="name" x="210" y="126" id="noah-name"></text>
         <text class="big" x="210" y="153" id="noah"></text>
         <text class="small" x="210" y="171" id="noah-sub"></text>
         <g id="noah-bars">${bar("noah1", "Battery 1", 158, 192, 1)}${bar("noah2", "Battery 2", 158, 218, 2)}${bar("noah3", "Battery 3", 158, 244, 3)}${bar("noah4", "Battery 4", 158, 270, 4)}</g></g>`)}
 
       ${node("n-delta", "delta_level", 288, 106, 128, 136, `
-        <image id="picture_delta" x="300" y="114" width="104" height="60"/>
+        <image id="picture_delta" x="300" y="114" width="104" height="60"/><g class="heat" id="delta-heat" aria-hidden="true"><path d="M-9 0 c-4 -5 4 -9 0 -14 c-4 -5 4 -9 0 -14"/><path d="M0 -3 c-4 -5 4 -9 0 -14 c-4 -5 4 -9 0 -14"/><path d="M9 0 c-4 -5 4 -9 0 -14 c-4 -5 4 -9 0 -14"/></g>
         <g id="delta-body"><text class="name" x="352" y="126" id="delta-name"></text>
         <text class="big" x="352" y="153" id="delta"></text>
         <text class="small" x="352" y="171" id="delta-sub"></text>
@@ -2599,6 +2618,7 @@ class BalconySolarCard extends HTMLElement {
     this._$(`picture_${name}`).setAttribute("height", pictureHeight);
     this._move(`${name}-body`, bodyX, bodyY);
     this._bodyX = { ...this._bodyX, [name]: bodyX };
+    if (this._hass) this._renderHeating(name); // the waves follow the picture
   }
 
   _label(id, x, y, anchor) {
@@ -2944,6 +2964,7 @@ class BalconySolarCard extends HTMLElement {
       else if (discharge >= c.min_flow) noahActivity = `${this._t("Using")} ${this._watts(discharge)}`;
       else noahActivity = this._t("Idle");
     }
+    if (this._heating("noah")) noahActivity = this._heatingText();
     this._text("noah-sub", this._withHealth("noah", noahActivity));
     this._fitSub("noah", 210, 150);
     // A single output is already shown in the box if the level is not known
@@ -2952,6 +2973,7 @@ class BalconySolarCard extends HTMLElement {
     this._text("noah-flow-2", both ? this._watts(noahFlows[1]) : "");
     const noahTemp = this._number("noah_temperature");
     this._text("noah-name", this._batteryName("noah", noahTemp));
+    this._renderHeating("noah");
     const noahLimit = this._number("noah_min_level");
     this._bar("noah1", 158, this._number("noah_level_1"), noahLimit);
     this._bar("noah2", 158, this._number("noah_level_2"), noahLimit);
@@ -2981,6 +3003,8 @@ class BalconySolarCard extends HTMLElement {
       activity = time ? `${time} ${this._t("left")}` : this._t("Discharging");
     }
     this._text("delta-name", this._batteryName("delta", temp));
+    this._renderHeating("delta");
+    if (this._heating("delta")) activity = this._heatingText();
     this._text("delta-sub", this._withHealth("delta", activity));
     this._fitSub("delta", 352, 288);
 
@@ -3077,6 +3101,30 @@ class BalconySolarCard extends HTMLElement {
   }
 
   // The box has room for about 13 characters and the temperature
+  // True while the battery heats itself
+  _heating(key) {
+    return this._state(`${key}_heating`)?.state === "on";
+  }
+
+  // "Heating", in place of the activity of a battery while it heats itself
+  _heatingText() {
+    const text = this._t("heating");
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  // Heat waves over the picture of a battery while it heats itself
+  _renderHeating(key) {
+    const picture = this._$(`picture_${key}`);
+    const shown = this._heating(key) && Boolean(picture.dataset.shown) && picture.style.display !== "none";
+    const heat = this._$(`${key}-heat`);
+    heat.classList.toggle("on", shown);
+    if (shown) {
+      // In the middle of the picture, rising from its lower part, as large as the picture
+      const [x, y, width, height] = ["x", "y", "width", "height"].map((a) => Number(picture.getAttribute(a)));
+      heat.setAttribute("transform", `translate(${x + width / 2} ${y + height * 0.8}) scale(${height / 60})`);
+    }
+  }
+
   _batteryName(key, temperature) {
     const name = this._names[key];
     const room = temperature === null ? 18 : 13;
@@ -3995,6 +4043,7 @@ const LABELS = {
   delta_main_level: "Battery level, main unit",
   delta_extra_level: "Battery level, extra battery",
   delta_temperature: "Battery temperature",
+  delta_heating: "Battery heating (on while it heats)",
   delta_solar_1: "Solar input 1 power",
   delta_solar_2: "Solar input 2 power",
   delta_solar_1_volts: "Solar input 1 voltage",
@@ -4014,6 +4063,7 @@ const LABELS = {
   noah_level_4: "Battery level, battery 4",
   noah_min_level: "Discharge limit",
   noah_temperature: "Battery temperature",
+  noah_heating: "Battery heating (on while it heats)",
   noah_charge: "Charging power",
   noah_discharge: "Discharge power",
   noah_status: "Connectivity",
@@ -4034,7 +4084,7 @@ for (const slot of CONSUMER_SLOTS) {
 }
 
 // Domains of optional entities that are not sensors
-const DOMAINS = { noah_status: "binary_sensor", noah_min_level: "number", ps_load: "number", ps_mode: "select", ps_min_level: "number" };
+const DOMAINS = { noah_status: "binary_sensor", noah_heating: "binary_sensor", delta_heating: "binary_sensor", noah_min_level: "number", ps_load: "number", ps_mode: "select", ps_min_level: "number" };
 
 const entityFields = (prefix) =>
   Object.keys(LABELS)

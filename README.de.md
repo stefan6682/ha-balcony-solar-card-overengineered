@@ -332,6 +332,8 @@ Die Auswahl ändert nur Bild und Name. Trage für einen anderen Akku auch seine 
 
 `show_runtime: true` zeigt, wie lange ein Akku braucht, bis er voll ist oder seine Entladegrenze erreicht, zum Beispiel **730 W · Voll in 1 h 25 min** oder **300 W · 3 h 20 min übrig**. Ein Akku, der diese Zeit selbst meldet, wie die Delta 2 Max mit `port_charge_time` und `port_discharge_time`, behält seine eigene Zeit. Für die anderen berechnet die Karte sie aus Ladestand, Kapazität (`battery_capacity_…`, `port_capacity_…` oder `battery_size`), Entladegrenze und Lade- oder Entladeleistung. Der Akku an den Solareingängen braucht dafür `battery_charge` und `battery_discharge`, der am Batterieanschluss `port_in` und `port_out`.
 
+Manche Akkus, etwa der Growatt Noah 2000, heizen sich bei Kälte selbst. Trage für `battery_heating` (oder `port_heating`) den Binärsensor ein, der an ist, solange er heizt, zum Beispiel `binary_sensor.SERIAL_heating`. Solange er heizt, steht unter dem Ladestand **Heizt** statt Laden oder Entladen, und über dem Bild des Akkus steigen Wärmewellen auf.
+
 ### Breitbild
 
 ![Das Breitbild-Layout, mit Beispieldaten](images/screenshot-wide-de.png)
@@ -548,6 +550,7 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 | `port_status` | keine; seine Verbindung wird nicht geprüft |
 | `port_level`, `port_main_level`, `port_extra_level` | keine; der Ladestand zeigt „–“, die Balken sind ausgeblendet |
 | `port_temperature` | keine |
+| `port_heating` | keine; ein Binärsensor, der an ist, solange der Akku sich selbst heizt |
 | `port_solar_1`, `port_solar_2` | keine; seine Module zeigen „–“ |
 | `inverter_solar_1_volts`, `inverter_solar_1_amps`, `inverter_solar_1_temperature` (auch `inverter_solar_2_…`), `port_solar_1_volts`, `port_solar_1_amps` (auch `port_solar_2_…`) | keine; beim Zeigen auf die Module erscheint nur ihre Leistung |
 | `port_in`, `port_out` | keine; Laden oder Entladen wird nicht angezeigt |
@@ -562,6 +565,7 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 | `battery_level_1` … `battery_level_4` | keine; die Balken der einzelnen Akkus sind ausgeblendet |
 | `battery_min_level` | keine; keine Markierung an der Entladegrenze |
 | `battery_temperature` | keine |
+| `battery_heating` | keine; ein Binärsensor, der an ist, solange der Akku sich selbst heizt, etwa `binary_sensor.SERIAL_heating` des Noah |
 | `battery_charge`, `battery_discharge` | keine |
 | `battery_status` | keine; die Verbindung des Akkus wird nicht geprüft |
 | `battery_health`, `port_health` | keine; Gesundheitszustand in %, erscheint hinter der Tätigkeit im Akku-Feld |

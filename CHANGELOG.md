@@ -2,6 +2,11 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.2.0
+
+- The visual editor groups the general options into sections: Layout, Totals at the bottom, Charts, Controls, Warnings, and Lines and moving dots. The capacity of each battery moved to Batteries.
+- No option changed; existing configurations stay as they are.
+
 ## 2.1.0
 
 - New: `animation` sets the speed of the moving dots (`slow`, `normal`, `fast`) or keeps them in place (`off`).

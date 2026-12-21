@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -316,11 +316,17 @@ const GERMAN = {
   Home: "Haus",
   "Grid (drawn from it)": "Netz (Bezug)",
   "Feed-in": "Einspeisung",
-  Warnings: "Warnungen",  "Capacity of battery": "Kapazität von Akku",
+  Warnings: "Warnungen",
+  "Capacity of battery": "Kapazität von Akku",
   "Capacity of the main unit": "Kapazität des Hauptgeräts",
   "Capacity of the extra battery": "Kapazität des Zusatzakkus",
   "Capacity of each battery": "Kapazität je Akku",
   "Ignore flows below": "Leistungen ignorieren unter",
+  Layout: "Darstellung",
+  "Totals at the bottom": "Summen unten",
+  Charts: "Diagramme",
+  Controls: "Bedienelemente",
+  "Lines and moving dots": "Linien und bewegte Punkte",
   "Moving dots": "Bewegte Punkte",
   "Fastest dots from": "Schnellste Punkte ab",
   Slow: "Langsam",
@@ -2623,43 +2629,54 @@ const section = (title, schema) => ({ type: "expandable", name: "", flatten: tru
 
 const SCHEMA = [
   { name: "title", selector: { text: {} } },
-  { name: "widescreen", selector: { boolean: {} } },
-  { name: "short_view", selector: { boolean: {} } },
-  {
-    name: "totals_rows",
-    selector: { select: { mode: "dropdown", options: [
-      { value: "auto", label: "Automatic (one row in the short view and widescreen)" },
-      { value: "one", label: "One row" },
-      { value: "two", label: "Two rows" },
-    ] } },
-  },
-  { name: "show_pictures", selector: { boolean: {} } },
-  { name: "show_power_slider", selector: { boolean: {} } },
-  { name: "show_priority", selector: { boolean: {} } },
-  { name: "show_solar_total", selector: { boolean: {} } },
-  { name: "show_solar_energy", selector: { boolean: {} } },
-  { name: "show_capacity", selector: { boolean: {} } },
-  { name: "show_self_sufficiency", selector: { boolean: {} } },
-  { name: "show_grid_energy", selector: { boolean: {} } },
-  { name: "show_feed_in", selector: { boolean: {} } },
-  { name: "show_chart", selector: { boolean: {} } },
-  { name: "chart_battery", selector: { boolean: {} } },
-  { name: "show_week", selector: { boolean: {} } },
-  { name: "compact_header", selector: { boolean: {} } },
-  { name: "show_warnings", selector: { boolean: {} } },
-  { name: "stale_minutes", selector: { number: { min: 0, max: 1440, step: 1, mode: "box", unit_of_measurement: "min" } } },
-  { name: "battery_size", selector: { number: { min: 0, max: 20, step: "any", mode: "box", unit_of_measurement: "kWh" } } },
-  { name: "min_flow", selector: { number: { min: 0, max: 50, step: 1, mode: "box", unit_of_measurement: "W" } } },
-  {
-    name: "animation",
-    selector: { select: { mode: "dropdown", options: [
-      { value: "slow", label: "Slow" },
-      { value: "normal", label: "Normal" },
-      { value: "fast", label: "Fast" },
-      { value: "off", label: "Off (dots stand still)" },
-    ] } },
-  },
-  { name: "animation_full_power", selector: { number: { min: 100, max: 10000, step: 50, mode: "box", unit_of_measurement: "W" } } },
+  section("Layout", [
+    { name: "widescreen", selector: { boolean: {} } },
+    { name: "short_view", selector: { boolean: {} } },
+    { name: "compact_header", selector: { boolean: {} } },
+    { name: "show_pictures", selector: { boolean: {} } },
+  ]),
+  section("Totals at the bottom", [
+    {
+      name: "totals_rows",
+      selector: { select: { mode: "dropdown", options: [
+        { value: "auto", label: "Automatic (one row in the short view and widescreen)" },
+        { value: "one", label: "One row" },
+        { value: "two", label: "Two rows" },
+      ] } },
+    },
+    { name: "show_solar_total", selector: { boolean: {} } },
+    { name: "show_solar_energy", selector: { boolean: {} } },
+    { name: "show_capacity", selector: { boolean: {} } },
+    { name: "show_self_sufficiency", selector: { boolean: {} } },
+    { name: "show_grid_energy", selector: { boolean: {} } },
+    { name: "show_feed_in", selector: { boolean: {} } },
+  ]),
+  section("Charts", [
+    { name: "show_chart", selector: { boolean: {} } },
+    { name: "chart_battery", selector: { boolean: {} } },
+    { name: "show_week", selector: { boolean: {} } },
+  ]),
+  section("Controls", [
+    { name: "show_power_slider", selector: { boolean: {} } },
+    { name: "show_priority", selector: { boolean: {} } },
+  ]),
+  section("Warnings", [
+    { name: "show_warnings", selector: { boolean: {} } },
+    { name: "stale_minutes", selector: { number: { min: 0, max: 1440, step: 1, mode: "box", unit_of_measurement: "min" } } },
+  ]),
+  section("Lines and moving dots", [
+    { name: "min_flow", selector: { number: { min: 0, max: 50, step: 1, mode: "box", unit_of_measurement: "W" } } },
+    {
+      name: "animation",
+      selector: { select: { mode: "dropdown", options: [
+        { value: "slow", label: "Slow" },
+        { value: "normal", label: "Normal" },
+        { value: "fast", label: "Fast" },
+        { value: "off", label: "Off (dots stand still)" },
+      ] } },
+    },
+    { name: "animation_full_power", selector: { number: { min: 100, max: 10000, step: 50, mode: "box", unit_of_measurement: "W" } } },
+  ]),
   section(
     "Panels and solar inputs",
     WIRING.map((name) =>
@@ -2680,7 +2697,7 @@ const SCHEMA = [
         ] } },
       },
       { name: `${key}_name`, selector: { text: {} } },
-    ])
+    ]).concat([{ name: "battery_size", selector: { number: { min: 0, max: 20, step: "any", mode: "box", unit_of_measurement: "kWh" } } }])
   ),
   section("Colours (empty: colours of your theme)", Object.keys(COLORS).map((name) => ({ name, selector: { color_rgb: {} } }))),
   section("Your own pictures (optional)", PICTURES.map((name) => ({ name, selector: { text: {} } }))),

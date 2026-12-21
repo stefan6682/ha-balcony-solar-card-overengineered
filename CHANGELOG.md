@@ -1,0 +1,95 @@
+# Changelog
+
+All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
+
+## 2.0.0
+
+- Renamed to **Balcony Solar Card Overengineered**: card type `custom:balcony-solar-card-overengineered`, file `balcony-solar-card-overengineered.js`.
+- `custom:ecoflow-powerstream-card` and all options still work. `ecoflow-powerstream-card.js` only loads the new file, so an old resource keeps working.
+- Changed: the default title is `Solar` instead of `PowerStream Solar`.
+- Two copies of the card loaded at the same time no longer stop each other.
+
+## 1.30.0
+
+- New: point at the chart, or touch it, to see the values at that time.
+- New: `chart_battery` adds the power of the batteries to the chart.
+- New: `show_week` shows solar energy, energy from the grid and feed-in of the last 7 days as bars.
+- New: `battery_health`, `battery_cycles`, `port_health` and `port_cycles` show the state of health or charge cycles in the battery boxes.
+- New: `compact_header` puts the title, the current solar power and the status in one line.
+- New: `show_consumer_share` adds a bar under each consumer with its share of the home consumption.
+- The activity line of a battery is squeezed to fit its box.
+
+## 1.29.1
+
+- Widescreen: up to 8 values in one row again, and every value gets the same width. Only with six totals do they get a row of their own.
+
+## 1.29.0
+
+- New: `show_chart` shows a chart of solar, home consumption and grid power since midnight.
+- New: `show_grid_energy` shows the energy drawn from the grid today, `show_feed_in` the energy fed into the grid today.
+- New: the visual editor shows the current wiring at the top, for example "3 panels → 2× Noah 2000".
+- With more than four totals, they stand in rows of three; in the widescreen layout they get a row of their own.
+- New: this changelog.
+
+## 1.28.0
+
+- New: when you export, the line between Home and the grid runs towards the grid in its own colour.
+- New: warnings. A device that is offline, a battery at its discharge limit and, with `stale_minutes`, a device without new data get a red border and are named in the status. `show_warnings: false` turns them off.
+- New: `show_self_sufficiency` shows the share of today's home consumption that did not come from the grid.
+- New: your own colours with `solar_color`, `battery_color`, `home_color`, `grid_color`, `export_color` and `warning_color`.
+- New: example configurations and new screenshots in the README.
+- Fixed: since 1.27.0 the editor offered only sensors for `ps_load`, `ps_mode` and `ps_min_level`.
+- Fixed: harmless errors in the browser console with fewer than three consumers.
+
+## 1.27.0
+
+- Changed: the card has no default entities any more. Add the sensors of your PowerStream, battery, Shelly plug and grid meter to the configuration; the README lists the usual names.
+
+## 1.26.0
+
+- Renamed: the options of the battery at the battery port start with `port_` instead of `delta_` (`delta_battery` is now `port_model`, `picture_delta` is `picture_port`). The old names still work.
+
+## 1.25.0
+
+- Renamed: the options of the battery at the solar inputs start with `battery_` instead of `noah_` (`noah_battery` is now `battery_model`, `picture_noah` is `picture_battery`, the input value `noah` is `battery`). The old names still work.
+
+## 1.24.0
+
+- Widescreen layout for a battery with a built-in inverter without the empty space.
+
+## 1.23.0
+
+- New: `inverter: integrated` for batteries with a built-in inverter, with the EcoFlow Stream 5000 and the Zendure SolarFlow 2400 Pro.
+
+## 1.16.0 – 1.22.0
+
+- New: `short_view`, a normal layout with less height: small pictures, panels to the left of their values, battery bars beside the battery when nothing is on the battery port, the consumers to the right of Home lower down, and the totals in one row.
+- New (1.19.0): `totals_rows` puts the totals in one or two rows.
+## 1.15.0
+
+- The solar input value for a battery is called "Battery only"; the device names are no longer part of the section labels.
+
+## 1.14.0
+
+- New: `consumers_right` shows the consumers to the right of Home; `top_consumers` shows 1 to 9 consumers below Home.
+
+## 1.13.0
+
+- New: a fourth battery at the solar inputs (`battery_level_4`).
+
+## 1.12.0
+
+- New: a capacity for each single battery.
+
+## 1.11.0
+
+- New: more batteries (1× and 3× Noah, Anker, Marstek B2500 and Venus, EcoFlow Stream, Delta Pro, rack battery, Zendure, other battery) and inverters (Hoymiles, Deye, Growatt NEO, TSUN, APsystems EZ1-M, other inverter).
+- New: a third battery at the solar inputs.
+
+## 1.10.0 and earlier
+
+- The energy flow of the PowerStream with Delta 2 Max and Noah 2000, with Shelly plug, grid meter and home consumption.
+- Visual editor, HACS support, English and German, Home Assistant's number format.
+- Optional power slider, priority selector, total solar power, solar energy today and total battery capacity.
+- Configurable panels and solar inputs, pictures of the devices, grid and home, widescreen layout.
+- Up to 15 power consumers with pictures and untracked consumption.

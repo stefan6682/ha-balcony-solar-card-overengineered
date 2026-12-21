@@ -1,0 +1,490 @@
+# Balcony Solar Card Overengineered
+
+[English](README.md) | **Deutsch**
+
+Eine Dashboard-Karte für Home Assistant, die den aktuellen Energiefluss eines Balkonkraftwerks zeigt: Solarmodule, Akkus, Wechselrichter, Netz und Haus. Sie entstand für einen EcoFlow PowerStream, einen Delta 2 Max und zwei Growatt Noah 2000 und funktioniert auch mit einem Zendure SolarFlow, einem APsystems EZ1-M, einem EcoFlow Stream und vielen anderen.
+
+Bis Version 1.30.0 hieß sie **EcoFlow PowerStream Card**; siehe [Umstieg von der EcoFlow PowerStream Card](#umstieg-von-der-ecoflow-powerstream-card).
+
+![Die Karte im hellen und dunklen Design, mit Beispieldaten und allen optionalen Teilen](images/screenshot-de.png)
+
+So ist die Anlage standardmäßig verkabelt (du kannst [Module und Solareingänge ändern](#solarmodule-und-solareingänge)):
+
+```text
+1 Modul  ─────────────────► PowerStream (Solareingang 1)    ─┐
+3 Module ─► 2x Noah 2000 ─► PowerStream (Solareingang 2)    ─┼─► Haus (Shelly-Steckdose)
+2 Module ─► Delta 2 Max ◄─► PowerStream (Batterieanschluss) ─┘
+```
+
+Die Karte zeigt:
+
+- die Leistung jeder Modulgruppe und die Richtung jedes Energieflusses
+- den Akku des Delta 2 Max: Ladestand gesamt, Hauptgerät, Zusatzakku, Temperatur und Restzeit, mit einer Markierung an der Entladegrenze
+- die Noah-Akkus: Ladestand gesamt, jeder einzelne Akku, Temperatur und Lade- oder Entladeleistung (sobald du die Noah-Entitäten eingetragen hast)
+- die von der Shelly-Steckdose gemessene Energie von heute, diesem Monat und diesem Jahr
+- die Leistung, die du aus dem Netz beziehst oder einspeist; beim Einspeisen läuft die Linie vom Haus zum Netz, in einer eigenen Farbe
+- den aktuellen Hausverbrauch, berechnet aus Netzleistung plus Ausgangsleistung des PowerStream
+- die am PowerStream eingestellte Leistung (auf Wunsch mit Regler)
+- die aktuelle Leistung aller Module zusammen (optional)
+- die Solarenergie aller Module von heute (optional)
+- die in allen Akkus gespeicherte Energie (optional)
+- eine Auswahl der Versorgungspriorität (optional)
+- eine Warnung, wenn ein Gerät offline ist oder ein Akku seine Entladegrenze erreicht
+- den Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam (optional)
+- die Energie, die du heute aus dem Netz bezogen und eingespeist hast, und ein Diagramm von heute (optional)
+- die letzten 7 Tage als Balken mit Solarenergie, Netzbezug und Einspeisung (optional)
+- den Gesundheitszustand oder die Ladezyklen der Akkus (sobald du ihre Sensoren eingetragen hast)
+
+Ein Klick auf ein Feld öffnet den Verlauf der Entität. Nur beim Hausverbrauch geht das nicht.
+
+## Installation
+
+### HACS
+
+HACS installiert von GitHub. Die Dateien müssen deshalb in einem öffentlichen GitHub-Repository mit einer Beschreibung liegen.
+
+1. Öffne in HACS das Drei-Punkte-Menü und wähle **Benutzerdefinierte Repositories**.
+2. Gib die Adresse des Repositorys ein, wähle den Typ **Dashboard** und füge es hinzu.
+3. Suche in HACS nach **Balcony Solar Card Overengineered** und lade die Karte herunter.
+4. Lade den Browser neu.
+
+Wenn du deine Dashboards im YAML-Modus verwaltest, trage die Ressource selbst ein:
+
+```yaml
+lovelace:
+  resources:
+    - url: /hacsfiles/ha-balcony-solar-card-overengineered/balcony-solar-card-overengineered.js
+      type: module
+```
+
+### Umstieg von der EcoFlow PowerStream Card
+
+Deine Dashboards funktionieren weiter: `type: custom:ecoflow-powerstream-card` wird weiter verstanden, ebenso alle Optionen. Für den neuen Namen ändere die erste Zeile im YAML der Karte zu `type: custom:balcony-solar-card-overengineered`.
+
+- **HACS:** Entferne das alte benutzerdefinierte Repository, füge das neue hinzu und lade **Balcony Solar Card Overengineered** herunter. Die neue Datei heißt `balcony-solar-card-overengineered.js`.
+- **Manuell:** Ersetze die Ressource `/local/ecoflow-powerstream-card.js` durch `/local/balcony-solar-card-overengineered.js`. Eine Ressource, die noch auf die alte Datei zeigt, funktioniert weiter, solange beide Dateien in `/config/www/` liegen.
+- **Titel:** Der Standardtitel ist jetzt `Solar` statt `PowerStream Solar`. Um den alten zu behalten, trage `title: PowerStream Solar` ein.
+
+### Manuell
+
+1. Kopiere `balcony-solar-card-overengineered.js` nach `/config/www/`. Wenn du den Ordner `www` neu anlegen musstest, starte Home Assistant neu.
+2. Öffne **Einstellungen → Dashboards → Drei-Punkte-Menü → Ressourcen**. Falls „Ressourcen“ fehlt, schalte in deinem Benutzerprofil den erweiterten Modus ein.
+3. Füge `/local/balcony-solar-card-overengineered.js?v=1` als **JavaScript-Modul** hinzu.
+4. Lade den Browser neu. Wenn du die Datei später ersetzt, erhöhe die Zahl hinter `v=`.
+
+## Konfiguration
+
+Bearbeite das Dashboard, wähle **Karte hinzufügen** und suche nach **Balcony Solar Card**. Alles lässt sich im visuellen Editor einstellen.
+
+Oben zeigt der Editor, wie mit den aktuellen Einstellungen alles verbunden ist, zum Beispiel „3 Module → 2× Noah 2000“.
+
+Alle Entitäten sind anfangs leer. Für den PowerStream und den Delta 2 Max mit der EcoFlow-Integration heißen sie meist so (ersetze die Namen in Großbuchstaben durch deine):
+
+```yaml
+type: custom:balcony-solar-card-overengineered
+ps_status: sensor.power_stream_status
+ps_solar_1: sensor.power_stream_solar_1_watts
+ps_solar_2: sensor.power_stream_solar_2_watts
+ps_battery: sensor.power_stream_battery_input_watts
+ps_output: sensor.power_stream_inverter_output_watts
+ps_load: number.power_stream_custom_load_power_settings
+ps_mode: select.power_stream_power_supply_mode
+ps_min_level: number.power_stream_min_discharge_level
+port_status: sensor.delta_2_max_status
+port_level: sensor.delta_2_max_battery_level
+port_main_level: sensor.delta_2_max_main_battery_level
+port_extra_level: sensor.delta_2_max_slave_1_battery_level
+port_temperature: sensor.delta_2_max_battery_temperature
+port_solar_1: sensor.delta_2_max_solar_1_in_power
+port_solar_2: sensor.delta_2_max_solar_2_in_power
+port_in: sensor.delta_2_max_total_in_power
+port_out: sensor.delta_2_max_total_out_power
+port_charge_time: sensor.delta_2_max_charge_remaining_time
+port_discharge_time: sensor.delta_2_max_discharge_remaining_time
+energy_today: sensor.DEIN_SHELLY_ENERGIE_HEUTE
+energy_month: sensor.DEIN_SHELLY_ENERGIE_MONAT
+energy_year: sensor.DEIN_SHELLY_ENERGIE_JAHR
+grid_power: sensor.DEIN_STROMZAEHLER_LEISTUNG
+```
+
+Dazu die Noah-Entitäten und die aktuelle Leistung der Steckdose (ersetze `SERIAL` durch die Seriennummer deines Noah in Kleinbuchstaben und den Shelly-Namen durch deinen):
+
+```yaml
+type: custom:balcony-solar-card-overengineered
+battery_solar: sensor.SERIAL_solar_power
+battery_energy_today: sensor.SERIAL_generation_today
+battery_level: sensor.SERIAL_soc
+battery_level_1: sensor.SERIAL_bat0_soc
+battery_level_2: sensor.SERIAL_bat1_soc
+battery_min_level: number.SERIAL_discharge_limit
+battery_temperature: sensor.SERIAL_bat0_temperature
+battery_charge: sensor.SERIAL_charging_power
+battery_discharge: sensor.SERIAL_discharge_power
+battery_status: binary_sensor.SERIAL_connectivity
+shelly_power: sensor.DEINE_SHELLY_LEISTUNG
+```
+
+### Beispielkonfigurationen
+
+![Die kurze Ansicht mit einem Zendure SolarFlow 2000 und einem APsystems EZ1-M sowie mit einem EcoFlow Stream 5000 mit eingebautem Wechselrichter, mit Beispieldaten](images/screenshot-short-de.png)
+
+**EcoFlow PowerStream mit Delta 2 Max und Noah 2000** (die Standard-Verschaltung): beide Blöcke oben zusammen.
+
+**Zendure SolarFlow 2000 mit 4 Akkupacks und ein APsystems EZ1-M** (links im Bild): Die Module hängen am SolarFlow, der SolarFlow speist Solareingang 1 des Wechselrichters, und eine Shelly-Steckdose misst, was ins Haus geht.
+
+```yaml
+type: custom:balcony-solar-card-overengineered
+title: SolarFlow
+short_view: true
+consumers_right: true
+show_pictures: true
+show_solar_total: true
+show_solar_energy: true
+show_capacity: true
+inverter: ez1
+solar_1_source: battery
+solar_2_source: none
+port_model: none
+ps_solar_1: sensor.solarflow_output_home_power
+battery_model: zendure
+battery_panels: 4
+battery_solar: sensor.solarflow_solar_input_power
+battery_level: sensor.solarflow_electric_level
+battery_level_1: sensor.solarflow_batterie_1_soclevel
+battery_level_2: sensor.solarflow_batterie_2_soclevel
+battery_level_3: sensor.solarflow_batterie_3_soclevel
+battery_level_4: sensor.solarflow_batterie_4_soclevel
+battery_temperature: sensor.solarflow_batterie_1_maxtemp
+battery_charge: sensor.solarflow_pack_input_power
+battery_discharge: sensor.solarflow_output_pack_power
+shelly_power: sensor.DEINE_SHELLY_LEISTUNG
+energy_today: sensor.DEIN_SHELLY_ENERGIE_HEUTE
+energy_month: sensor.DEIN_SHELLY_ENERGIE_MONAT
+energy_year: sensor.DEIN_SHELLY_ENERGIE_JAHR
+grid_power: sensor.DEIN_STROMZAEHLER_LEISTUNG
+```
+
+Jeder Pack zählt mit 2 kWh (`battery_size`). Für andere Packs trage `battery_capacity_1` bis `battery_capacity_4` ein.
+
+**Ein Akku mit eingebautem Wechselrichter**, etwa der EcoFlow Stream 5000 oder der Zendure SolarFlow 2400 Pro (rechts im Bild): Es gibt kein eigenes Wechselrichter-Feld und keinen Batterieanschluss.
+
+```yaml
+type: custom:balcony-solar-card-overengineered
+title: Stream 5000
+short_view: true
+show_pictures: true
+show_solar_total: true
+show_solar_energy: true
+show_self_sufficiency: true
+inverter: integrated
+solar_2_source: none
+battery_model: stream_5000
+battery_panels: 4
+battery_capacity_1: 5
+battery_solar: sensor.DEINE_SOLARLEISTUNG
+battery_level: sensor.DEIN_LADESTAND
+battery_charge: sensor.DEINE_LADELEISTUNG
+battery_discharge: sensor.DEINE_ENTLADELEISTUNG
+shelly_power: sensor.DEINE_AUSGANGSLEISTUNG
+energy_today: sensor.DEINE_AUSGANGSENERGIE_HEUTE
+grid_power: sensor.DEIN_STROMZAEHLER_LEISTUNG
+```
+
+Für den SolarFlow 2400 Pro nimm `battery_model: zendure_2400`.
+
+### Sprache
+
+Die Karte und ihr visueller Editor sind auf Deutsch und Englisch verfügbar. Sie verwenden die Sprache deines Home-Assistant-Profils; bei allen anderen Sprachen erscheint Englisch. Namen, die du selbst einträgst, werden nicht übersetzt.
+
+Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil eingestellt ist.
+
+### Optionen
+
+| Option | Standard | Bedeutung |
+| --- | --- | --- |
+| `title` | `Solar` | Titel der Karte. Ist er leer, steht oben nur der Status |
+| `widescreen` | `false` | Layout von links nach rechts für einen doppelt breiten Abschnitt |
+| `short_view` | `false` | Kurze Ansicht mit weniger Höhe: kleine Bilder (bei Modulen links neben dem Wert), Akkubalken neben dem Akku, wenn am Batterieanschluss nichts ist, sonst zu zweit in einer Reihe, kürzere Linien und alle Summen in einer Reihe (bei schmalen Karten in zwei). Nicht mit `widescreen` |
+| `totals_rows` | `auto` | Summen in `one` (einer) oder `two` (zwei) Reihen; `auto` nimmt eine Reihe in der kurzen Ansicht und im Breitbild, sonst zwei |
+| `show_pictures` | `false` | Zeichnungen der Solarmodule, Geräte, des Netzes und des Hauses anzeigen |
+| `show_power_slider` | `false` | Regler für die Leistung ins Haus anzeigen; eine Automation, die denselben Wert setzt, überschreibt ihn |
+| `show_priority` | `false` | Auswahl der Priorität anzeigen |
+| `show_solar_total` | `false` | Aktuelle Leistung aller Module zusammen anzeigen; für die Module am Akku ist `battery_solar` nötig |
+| `show_solar_energy` | `false` | Solarenergie aller Module von heute in kWh anzeigen |
+| `show_capacity` | `false` | In allen Akkus gespeicherte Energie anzeigen |
+| `show_self_sufficiency` | `false` | Anteil des heutigen Hausverbrauchs anzeigen, der nicht aus dem Netz kam; siehe [Autarkie](#autarkie) |
+| `show_grid_energy` | `false` | Heute aus dem Netz bezogene Energie anzeigen |
+| `show_feed_in` | `false` | Heute eingespeiste Energie anzeigen |
+| `show_chart` | `false` | Ein Diagramm von heute anzeigen; siehe [Diagramm](#diagramm) |
+| `chart_battery` | `false` | Auch die Leistung der Akkus im Diagramm anzeigen |
+| `show_week` | `false` | Die letzten 7 Tage anzeigen; siehe [Wochenansicht](#wochenansicht) |
+| `compact_header` | `false` | Titel, aktuelle Solarleistung und Status in einer Zeile, mit kleinerem Titel |
+| `show_warnings` | `true` | Geräte, die Aufmerksamkeit brauchen, rot umranden; siehe [Warnungen](#warnungen) |
+| `stale_minutes` | `0` | Auch warnen, wenn kein Sensor eines Geräts so viele Minuten lang etwas gemeldet hat; `0` schaltet das aus |
+| `battery_size` | `2` | Kapazität je Akku in kWh, für alle Akkus ohne eigene Kapazität |
+| `battery_capacity_1` … `_4` | leer | Kapazität jedes Akkus an den Solareingängen in kWh |
+| `port_capacity_main`, `port_capacity_extra` | leer | Kapazität des Hauptgeräts und des Zusatzakkus am Batterieanschluss in kWh |
+| `min_flow` | `5` | Leistungen unter diesem Wert in Watt gelten als Standby |
+
+Die Gesamtkapazität gewichtet jeden Ladestand mit der Kapazität des Akkus. Hat ein Akku nur einen Gesamt-Ladestand, zählt die Kapazität aller seiner Einheiten, zum Beispiel `battery_capacity_1` und `battery_capacity_2` bei 2× Noah.
+
+Bis Version 1.24.0 begannen die Optionen des Akkus an den Solareingängen mit `noah_` (`noah_battery` heißt jetzt `battery_model`, `picture_noah` heißt `picture_battery`, und der Eingangswert `noah` heißt `battery`). Bis Version 1.25.0 begannen die Optionen des Akkus am Batterieanschluss mit `delta_` (`delta_battery` heißt jetzt `port_model`, `picture_delta` heißt `picture_port`). Die alten Namen funktionieren weiter; der Editor speichert die neuen.
+
+### Solarmodule und Solareingänge
+
+Lege fest, wie viele Module du hast und was an den beiden Solareingängen des PowerStream angeschlossen ist:
+
+| Option | Standard | Bedeutung |
+| --- | --- | --- |
+| `solar_1_source` | `panels` | Angeschlossen an Solareingang 1: `panels` (Module), `battery` (Akku) oder `none` (nichts) |
+| `solar_1_panels` | `1` | Anzahl der Module an Solareingang 1, nur bei `panels` |
+| `solar_2_source` | `battery` | Angeschlossen an Solareingang 2: `panels`, `battery` oder `none` |
+| `solar_2_panels` | `1` | Anzahl der Module an Solareingang 2, nur bei `panels` |
+| `battery_panels` | `3` | Anzahl der Module am Akku an den Solareingängen; `0` blendet sie aus |
+| `port_panels` | `2` | Anzahl der Module am Delta 2 Max; `0` blendet sie aus |
+
+Beide Eingänge können am selben Akku angeschlossen sein. Die Karte zeichnet dann zwei Linien, jede mit ihrer eigenen Leistung:
+
+```yaml
+solar_1_source: battery
+solar_2_source: battery
+battery_panels: 4
+```
+
+Steht kein Eingang auf `battery`, wird der Akku an den Solareingängen ausgeblendet und in keiner Summe mitgezählt. Der Delta 2 Max ist immer am Batterieanschluss; `port_model: none` entfernt ihn samt seinen Modulen.
+
+### Wechselrichter
+
+Wähle einen anderen Wechselrichter, wenn du keinen PowerStream hast:
+
+| `inverter` | Wechselrichter |
+| --- | --- |
+| `powerstream` | EcoFlow PowerStream (Standard) |
+| `ez1` | APsystems EZ1-M |
+| `hoymiles` | Hoymiles HMS-800W-2T |
+| `deye` | Deye SUN-M80G4 |
+| `growatt_neo` | Growatt NEO 800M-X |
+| `tsun` | TSUN TSOL-MS800 |
+| `generic_inverter` | Anderer Wechselrichter |
+| `integrated` | Im Akku eingebaut: kein eigenes Wechselrichter-Feld, die Linie geht vom Akku direkt zum Haus. Alle Module hängen am Akku (`battery_panels`), am Batterieanschluss ist nichts. Die Leistung ins Haus kommt aus `ps_output` oder `shelly_power` |
+
+Mit `inverter_name` gibst du ihm einen eigenen Namen. Bei allen Wechselrichtern außer dem PowerStream sind die Sensoren `ps_…` leer. Trage die ein, die du hast:
+
+```yaml
+inverter: ez1
+port_model: none # der EZ1-M hat keinen Batterieanschluss
+ps_solar_1: sensor.DEINE_LEISTUNG_EINGANG_1
+ps_solar_2: sensor.DEINE_LEISTUNG_EINGANG_2
+ps_output: sensor.DEINE_GESAMTLEISTUNG
+ps_load: number.DEINE_MAXIMALE_LEISTUNG # optional
+```
+
+Der Regler braucht `ps_load`, die Auswahl der Priorität braucht `ps_mode`.
+
+### Akkus
+
+Wähle für jeden Akku Bild und Name:
+
+```yaml
+battery_model: generic # Akku an den Solareingängen
+battery_name: Mein Akku # optional
+port_model: delta # Akku am Batterieanschluss
+```
+
+| `battery_model`, `port_model` | Akku |
+| --- | --- |
+| `noah_1` | 1× Growatt Noah 2000 |
+| `noah` | 2× Growatt Noah 2000 (Standard für `battery_model`) |
+| `noah_3` | 3× Growatt Noah 2000 |
+| `delta` | EcoFlow Delta 2 Max (Standard für `port_model`) |
+| `zendure` | Zendure SolarFlow 2000 |
+| `anker` | Anker SOLIX Solarbank |
+| `b2500` | Marstek B2500 |
+| `venus` | Marstek Venus |
+| `stream` | EcoFlow Stream Ultra |
+| `stream_5000` | EcoFlow Stream 5000 (Wechselrichter eingebaut) |
+| `zendure_2400` | Zendure SolarFlow 2400 Pro (Wechselrichter eingebaut) |
+| `delta_pro` | EcoFlow Delta Pro |
+| `rack` | Rack-Akku (LiFePO4) |
+| `generic` | Anderer Akku |
+| `none` | Kein Akku am Batterieanschluss (nur für `port_model`) |
+
+Die Auswahl ändert nur Bild und Name. Trage für einen anderen Akku auch seine Sensoren in den Optionen `battery_…` oder `port_…` ein. Das Bild erscheint nur mit `show_pictures: true`.
+
+### Breitbild
+
+![Das Breitbild-Layout, mit Beispieldaten](images/screenshot-wide-de.png)
+
+1. Bearbeite das Dashboard, dann den Abschnitt, und stelle seine Breite auf 2 Spalten.
+2. Schalte in der Karte **Breitbild-Layout** ein oder setze `widescreen: true`.
+3. Falls du die Größe der Karte schon einmal geändert hast, stelle sie im Reiter **Layout** der Karte auf volle Breite.
+
+Für dieses Layout braucht die Karte mindestens 640 Pixel. Auf Handys und in normalen Abschnitten erscheint das normale Layout, ebenso in der kleinen Vorschau des Karteneditors.
+
+### Verbraucher
+
+Du kannst bis zu 15 Verbraucher hinzufügen, zum Beispiel ein Elektroauto oder einen Kühlschrank. Sie werden mit einer Linie vom Haus dargestellt. Ein Verbraucher wird verwendet, sobald du seinen Leistungssensor auswählst:
+
+```yaml
+consumer_power: sensor.DEINE_WALLBOX_LEISTUNG
+consumer_picture: car
+consumer_name: Mein Auto # optional
+consumer_2_power: sensor.DEINE_WAERMEPUMPE_LEISTUNG
+consumer_2_picture: heat_pump
+```
+
+Die weiteren folgen demselben Muster, von `consumer_3_…` bis `consumer_15_…`.
+
+Die Karte zeigt die gemeinsame Leistung aller Verbraucher und die drei, die gerade am meisten verbrauchen. Ein Klick auf einen Verbraucher öffnet seinen Verlauf. Zeigst du mit der Maus auf das Feld, erscheint die Liste aller Verbraucher. Verbraucher ohne Wert werden in der Summe nicht mitgezählt.
+
+| `consumer_picture` | Bild |
+| --- | --- |
+| `car` | Elektroauto |
+| `heating` | Heizung |
+| `heat_pump` | Wärmepumpe |
+| `boiler` | Warmwasser |
+| `air_conditioner` | Klimaanlage |
+| `washing_machine` | Waschmaschine |
+| `dryer` | Trockner |
+| `fridge` | Kühlschrank |
+| `printer_3d` | 3D-Drucker, offener Rahmen |
+| `prusa_core_one` | Prusa CORE One+, 3D-Drucker mit Gehäuse |
+| `network_switch` | Netzwerk-Switch |
+| `router` | Router |
+| `pc` | PC |
+| `other` | Stecker, für alles andere (Standard) |
+
+Das Bild erscheint nur mit `show_pictures: true`. Verbraucher gelten als Teil des Hausverbrauchs, ihre Leistung wird also nicht dazugezählt.
+
+Im normalen Layout stehen die Verbraucher mit dem höchsten Verbrauch unter dem Hausverbrauch, drei in einer Reihe. `top_consumers` legt fest, wie viele es sind, von 1 bis 9 (Standard 3). Mit `consumers_right: true` stehen stattdessen die drei höchsten als Liste rechts daneben. Das passt am besten, wenn am Batterieanschluss nichts angeschlossen ist. Im Breitbild-Layout stehen sie immer über dem Hausverbrauch.
+
+`show_consumer_share: true` fügt unter jedem Verbraucher einen dünnen Balken mit seinem Anteil am Hausverbrauch hinzu; die Liste, die beim Zeigen auf das Feld erscheint, nennt die Prozente.
+
+#### Nicht erfasster Verbrauch
+
+`show_untracked: true` fügt einen weiteren Verbraucher hinzu für alles, was deine Verbraucher nicht abdecken. Er zeigt den Hausverbrauch minus die Leistung aller Verbraucher. Die Summe unter **Verbraucher** entspricht dann dem Hausverbrauch. Den Namen änderst du mit `untracked_name`.
+
+Dafür ist mindestens ein Verbraucher nötig. Einen Verlauf gibt es nicht, weil die Karte den Wert selbst berechnet.
+
+### Bilder
+
+`show_pictures: true` zeigt einfache Zeichnungen der Solarmodule, der Geräte, des Netzes und deines Hauses. Die Zeichnungen sind Teil der Karte, du musst also keine Dateien kopieren.
+
+Wenn du für ein Gerät lieber ein eigenes Bild verwendest, kopiere es nach `/config/www/` und trage seine Adresse ein. Jedes Bild ist optional:
+
+```yaml
+picture_battery: /local/noah.png
+picture_port: /local/delta.png
+picture_powerstream: /local/powerstream.png
+```
+
+Am besten sehen PNG-Dateien mit transparentem Hintergrund aus. Ein Bild, das sich nicht laden lässt, wird weggelassen.
+
+### Farben
+
+Die Karte verwendet die Farben deines Designs. Eigene Farben wählst du im Editor unter **Farben**, oder du trägst eine CSS-Farbe oder `[Rot, Grün, Blau]` ein:
+
+```yaml
+solar_color: "#ffb300"
+battery_color: [77, 182, 172]
+home_color: dodgerblue
+```
+
+| Option | Verwendet für | Farbe des Designs ohne sie |
+| --- | --- | --- |
+| `solar_color` | Linien von den Modulen | `--energy-solar-color` |
+| `battery_color` | Linien von den Akkus und die Akku-Balken | `--energy-battery-out-color` |
+| `home_color` | Linien zum Haus und zu den Verbrauchern, der Regler | `--primary-color` |
+| `grid_color` | Linie vom Netz | `--energy-grid-consumption-color` |
+| `export_color` | Linie zum Netz beim Einspeisen | `--energy-grid-return-color` |
+| `warning_color` | Warnungen und Akkus an der Entladegrenze | `--error-color` |
+
+### Warnungen
+
+Der Status oben nennt jedes Gerät, das Aufmerksamkeit braucht, zum Beispiel „Delta 2 Max leer“, und sein Feld bekommt einen roten Rand:
+
+| Status | Wann |
+| --- | --- |
+| offline | Seine Status-Entität (`ps_status`, `port_status` oder `battery_status`) ist nicht online |
+| leer | Einer seiner Ladestände ist an oder unter der Entladegrenze: `ps_min_level` für den Akku am Batterieanschluss, `battery_min_level` für den Akku an den Solareingängen |
+| keine neuen Daten | Nur mit `stale_minutes`: Keiner seiner Sensoren hat so lange etwas gemeldet. Der Stromzähler zählt auch als Gerät |
+
+`show_warnings: false` schaltet die roten Ränder, „leer“ und „keine neuen Daten“ aus; Geräte, die offline sind, werden weiter genannt.
+
+Die Karte sieht eine neue Meldung nur, wenn sich ein Wert ändert. Ein Solareingang, der die ganze Nacht bei 0 W bleibt, wirkt deshalb, als hätte er nichts gesendet. Wähle `stale_minutes` also länger, als deine Sensoren denselben Wert behalten.
+
+### Autarkie
+
+`show_self_sufficiency: true` zeigt den Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam. Dafür braucht die Karte `grid_power` und die Ausgangsleistung des Wechselrichters (`shelly_power`, sonst `ps_output`). Wie die Solarenergie wird sie aus den 5-Minuten-Mittelwerten seit Mitternacht berechnet:
+
+- Hausverbrauch = Ausgangsleistung des Wechselrichters + Netzbezug − Einspeisung
+- Autarkie = (Ausgangsleistung des Wechselrichters − Einspeisung) ÷ Hausverbrauch
+
+`show_grid_energy: true` und `show_feed_in: true` zeigen die heute aus dem Netz bezogene und eingespeiste Energie, aus denselben Mittelwerten von `grid_power`.
+
+Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der kurzen Ansicht in einer eigenen Reihe. Bei fünf oder sechs stehen sie in Reihen zu je drei. Das Breitbild zeigt bis zu 8 Werte in einer Reihe, zusammen mit heute, diesem Monat und diesem Jahr; bei sechs Summen bekommen sie eine eigene Reihe.
+
+### Diagramm
+
+`show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
+
+Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen.
+
+`chart_battery: true` fügt eine Linie für die Akkus hinzu: über null, während sie Strom liefern, unter null, während sie laden. Sie zählt `battery_discharge` minus `battery_charge` und `ps_battery` zusammen, soweit eingetragen.
+
+### Wochenansicht
+
+`show_week: true` zeigt für jeden der letzten 7 Tage Balken: Solarenergie, Netzbezug und Einspeisung. Zeige auf einen Tag, um seine Werte zu sehen. Sie verwendet die stündlichen Langzeitstatistiken der Modul-Sensoren und von `grid_power`, deshalb wächst der Balken von heute einmal pro Stunde.
+
+### Entitäten
+
+| Option | Standard |
+| --- | --- |
+| `ps_status` | keine; der Status des Wechselrichters wird nicht geprüft |
+| `ps_solar_1`, `ps_solar_2` | keine; die Module an den Solareingängen zeigen „–“ |
+| `ps_battery` | keine; die Linie zum Batterieanschluss zeigt keine Leistung |
+| `ps_output` | keine; die Leistung ins Haus zeigt „–“, außer `shelly_power` ist eingetragen |
+| `ps_load` | keine; kein Schieberegler |
+| `ps_mode` | keine; keine Priorität-Auswahl |
+| `ps_min_level` | keine; keine Markierung an der Entladegrenze des Akkus am Batterieanschluss |
+| `port_status` | keine; seine Verbindung wird nicht geprüft |
+| `port_level`, `port_main_level`, `port_extra_level` | keine; der Ladestand zeigt „–“, die Balken sind ausgeblendet |
+| `port_temperature` | keine |
+| `port_solar_1`, `port_solar_2` | keine; seine Module zeigen „–“ |
+| `port_in`, `port_out` | keine; Laden oder Entladen wird nicht angezeigt |
+| `port_charge_time`, `port_discharge_time` | keine; keine Restzeit |
+| `energy_today`, `energy_month`, `energy_year` | keine; diese Summen zeigen „–“ |
+| `grid_power` | keine; Netz und Hausverbrauch zeigen „–“ |
+| `battery_solar` | keine; die Module am Akku zeigen „–“ |
+| `battery_energy_today` | keine; wird aus `battery_solar` berechnet, falls eingetragen |
+| `battery_level` | keine; das Akku-Feld zeigt seine Ausgangsleistung |
+| `battery_level_1` … `battery_level_4` | keine; die Balken der einzelnen Akkus sind ausgeblendet |
+| `battery_min_level` | keine; keine Markierung an der Entladegrenze |
+| `battery_temperature` | keine |
+| `battery_charge`, `battery_discharge` | keine |
+| `battery_status` | keine; die Verbindung des Akkus wird nicht geprüft |
+| `battery_health`, `port_health` | keine; Gesundheitszustand in %, erscheint hinter der Tätigkeit im Akku-Feld |
+| `battery_cycles`, `port_cycles` | keine; Ladezyklen, erscheinen, wenn kein Gesundheitszustand eingetragen ist |
+| `shelly_power` | keine; die Ausgangsleistung des PowerStream kommt von `ps_output` |
+
+`ps_battery` muss positiv sein, wenn der Delta 2 Max den PowerStream speist, und negativ, wenn er geladen wird.
+
+`grid_power` muss positiv sein, wenn du Strom aus dem Netz beziehst, und negativ, wenn du einspeist. Beim Einspeisen läuft die Linie zwischen Haus und Netz in der Farbe der Einspeisung zum Netz.
+
+### So wird die Solarenergie von heute berechnet
+
+Die Karte addiert die 5-Minuten-Mittelwerte der Leistung, die Home Assistant seit Mitternacht aufgezeichnet hat. Du brauchst also keine zusätzlichen Helfer. Der Wert wird alle 5 Minuten aktualisiert.
+
+Das funktioniert mit Leistungssensoren, die eine `state_class` haben und nicht vom Recorder ausgeschlossen sind. Hat einer der Sensoren keine, zeigt die Karte einen Strich (–).
+
+## Version
+
+Was sich in jeder Version geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+
+Die Version steht unten im visuellen Editor der Karte und in der Browserkonsole.
+
+Um eine neue Version zu veröffentlichen, ändere `VERSION` in `balcony-solar-card-overengineered.js`, lade die Datei hoch und erstelle auf GitHub ein Release mit derselben Nummer, zum Beispiel `v2.0.0`. HACS bietet es dann als Update an.
+
+## Vorschau
+
+`preview.html` zeigt die Karte mit simulierten Daten. Öffne die Datei über einen lokalen Webserver, der den Ordner bereitstellt.

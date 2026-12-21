@@ -1,0 +1,6 @@
+# Product images, not used by the card
+*.png
+!images/*.png
+
+# Local tool settings
+.claude/

@@ -4,3 +4,6 @@
 
 # Local tool settings
 .claude/
+
+# Local test page with real entity names
+preview.html

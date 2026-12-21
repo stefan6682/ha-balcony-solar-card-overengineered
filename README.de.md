@@ -76,14 +76,14 @@ Alle Entitäten sind anfangs leer. Für den PowerStream und den Delta 2 Max mit 
 
 ```yaml
 type: custom:balcony-solar-card-overengineered
-ps_status: sensor.power_stream_status
-ps_solar_1: sensor.power_stream_solar_1_watts
-ps_solar_2: sensor.power_stream_solar_2_watts
-ps_battery: sensor.power_stream_battery_input_watts
-ps_output: sensor.power_stream_inverter_output_watts
-ps_load: number.power_stream_custom_load_power_settings
-ps_mode: select.power_stream_power_supply_mode
-ps_min_level: number.power_stream_min_discharge_level
+inverter_status: sensor.power_stream_status
+inverter_solar_1: sensor.power_stream_solar_1_watts
+inverter_solar_2: sensor.power_stream_solar_2_watts
+inverter_battery: sensor.power_stream_battery_input_watts
+inverter_output: sensor.power_stream_inverter_output_watts
+inverter_load: number.power_stream_custom_load_power_settings
+inverter_mode: select.power_stream_power_supply_mode
+inverter_min_level: number.power_stream_min_discharge_level
 port_status: sensor.delta_2_max_status
 port_level: sensor.delta_2_max_battery_level
 port_main_level: sensor.delta_2_max_main_battery_level
@@ -139,7 +139,7 @@ inverter: ez1
 solar_1_source: battery
 solar_2_source: none
 port_model: none
-ps_solar_1: sensor.solarflow_output_home_power
+inverter_solar_1: sensor.solarflow_output_home_power
 battery_model: zendure
 battery_panels: 4
 battery_solar: sensor.solarflow_solar_input_power
@@ -233,7 +233,7 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 
 Die Gesamtkapazität gewichtet jeden Ladestand mit der Kapazität des Akkus. Hat ein Akku nur einen Gesamt-Ladestand, zählt die Kapazität aller seiner Einheiten, zum Beispiel `battery_capacity_1` und `battery_capacity_2` bei 2× Noah.
 
-Bis Version 1.24.0 begannen die Optionen des Akkus an den Solareingängen mit `noah_` (`noah_battery` heißt jetzt `battery_model`, `picture_noah` heißt `picture_battery`, und der Eingangswert `noah` heißt `battery`). Bis Version 1.25.0 begannen die Optionen des Akkus am Batterieanschluss mit `delta_` (`delta_battery` heißt jetzt `port_model`, `picture_delta` heißt `picture_port`). Die alten Namen funktionieren weiter; der Editor speichert die neuen.
+Bis Version 1.24.0 begannen die Optionen des Akkus an den Solareingängen mit `noah_` (`noah_battery` heißt jetzt `battery_model`, `picture_noah` heißt `picture_battery`, und der Eingangswert `noah` heißt `battery`). Bis Version 1.25.0 begannen die Optionen des Akkus am Batterieanschluss mit `delta_` (`delta_battery` heißt jetzt `port_model`, `picture_delta` heißt `picture_port`). Die alten Namen funktionieren weiter; der Editor speichert die neuen. Bis Version 2.16.1 begannen die Optionen des Wechselrichters mit `ps_` (`picture_powerstream` heißt jetzt `picture_inverter`). Diese alten Namen funktionieren nicht mehr: Benenne sie in deinem YAML in `inverter_…` um oder trage die Sensoren im Editor neu ein.
 
 ### Solarmodule und Solareingänge
 
@@ -261,14 +261,14 @@ Steht kein Eingang auf `battery`, wird der Akku an den Solareingängen ausgeblen
 Zeige auf eine Box mit Modulen, um Spannung, Strom und Temperatur ihrer Solareingänge zu sehen, zum Beispiel **Solareingang 1: 312 W · 38,2 V · 8,17 A · 31 °C**. Trage die Sensoren ein, die du hast; jeder davon darf fehlen, und ein Strom in mA wird in A angezeigt:
 
 ```yaml
-ps_solar_1_volts: sensor.power_stream_solar_1_op_potential
-ps_solar_1_amps: sensor.power_stream_solar_1_current
-ps_solar_1_temperature: sensor.power_stream_solar_1_temperature
+inverter_solar_1_volts: sensor.power_stream_solar_1_op_potential
+inverter_solar_1_amps: sensor.power_stream_solar_1_current
+inverter_solar_1_temperature: sensor.power_stream_solar_1_temperature
 port_solar_1_volts: sensor.delta_2_max_solar_1_in_volts
 port_solar_1_amps: sensor.delta_2_max_solar_1_in_amps
 ```
 
-Für `ps_solar_2_…` und `port_solar_2_…` gilt dasselbe. Die Eingänge des PowerStream zeigen sie nur, solange Module daran hängen, kein Akku.
+Für `inverter_solar_2_…` und `port_solar_2_…` gilt dasselbe. Die Eingänge des PowerStream zeigen sie nur, solange Module daran hängen, kein Akku.
 
 ### Wechselrichter
 
@@ -283,20 +283,20 @@ Wähle einen anderen Wechselrichter, wenn du keinen PowerStream hast:
 | `growatt_neo` | Growatt NEO 800M-X |
 | `tsun` | TSUN TSOL-MS800 |
 | `generic_inverter` | Anderer Wechselrichter |
-| `integrated` | Im Akku eingebaut: kein eigenes Wechselrichter-Feld, die Linie geht vom Akku direkt zum Haus. Alle Module hängen am Akku (`battery_panels`), am Batterieanschluss ist nichts. Die Leistung ins Haus kommt aus `ps_output` oder `shelly_power` |
+| `integrated` | Im Akku eingebaut: kein eigenes Wechselrichter-Feld, die Linie geht vom Akku direkt zum Haus. Alle Module hängen am Akku (`battery_panels`), am Batterieanschluss ist nichts. Die Leistung ins Haus kommt aus `inverter_output` oder `shelly_power` |
 
-Mit `inverter_name` gibst du ihm einen eigenen Namen. Bei allen Wechselrichtern außer dem PowerStream sind die Sensoren `ps_…` leer. Trage die ein, die du hast:
+Mit `inverter_name` gibst du ihm einen eigenen Namen. Bei allen Wechselrichtern außer dem PowerStream sind die Sensoren `inverter_…` leer. Trage die ein, die du hast:
 
 ```yaml
 inverter: ez1
 port_model: none # der EZ1-M hat keinen Batterieanschluss
-ps_solar_1: sensor.DEINE_LEISTUNG_EINGANG_1
-ps_solar_2: sensor.DEINE_LEISTUNG_EINGANG_2
-ps_output: sensor.DEINE_GESAMTLEISTUNG
-ps_load: number.DEINE_MAXIMALE_LEISTUNG # optional
+inverter_solar_1: sensor.DEINE_LEISTUNG_EINGANG_1
+inverter_solar_2: sensor.DEINE_LEISTUNG_EINGANG_2
+inverter_output: sensor.DEINE_GESAMTLEISTUNG
+inverter_load: number.DEINE_MAXIMALE_LEISTUNG # optional
 ```
 
-Der Regler braucht `ps_load`, die Auswahl der Priorität braucht `ps_mode`.
+Der Regler braucht `inverter_load`, die Auswahl der Priorität braucht `inverter_mode`.
 
 ### Akkus
 
@@ -398,7 +398,7 @@ Wenn du für ein Gerät lieber ein eigenes Bild verwendest, kopiere es nach `/co
 ```yaml
 picture_battery: /local/noah.png
 picture_port: /local/delta.png
-picture_powerstream: /local/powerstream.png
+picture_inverter: /local/powerstream.png
 ```
 
 Am besten sehen PNG-Dateien mit transparentem Hintergrund aus. Ein Bild, das sich nicht laden lässt, wird weggelassen.
@@ -428,8 +428,8 @@ Der Status oben nennt jedes Gerät, das Aufmerksamkeit braucht, zum Beispiel „
 
 | Status | Wann |
 | --- | --- |
-| offline | Seine Status-Entität (`ps_status`, `port_status` oder `battery_status`) ist nicht online |
-| leer | Einer seiner Ladestände ist an oder unter der Entladegrenze: `ps_min_level` für den Akku am Batterieanschluss, `battery_min_level` für den Akku an den Solareingängen |
+| offline | Seine Status-Entität (`inverter_status`, `port_status` oder `battery_status`) ist nicht online |
+| leer | Einer seiner Ladestände ist an oder unter der Entladegrenze: `inverter_min_level` für den Akku am Batterieanschluss, `battery_min_level` für den Akku an den Solareingängen |
 | keine neuen Daten | Nur mit `stale_minutes`: Keiner seiner Sensoren hat so lange etwas gemeldet. Der Stromzähler zählt auch als Gerät |
 
 `show_warnings: false` schaltet die roten Ränder, „leer“ und „keine neuen Daten“ aus; Geräte, die offline sind, werden weiter genannt.
@@ -438,7 +438,7 @@ Die Karte sieht eine neue Meldung nur, wenn sich ein Wert ändert. Ein Solareing
 
 ### Autarkie
 
-`show_self_sufficiency: true` zeigt den Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam. Dafür braucht die Karte `grid_power` und die Ausgangsleistung des Wechselrichters (`shelly_power`, sonst `ps_output`). Wie die Solarenergie wird sie aus den 5-Minuten-Mittelwerten seit Mitternacht berechnet:
+`show_self_sufficiency: true` zeigt den Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam. Dafür braucht die Karte `grid_power` und die Ausgangsleistung des Wechselrichters (`shelly_power`, sonst `inverter_output`). Wie die Solarenergie wird sie aus den 5-Minuten-Mittelwerten seit Mitternacht berechnet:
 
 - Hausverbrauch = Ausgangsleistung des Wechselrichters + Netzbezug − Einspeisung
 - Autarkie = (Ausgangsleistung des Wechselrichters − Einspeisung) ÷ Hausverbrauch
@@ -451,11 +451,11 @@ Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der 
 
 ### Diagramm
 
-`show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), den Ausgang des Wechselrichters (gestrichelt, aus `shelly_power`, sonst `ps_output`), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
+`show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), den Ausgang des Wechselrichters (gestrichelt, aus `shelly_power`, sonst `inverter_output`), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
 
 Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ein, ein weiterer öffnet es wieder. Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Wechselrichter, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet. Mit `grid_energy_in`, `grid_energy_out` oder `energy_year` kommen diese Summen eines vergangenen Tages von den Zählern, das ist genauer; der Hausverbrauch ist dann die Energie des Wechselrichters plus Netzbezug minus Einspeisung.
 
-`chart_battery: true` fügt eine Linie für die Akkus hinzu: über null, während sie Strom liefern, unter null, während sie laden. Sie zählt `battery_discharge` minus `battery_charge` und `ps_battery` zusammen, soweit eingetragen.
+`chart_battery: true` fügt eine Linie für die Akkus hinzu: über null, während sie Strom liefern, unter null, während sie laden. Sie zählt `battery_discharge` minus `battery_charge` und `inverter_battery` zusammen, soweit eingetragen.
 
 ### Wochenansicht
 
@@ -492,18 +492,18 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 
 | Option | Standard |
 | --- | --- |
-| `ps_status` | keine; der Status des Wechselrichters wird nicht geprüft |
-| `ps_solar_1`, `ps_solar_2` | keine; die Module an den Solareingängen zeigen „–“ |
-| `ps_battery` | keine; die Linie zum Batterieanschluss zeigt keine Leistung |
-| `ps_output` | keine; die Leistung ins Haus zeigt „–“, außer `shelly_power` ist eingetragen |
-| `ps_load` | keine; kein Schieberegler |
-| `ps_mode` | keine; keine Priorität-Auswahl |
-| `ps_min_level` | keine; keine Markierung an der Entladegrenze des Akkus am Batterieanschluss |
+| `inverter_status` | keine; der Status des Wechselrichters wird nicht geprüft |
+| `inverter_solar_1`, `inverter_solar_2` | keine; die Module an den Solareingängen zeigen „–“ |
+| `inverter_battery` | keine; die Linie zum Batterieanschluss zeigt keine Leistung |
+| `inverter_output` | keine; die Leistung ins Haus zeigt „–“, außer `shelly_power` ist eingetragen |
+| `inverter_load` | keine; kein Schieberegler |
+| `inverter_mode` | keine; keine Priorität-Auswahl |
+| `inverter_min_level` | keine; keine Markierung an der Entladegrenze des Akkus am Batterieanschluss |
 | `port_status` | keine; seine Verbindung wird nicht geprüft |
 | `port_level`, `port_main_level`, `port_extra_level` | keine; der Ladestand zeigt „–“, die Balken sind ausgeblendet |
 | `port_temperature` | keine |
 | `port_solar_1`, `port_solar_2` | keine; seine Module zeigen „–“ |
-| `ps_solar_1_volts`, `ps_solar_1_amps`, `ps_solar_1_temperature` (auch `ps_solar_2_…`), `port_solar_1_volts`, `port_solar_1_amps` (auch `port_solar_2_…`) | keine; beim Zeigen auf die Module erscheint nur ihre Leistung |
+| `inverter_solar_1_volts`, `inverter_solar_1_amps`, `inverter_solar_1_temperature` (auch `inverter_solar_2_…`), `port_solar_1_volts`, `port_solar_1_amps` (auch `port_solar_2_…`) | keine; beim Zeigen auf die Module erscheint nur ihre Leistung |
 | `port_in`, `port_out` | keine; Laden oder Entladen wird nicht angezeigt |
 | `port_charge_time`, `port_discharge_time` | keine; keine Restzeit |
 | `solar_power` | keine; **Solar jetzt** ist die Summe der Solareingänge. Mit ihr zeigt **Solar jetzt** diesen Sensor und öffnet bei einem Klick seinen Verlauf; ohne sie öffnet ein Klick den Sensor des einzigen Solareingangs, falls es nur einen gibt |
@@ -520,9 +520,9 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 | `battery_status` | keine; die Verbindung des Akkus wird nicht geprüft |
 | `battery_health`, `port_health` | keine; Gesundheitszustand in %, erscheint hinter der Tätigkeit im Akku-Feld |
 | `battery_cycles`, `port_cycles` | keine; Ladezyklen, erscheinen, wenn kein Gesundheitszustand eingetragen ist |
-| `shelly_power` | keine; die Ausgangsleistung des PowerStream kommt von `ps_output` |
+| `shelly_power` | keine; die Ausgangsleistung des PowerStream kommt von `inverter_output` |
 
-`ps_battery` muss positiv sein, wenn der Delta 2 Max den PowerStream speist, und negativ, wenn er geladen wird.
+`inverter_battery` muss positiv sein, wenn der Delta 2 Max den PowerStream speist, und negativ, wenn er geladen wird.
 
 `grid_power` muss positiv sein, wenn du Strom aus dem Netz beziehst, und negativ, wenn du einspeist. Beim Einspeisen läuft die Linie zwischen Haus und Netz in der Farbe der Einspeisung zum Netz.
 

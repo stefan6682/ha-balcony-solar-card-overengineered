@@ -76,14 +76,14 @@ All entities are empty by default. For the PowerStream and the Delta 2 Max with 
 
 ```yaml
 type: custom:balcony-solar-card-overengineered
-ps_status: sensor.power_stream_status
-ps_solar_1: sensor.power_stream_solar_1_watts
-ps_solar_2: sensor.power_stream_solar_2_watts
-ps_battery: sensor.power_stream_battery_input_watts
-ps_output: sensor.power_stream_inverter_output_watts
-ps_load: number.power_stream_custom_load_power_settings
-ps_mode: select.power_stream_power_supply_mode
-ps_min_level: number.power_stream_min_discharge_level
+inverter_status: sensor.power_stream_status
+inverter_solar_1: sensor.power_stream_solar_1_watts
+inverter_solar_2: sensor.power_stream_solar_2_watts
+inverter_battery: sensor.power_stream_battery_input_watts
+inverter_output: sensor.power_stream_inverter_output_watts
+inverter_load: number.power_stream_custom_load_power_settings
+inverter_mode: select.power_stream_power_supply_mode
+inverter_min_level: number.power_stream_min_discharge_level
 port_status: sensor.delta_2_max_status
 port_level: sensor.delta_2_max_battery_level
 port_main_level: sensor.delta_2_max_main_battery_level
@@ -139,7 +139,7 @@ inverter: ez1
 solar_1_source: battery
 solar_2_source: none
 port_model: none
-ps_solar_1: sensor.solarflow_output_home_power
+inverter_solar_1: sensor.solarflow_output_home_power
 battery_model: zendure
 battery_panels: 4
 battery_solar: sensor.solarflow_solar_input_power
@@ -233,7 +233,7 @@ Numbers use the **Number format** set in your Home Assistant profile.
 
 The total of all batteries weights each level by its capacity. If a battery only has a total level, its capacity is that of all its units: for example `battery_capacity_1` and `battery_capacity_2` for 2× Noah.
 
-Up to version 1.24.0 the options of the battery at the solar inputs started with `noah_` (`noah_battery` is now `battery_model`, `picture_noah` is `picture_battery`, and the input value `noah` is `battery`). Up to version 1.25.0 the options of the battery at the battery port started with `delta_` (`delta_battery` is now `port_model`, `picture_delta` is `picture_port`). The old names still work; the editor saves the new ones.
+Up to version 1.24.0 the options of the battery at the solar inputs started with `noah_` (`noah_battery` is now `battery_model`, `picture_noah` is `picture_battery`, and the input value `noah` is `battery`). Up to version 1.25.0 the options of the battery at the battery port started with `delta_` (`delta_battery` is now `port_model`, `picture_delta` is `picture_port`). The old names still work; the editor saves the new ones. Up to version 2.16.1 the inverter options started with `ps_` (`picture_powerstream` is now `picture_inverter`). These old names no longer work: rename them to `inverter_…` in your YAML, or enter the sensors again in the editor.
 
 ### Panels and solar inputs
 
@@ -261,14 +261,14 @@ If no input is set to `battery`, the battery at the solar inputs is hidden and l
 Point at a box of panels to see the voltage, current and temperature of its solar inputs, for example **Solar input 1: 312 W · 38.2 V · 8.17 A · 31 °C**. Set the sensors you have; any of them may be left out, and a current in mA is shown in A:
 
 ```yaml
-ps_solar_1_volts: sensor.power_stream_solar_1_op_potential
-ps_solar_1_amps: sensor.power_stream_solar_1_current
-ps_solar_1_temperature: sensor.power_stream_solar_1_temperature
+inverter_solar_1_volts: sensor.power_stream_solar_1_op_potential
+inverter_solar_1_amps: sensor.power_stream_solar_1_current
+inverter_solar_1_temperature: sensor.power_stream_solar_1_temperature
 port_solar_1_volts: sensor.delta_2_max_solar_1_in_volts
 port_solar_1_amps: sensor.delta_2_max_solar_1_in_amps
 ```
 
-The same goes for `ps_solar_2_…` and `port_solar_2_…`. The PowerStream inputs show them only while panels are connected to them, not a battery.
+The same goes for `inverter_solar_2_…` and `port_solar_2_…`. The PowerStream inputs show them only while panels are connected to them, not a battery.
 
 ### Inverter
 
@@ -283,20 +283,20 @@ Choose another inverter if you do not have a PowerStream:
 | `growatt_neo` | Growatt NEO 800M-X |
 | `tsun` | TSUN TSOL-MS800 |
 | `generic_inverter` | Any other inverter |
-| `integrated` | Built into the battery: no inverter box, the line runs from the battery straight to home. All panels are on the battery (`battery_panels`) and nothing is on the battery port. The power to home comes from `ps_output` or `shelly_power` |
+| `integrated` | Built into the battery: no inverter box, the line runs from the battery straight to home. All panels are on the battery (`battery_panels`) and nothing is on the battery port. The power to home comes from `inverter_output` or `shelly_power` |
 
-`inverter_name` sets your own name. For any inverter except the PowerStream, the `ps_…` sensors are empty, so set the ones you have:
+`inverter_name` sets your own name. For any inverter except the PowerStream, the `inverter_…` sensors are empty, so set the ones you have:
 
 ```yaml
 inverter: ez1
 port_model: none # the EZ1-M has no battery port
-ps_solar_1: sensor.YOUR_INPUT_1_POWER
-ps_solar_2: sensor.YOUR_INPUT_2_POWER
-ps_output: sensor.YOUR_TOTAL_POWER
-ps_load: number.YOUR_MAXIMUM_OUTPUT_POWER # optional
+inverter_solar_1: sensor.YOUR_INPUT_1_POWER
+inverter_solar_2: sensor.YOUR_INPUT_2_POWER
+inverter_output: sensor.YOUR_TOTAL_POWER
+inverter_load: number.YOUR_MAXIMUM_OUTPUT_POWER # optional
 ```
 
-The slider needs `ps_load` and the priority selector needs `ps_mode`.
+The slider needs `inverter_load` and the priority selector needs `inverter_mode`.
 
 ### Batteries
 
@@ -398,7 +398,7 @@ To use your own picture of a device instead, copy it to `/config/www/` and enter
 ```yaml
 picture_battery: /local/noah.png
 picture_port: /local/delta.png
-picture_powerstream: /local/powerstream.png
+picture_inverter: /local/powerstream.png
 ```
 
 PNG files with a transparent background look best. A picture that cannot be loaded is left out.
@@ -428,8 +428,8 @@ The status at the top lists every device that needs attention, for example "Delt
 
 | Status | When |
 | --- | --- |
-| offline | Its status entity (`ps_status`, `port_status` or `battery_status`) is not online |
-| empty | One of its battery levels is at or below the discharge limit: `ps_min_level` for the battery at the battery port, `battery_min_level` for the battery at the solar inputs |
+| offline | Its status entity (`inverter_status`, `port_status` or `battery_status`) is not online |
+| empty | One of its battery levels is at or below the discharge limit: `inverter_min_level` for the battery at the battery port, `battery_min_level` for the battery at the solar inputs |
 | no new data | Only with `stale_minutes`: none of its sensors has reported for that long. The grid meter counts as a device too |
 
 `show_warnings: false` turns off the red borders, "empty" and "no new data"; devices that are offline are still listed.
@@ -438,7 +438,7 @@ The card only sees a new report when a value changes. A solar input that stays a
 
 ### Self-sufficiency
 
-`show_self_sufficiency: true` shows the share of today's home consumption that did not come from the grid. It needs `grid_power` and the inverter output (`shelly_power`, otherwise `ps_output`). Like the solar energy, it is calculated from the 5-minute averages since midnight:
+`show_self_sufficiency: true` shows the share of today's home consumption that did not come from the grid. It needs `grid_power` and the inverter output (`shelly_power`, otherwise `inverter_output`). Like the solar energy, it is calculated from the 5-minute averages since midnight:
 
 - home consumption = inverter output + drawn from the grid − exported
 - self-sufficiency = (inverter output − exported) ÷ home consumption
@@ -451,11 +451,11 @@ With four totals, the normal layout puts them in two rows of two and the short v
 
 ### Chart
 
-`show_chart: true` shows the power since midnight: solar (all panels together), the inverter output (dashed, from `shelly_power`, otherwise `ps_output`), home consumption and the grid, below zero while you export. It uses the 5-minute averages that Home Assistant records, so it needs power sensors with a `state_class` and is updated every 5 minutes. A line whose sensors are missing is left out.
+`show_chart: true` shows the power since midnight: solar (all panels together), the inverter output (dashed, from `shelly_power`, otherwise `inverter_output`), home consumption and the grid, below zero while you export. It uses the 5-minute averages that Home Assistant records, so it needs power sensors with a `state_class` and is updated every 5 minutes. A line whose sensors are missing is left out.
 
 Click the title, for example **Power today**, to fold the chart away, and click it again to open it. Point at the chart, or touch it on a phone, to see the values at that time. Below the chart, each name shows its power right now. Click a name to hide its line, and click it again to show it. Use ‹ and › next to the title to go back and forward one day at a time; a past day shows its solar, inverter, home consumption, from-grid and feed-in energy above the chart. Home Assistant keeps the 5-minute values for 10 days by default; older days are drawn from the hourly values. With `grid_energy_in`, `grid_energy_out` or `energy_year`, these totals of a past day come from the meters instead, which is more precise; home consumption is then the inverter energy plus what came from the grid, less what went into it.
 
-`chart_battery: true` adds a line for the batteries: above zero while they supply power, below zero while they charge. It adds up `battery_discharge` minus `battery_charge` and `ps_battery`, as far as they are set.
+`chart_battery: true` adds a line for the batteries: above zero while they supply power, below zero while they charge. It adds up `battery_discharge` minus `battery_charge` and `inverter_battery`, as far as they are set.
 
 ### Week view
 
@@ -492,18 +492,18 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 
 | Option | Default |
 | --- | --- |
-| `ps_status` | none; the inverter's status is not checked |
-| `ps_solar_1`, `ps_solar_2` | none; the panels on the solar inputs show "–" |
-| `ps_battery` | none; the line to the battery port shows no power |
-| `ps_output` | none; the power to home shows "–" unless `shelly_power` is set |
-| `ps_load` | none; no power slider |
-| `ps_mode` | none; no priority selector |
-| `ps_min_level` | none; no mark at the discharge limit of the battery at the battery port |
+| `inverter_status` | none; the inverter's status is not checked |
+| `inverter_solar_1`, `inverter_solar_2` | none; the panels on the solar inputs show "–" |
+| `inverter_battery` | none; the line to the battery port shows no power |
+| `inverter_output` | none; the power to home shows "–" unless `shelly_power` is set |
+| `inverter_load` | none; no power slider |
+| `inverter_mode` | none; no priority selector |
+| `inverter_min_level` | none; no mark at the discharge limit of the battery at the battery port |
 | `port_status` | none; its connection is not checked |
 | `port_level`, `port_main_level`, `port_extra_level` | none; the level shows "–" and the bars are hidden |
 | `port_temperature` | none |
 | `port_solar_1`, `port_solar_2` | none; its panels show "–" |
-| `ps_solar_1_volts`, `ps_solar_1_amps`, `ps_solar_1_temperature` (also `ps_solar_2_…`), `port_solar_1_volts`, `port_solar_1_amps` (also `port_solar_2_…`) | none; pointing at the panels shows only their power |
+| `inverter_solar_1_volts`, `inverter_solar_1_amps`, `inverter_solar_1_temperature` (also `inverter_solar_2_…`), `port_solar_1_volts`, `port_solar_1_amps` (also `port_solar_2_…`) | none; pointing at the panels shows only their power |
 | `port_in`, `port_out` | none; charging or discharging is not shown |
 | `port_charge_time`, `port_discharge_time` | none; no remaining time |
 | `solar_power` | none; **Solar now** is the sum of the solar inputs. With it, **Solar now** shows this sensor and opens its history when clicked; without it, a click opens the sensor of the only solar input, if there is just one |
@@ -520,9 +520,9 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 | `battery_status` | none; the battery's connection is not checked |
 | `battery_health`, `port_health` | none; state of health in %, shown after the activity in the battery box |
 | `battery_cycles`, `port_cycles` | none; charge cycles, shown if there is no state of health |
-| `shelly_power` | none; the PowerStream output comes from `ps_output` |
+| `shelly_power` | none; the PowerStream output comes from `inverter_output` |
 
-`ps_battery` must be positive when the Delta 2 Max feeds the PowerStream and negative when it is being charged.
+`inverter_battery` must be positive when the Delta 2 Max feeds the PowerStream and negative when it is being charged.
 
 `grid_power` must be positive when you draw power from the grid and negative when you export it. While you export, the line between Home and the grid runs towards the grid in the feed-in colour.
 

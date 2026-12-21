@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.17.0
+
+- Changed: the inverter options are now called `inverter_…` instead of `ps_…` (for example `inverter_output`, `inverter_solar_1`, `inverter_load`), and `picture_powerstream` is now `picture_inverter`. The old names are no longer read: rename them in your YAML, or enter the sensors again in the editor.
+
 ## 2.16.1
 
 - Fixed: `show_totals: false` did not hide the totals in the widescreen layout.

@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.16.1";
+const VERSION = "2.17.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -215,8 +215,11 @@ const PICTURES = ["picture_noah", "picture_delta", "picture_powerstream"];
 
 // The batteries were called noah_… (at the solar inputs) and delta_… (at the battery port) in the
 // configuration; inside the card they still are. The configuration uses battery_… and port_…,
-// and the old names still work.
+// and the old names still work. The inverter options are inverter_… in the configuration and ps_… inside;
+// the old ps_… and picture_powerstream names are not read any more.
 const RENAMED = Object.fromEntries([
+  ...Object.keys(DEFAULTS).filter((key) => key.startsWith("ps_")).map((key) => [key, `inverter_${key.slice(3)}`]),
+  ["picture_powerstream", "picture_inverter"],
   ...Object.keys(DEFAULTS).filter((key) => key.startsWith("noah_")).map((key) => [key, key === "noah_battery" ? "battery_model" : `battery_${key.slice(5)}`]),
   ...Object.keys(DEFAULTS).filter((key) => key.startsWith("delta_")).map((key) => [key, key === "delta_battery" ? "port_model" : `port_${key.slice(6)}`]),
   ["picture_noah", "picture_battery"],
@@ -225,6 +228,7 @@ const RENAMED = Object.fromEntries([
 
 const toInternal = (config) => {
   const c = { ...config };
+  for (const key of Object.keys(c)) if (key.startsWith("ps_") || key === "picture_powerstream") delete c[key];
   for (const [old, now] of Object.entries(RENAMED)) {
     if (now in c) {
       c[old] = c[now];

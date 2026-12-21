@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.4.1
+
+- Changed: the home and its consumers are light green (`#7cb342`) instead of the theme's primary colour, so they no longer look like the grid. `home_color` still sets any colour, for example `home_color: var(--primary-color)` for the old look.
+
 ## 2.4.0
 
 - New: the card and the visual editor in French, Dutch and Italian. The language of your Home Assistant profile decides; other languages still show English.

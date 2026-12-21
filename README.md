@@ -379,7 +379,7 @@ PNG files with a transparent background look best. A picture that cannot be load
 
 ### Colours
 
-The card uses the colours of your theme. To choose your own, pick them in the editor under **Colours**, or set a CSS colour or `[red, green, blue]`:
+The card uses the colours of your theme, and light green for the home. To choose your own, pick them in the editor under **Colours**, or set a CSS colour or `[red, green, blue]`:
 
 ```yaml
 solar_color: "#ffb300"
@@ -391,7 +391,7 @@ home_color: dodgerblue
 | --- | --- | --- |
 | `solar_color` | Lines from the panels | `--energy-solar-color` |
 | `battery_color` | Lines from the batteries and the battery bars | `--energy-battery-out-color` |
-| `home_color` | Lines to the home and the consumers, the slider | `--primary-color` |
+| `home_color` | Lines to the home and the consumers, the slider | light green `#7cb342` |
 | `grid_color` | Line from the grid | `--energy-grid-consumption-color` |
 | `export_color` | Line to the grid when you export | `--energy-grid-return-color` |
 | `warning_color` | Warnings and batteries at their discharge limit | `--error-color` |

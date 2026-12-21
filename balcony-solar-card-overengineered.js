@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.4.0";
+const VERSION = "2.4.1";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -1405,7 +1405,7 @@ const STYLE = `
   ha-card {
     --solar: var(--energy-solar-color, #ff9800);
     --battery: var(--energy-battery-out-color, #4db6ac);
-    --home: var(--primary-color, #03a9f4);
+    --home: #7cb342;
     --grid: var(--energy-grid-consumption-color, #488fc2);
     --text: var(--primary-text-color, #212121);
     --muted: var(--secondary-text-color, #727272);

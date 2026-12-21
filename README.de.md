@@ -379,7 +379,7 @@ Am besten sehen PNG-Dateien mit transparentem Hintergrund aus. Ein Bild, das sic
 
 ### Farben
 
-Die Karte verwendet die Farben deines Designs. Eigene Farben wählst du im Editor unter **Farben**, oder du trägst eine CSS-Farbe oder `[Rot, Grün, Blau]` ein:
+Die Karte verwendet die Farben deines Designs und Hellgrün für das Haus. Eigene Farben wählst du im Editor unter **Farben**, oder du trägst eine CSS-Farbe oder `[Rot, Grün, Blau]` ein:
 
 ```yaml
 solar_color: "#ffb300"
@@ -391,7 +391,7 @@ home_color: dodgerblue
 | --- | --- | --- |
 | `solar_color` | Linien von den Modulen | `--energy-solar-color` |
 | `battery_color` | Linien von den Akkus und die Akku-Balken | `--energy-battery-out-color` |
-| `home_color` | Linien zum Haus und zu den Verbrauchern, der Regler | `--primary-color` |
+| `home_color` | Linien zum Haus und zu den Verbrauchern, der Regler | Hellgrün `#7cb342` |
 | `grid_color` | Linie vom Netz | `--energy-grid-consumption-color` |
 | `export_color` | Linie zum Netz beim Einspeisen | `--energy-grid-return-color` |
 | `warning_color` | Warnungen und Akkus an der Entladegrenze | `--error-color` |

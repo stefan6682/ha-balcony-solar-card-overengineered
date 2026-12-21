@@ -258,6 +258,18 @@ battery_panels: 4
 
 If no input is set to `battery`, the battery at the solar inputs is hidden and left out of all totals. The Delta 2 Max is always on the battery port; `port_model: none` removes it and its panels.
 
+Point at a box of panels to see the voltage, current and temperature of its solar inputs, for example **Solar input 1: 312 W · 38.2 V · 8.17 A · 31 °C**. Set the sensors you have; any of them may be left out, and a current in mA is shown in A:
+
+```yaml
+ps_solar_1_volts: sensor.power_stream_solar_1_op_potential
+ps_solar_1_amps: sensor.power_stream_solar_1_current
+ps_solar_1_temperature: sensor.power_stream_solar_1_temperature
+port_solar_1_volts: sensor.delta_2_max_solar_1_in_volts
+port_solar_1_amps: sensor.delta_2_max_solar_1_in_amps
+```
+
+The same goes for `ps_solar_2_…` and `port_solar_2_…`. The PowerStream inputs show them only while panels are connected to them, not a battery.
+
 ### Inverter
 
 Choose another inverter if you do not have a PowerStream:
@@ -365,6 +377,8 @@ The picture is only shown with `show_pictures: true`. Consumers are treated as p
 
 In the normal layout the consumers stand below Home: the ones that use the most, three in a row. `top_consumers` sets how many, from 1 to 9 (default 3). `consumers_right: true` puts them to the right of Home instead, as a list of the top 3. That fits best when nothing is connected to the battery port. In the widescreen layout they stand above Home, and `top_consumers` counts there too, up to 6: the first three in a column, the fourth to sixth in a second column to their right.
 
+The consumers are sorted by their power, the largest first. `consumers_fixed_order: true` keeps them in the order you set them up, so they do not move around. `consumers_idle_below: 10` leaves out consumers that use less than 10 W, so the busy ones move up and the box gets smaller; they still count in the total and in the list you see when you point at the box. One consumer always stays, and a sensor without a value stays visible.
+
 `show_consumer_share: true` adds a thin bar under each consumer with its share of the home consumption; the list you see when you point at the box shows the percentages.
 
 #### Untracked consumption
@@ -439,7 +453,7 @@ With four totals, the normal layout puts them in two rows of two and the short v
 
 `show_chart: true` shows the power since midnight: solar (all panels together), the inverter output (dashed, from `shelly_power`, otherwise `ps_output`), home consumption and the grid, below zero while you export. It uses the 5-minute averages that Home Assistant records, so it needs power sensors with a `state_class` and is updated every 5 minutes. A line whose sensors are missing is left out.
 
-Click the title, for example **Power today**, to fold the chart away, and click it again to open it. Point at the chart, or touch it on a phone, to see the values at that time. Below the chart, each name shows its power right now. Click a name to hide its line, and click it again to show it. Use ‹ and › next to the title to go back and forward one day at a time; a past day shows its solar, inverter, home consumption, from-grid and feed-in energy above the chart. Home Assistant keeps the 5-minute values for 10 days by default; older days are drawn from the hourly values.
+Click the title, for example **Power today**, to fold the chart away, and click it again to open it. Point at the chart, or touch it on a phone, to see the values at that time. Below the chart, each name shows its power right now. Click a name to hide its line, and click it again to show it. Use ‹ and › next to the title to go back and forward one day at a time; a past day shows its solar, inverter, home consumption, from-grid and feed-in energy above the chart. Home Assistant keeps the 5-minute values for 10 days by default; older days are drawn from the hourly values. With `grid_energy_in`, `grid_energy_out` or `energy_year`, these totals of a past day come from the meters instead, which is more precise; home consumption is then the inverter energy plus what came from the grid, less what went into it.
 
 `chart_battery: true` adds a line for the batteries: above zero while they supply power, below zero while they charge. It adds up `battery_discharge` minus `battery_charge` and `ps_battery`, as far as they are set.
 
@@ -489,6 +503,7 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 | `port_level`, `port_main_level`, `port_extra_level` | none; the level shows "–" and the bars are hidden |
 | `port_temperature` | none |
 | `port_solar_1`, `port_solar_2` | none; its panels show "–" |
+| `ps_solar_1_volts`, `ps_solar_1_amps`, `ps_solar_1_temperature` (also `ps_solar_2_…`), `port_solar_1_volts`, `port_solar_1_amps` (also `port_solar_2_…`) | none; pointing at the panels shows only their power |
 | `port_in`, `port_out` | none; charging or discharging is not shown |
 | `port_charge_time`, `port_discharge_time` | none; no remaining time |
 | `solar_power` | none; **Solar now** is the sum of the solar inputs. With it, **Solar now** shows this sensor and opens its history when clicked; without it, a click opens the sensor of the only solar input, if there is just one |

@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.15.0";
+const VERSION = "2.16.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -85,6 +85,13 @@ const DEFAULTS = {
   ps_status: "",
   ps_solar_1: "",
   ps_solar_2: "",
+  // Optional details of each solar input, shown when pointing at its panels
+  ps_solar_1_volts: "",
+  ps_solar_1_amps: "", // A or mA
+  ps_solar_1_temperature: "",
+  ps_solar_2_volts: "",
+  ps_solar_2_amps: "",
+  ps_solar_2_temperature: "",
   ps_battery: "", // + = Delta feeds PowerStream, - = Delta is charged
   ps_output: "",
   ps_load: "",
@@ -98,6 +105,10 @@ const DEFAULTS = {
   delta_temperature: "",
   delta_solar_1: "",
   delta_solar_2: "",
+  delta_solar_1_volts: "",
+  delta_solar_1_amps: "",
+  delta_solar_2_volts: "",
+  delta_solar_2_amps: "",
   delta_in: "",
   delta_out: "",
   delta_charge_time: "",
@@ -152,6 +163,8 @@ const DEFAULTS = {
   show_untracked: false,
   untracked_in_header: false, // the untracked consumption in the head of the consumers, where their total is
   consumers_right: false, // normal layout: consumers to the right of Home instead of below it
+  consumers_fixed_order: false, // keep the consumers in the order they are set up instead of sorting them by power
+  consumers_idle_below: 0, // W; consumers using less are not shown (still in the total and the list); 0 shows all
   top_consumers: 3, // consumers shown below Home (1 to 9, 3 per row) and in widescreen (1 to 6, 3 per column)
   untracked_name: "", // empty: "Untracked"
 
@@ -194,7 +207,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_totals", "show_runtime", "solar_tap_action", "noah_tap_action", "delta_tap_action", "inverter_tap_action", "home_tap_action", "grid_tap_action", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "week_output", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_in_header", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_totals", "show_runtime", "solar_tap_action", "noah_tap_action", "delta_tap_action", "inverter_tap_action", "home_tap_action", "grid_tap_action", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "week_output", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "consumers_fixed_order", "consumers_idle_below", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_in_header", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -430,6 +443,8 @@ const GERMAN = {
   "Short view (less height; not with widescreen)": "Kurze Ansicht (weniger Höhe; nicht mit Breitbild)",
   "Consumers shown (below Home up to 9, in widescreen up to 6)": "Angezeigte Verbraucher (unter dem Hausverbrauch bis 9, im Breitbild bis 6)",
   "Show consumers to the right of Home (normal layout)": "Verbraucher rechts neben dem Hausverbrauch anzeigen (normales Layout)",
+  "Keep the consumers in their order instead of sorting them by power": "Verbraucher in ihrer Reihenfolge lassen, statt nach Leistung zu sortieren",
+  "Hide consumers using less than this (0: show all)": "Verbraucher unter dieser Leistung ausblenden (0: alle zeigen)",
   "Show untracked consumption": "Nicht erfassten Verbrauch anzeigen",
   "Show the untracked consumption in the head of the consumers, instead of their total": "Nicht erfassten Verbrauch oben bei den Verbrauchern anzeigen, statt ihrer Summe",
   "Name of the untracked consumption (empty: Untracked)": "Name des nicht erfassten Verbrauchs (leer: Nicht erfasst)",
@@ -440,6 +455,12 @@ const GERMAN = {
   Status: "Status",
   "Solar input 1 power": "Leistung Solareingang 1",
   "Solar input 2 power": "Leistung Solareingang 2",
+  "Solar input 1 voltage": "Spannung Solareingang 1",
+  "Solar input 1 current": "Strom Solareingang 1",
+  "Solar input 1 temperature": "Temperatur Solareingang 1",
+  "Solar input 2 voltage": "Spannung Solareingang 2",
+  "Solar input 2 current": "Strom Solareingang 2",
+  "Solar input 2 temperature": "Temperatur Solareingang 2",
   "Battery port power (from the battery)": "Leistung am Batterieanschluss (vom Akku)",
   "Inverter output power": "Ausgangsleistung des Wechselrichters",
   "Custom load power": "Eingestellte Leistung",
@@ -641,6 +662,8 @@ const FRENCH = {
   "Short view (less height; not with widescreen)": "Vue courte (moins haute ; pas avec la disposition large)",
   "Consumers shown (below Home up to 9, in widescreen up to 6)": "Consommateurs affichés (jusqu'à 9 sous la maison, jusqu'à 6 en écran large)",
   "Show consumers to the right of Home (normal layout)": "Afficher les consommateurs à droite de la maison (disposition normale)",
+  "Keep the consumers in their order instead of sorting them by power": "Garder les consommateurs dans leur ordre au lieu de les trier par puissance",
+  "Hide consumers using less than this (0: show all)": "Masquer les consommateurs en dessous de cette puissance (0 : tout afficher)",
   "Show untracked consumption": "Afficher la consommation non mesurée",
   "Show the untracked consumption in the head of the consumers, instead of their total": "Afficher la consommation non mesurée en haut des consommateurs, à la place de leur total",
   "Name of the untracked consumption (empty: Untracked)": "Nom de la consommation non mesurée (vide : Non mesuré)",
@@ -651,6 +674,12 @@ const FRENCH = {
   Status: "État",
   "Solar input 1 power": "Puissance de l'entrée solaire 1",
   "Solar input 2 power": "Puissance de l'entrée solaire 2",
+  "Solar input 1 voltage": "Tension de l'entrée solaire 1",
+  "Solar input 1 current": "Courant de l'entrée solaire 1",
+  "Solar input 1 temperature": "Température de l'entrée solaire 1",
+  "Solar input 2 voltage": "Tension de l'entrée solaire 2",
+  "Solar input 2 current": "Courant de l'entrée solaire 2",
+  "Solar input 2 temperature": "Température de l'entrée solaire 2",
   "Battery port power (from the battery)": "Puissance du port batterie (de la batterie)",
   "Inverter output power": "Puissance de sortie de l'onduleur",
   "Custom load power": "Puissance réglée",
@@ -852,6 +881,8 @@ const DUTCH = {
   "Short view (less height; not with widescreen)": "Korte weergave (minder hoog; niet met breedbeeld)",
   "Consumers shown (below Home up to 9, in widescreen up to 6)": "Getoonde verbruikers (onder het huis tot 9, in breedbeeld tot 6)",
   "Show consumers to the right of Home (normal layout)": "Verbruikers rechts van het huis tonen (normale weergave)",
+  "Keep the consumers in their order instead of sorting them by power": "Verbruikers in hun volgorde laten in plaats van op vermogen te sorteren",
+  "Hide consumers using less than this (0: show all)": "Verbruikers onder dit vermogen verbergen (0: alle tonen)",
   "Show untracked consumption": "Niet gemeten verbruik tonen",
   "Show the untracked consumption in the head of the consumers, instead of their total": "Niet gemeten verbruik bovenaan bij de verbruikers tonen, in plaats van hun totaal",
   "Name of the untracked consumption (empty: Untracked)": "Naam van het niet gemeten verbruik (leeg: Niet gemeten)",
@@ -862,6 +893,12 @@ const DUTCH = {
   Status: "Status",
   "Solar input 1 power": "Vermogen zonne-ingang 1",
   "Solar input 2 power": "Vermogen zonne-ingang 2",
+  "Solar input 1 voltage": "Spanning zonne-ingang 1",
+  "Solar input 1 current": "Stroom zonne-ingang 1",
+  "Solar input 1 temperature": "Temperatuur zonne-ingang 1",
+  "Solar input 2 voltage": "Spanning zonne-ingang 2",
+  "Solar input 2 current": "Stroom zonne-ingang 2",
+  "Solar input 2 temperature": "Temperatuur zonne-ingang 2",
   "Battery port power (from the battery)": "Vermogen batterijaansluiting (uit de batterij)",
   "Inverter output power": "Uitgangsvermogen van de omvormer",
   "Custom load power": "Ingesteld vermogen",
@@ -1063,6 +1100,8 @@ const ITALIAN = {
   "Short view (less height; not with widescreen)": "Vista corta (meno alta; non con il layout panoramico)",
   "Consumers shown (below Home up to 9, in widescreen up to 6)": "Utenze mostrate (sotto la casa fino a 9, su schermo largo fino a 6)",
   "Show consumers to the right of Home (normal layout)": "Mostra le utenze a destra della casa (layout normale)",
+  "Keep the consumers in their order instead of sorting them by power": "Mantieni le utenze nel loro ordine invece di ordinarle per potenza",
+  "Hide consumers using less than this (0: show all)": "Nascondi le utenze sotto questa potenza (0: mostra tutte)",
   "Show untracked consumption": "Mostra il consumo non misurato",
   "Show the untracked consumption in the head of the consumers, instead of their total": "Mostra il consumo non misurato in cima alle utenze, al posto del loro totale",
   "Name of the untracked consumption (empty: Untracked)": "Nome del consumo non misurato (vuoto: Non misurato)",
@@ -1073,6 +1112,12 @@ const ITALIAN = {
   Status: "Stato",
   "Solar input 1 power": "Potenza ingresso solare 1",
   "Solar input 2 power": "Potenza ingresso solare 2",
+  "Solar input 1 voltage": "Tensione ingresso solare 1",
+  "Solar input 1 current": "Corrente ingresso solare 1",
+  "Solar input 1 temperature": "Temperatura ingresso solare 1",
+  "Solar input 2 voltage": "Tensione ingresso solare 2",
+  "Solar input 2 current": "Corrente ingresso solare 2",
+  "Solar input 2 temperature": "Temperatura ingresso solare 2",
   "Battery port power (from the battery)": "Potenza porta batteria (dalla batteria)",
   "Inverter output power": "Potenza in uscita dell'inverter",
   "Custom load power": "Potenza impostata",
@@ -1786,13 +1831,13 @@ const TEMPLATE = `
       ${wire("f-noah-2", "battery", "M230 188 V292")}
       ${wire("f-delta", "battery", "M352 242 V302 Q352 318 336 318 H285")}
 
-      ${node("n-pv1", "ps_solar_1", 10, 6, 104, 52, `
+      ${node("n-pv1", "ps_solar_1", 10, 6, 104, 52, `<title id="pv1-info"></title>
         <image class="panels" x="16" y="-32" width="92" height="38" id="pv1-picture"/>
         <text class="name" x="62" y="26" id="pv1-name"></text><text class="value" x="62" y="47" id="pv1"></text>`)}
-      ${node("n-pvn", "noah_solar", 158, 6, 104, 52, `
+      ${node("n-pvn", "noah_solar", 158, 6, 104, 52, `<title id="pvn-info"></title>
         <image class="panels" x="164" y="-32" width="92" height="38" id="pvn-picture"/>
         <text class="name" x="210" y="26" id="pvn-name"></text><text class="value" x="210" y="47" id="pvn"></text>`)}
-      ${node("n-pvd", "delta_solar_1", 300, 6, 104, 52, `
+      ${node("n-pvd", "delta_solar_1", 300, 6, 104, 52, `<title id="pvd-info"></title>
         <image class="panels" x="306" y="-32" width="92" height="38" id="pvd-picture"/>
         <text class="name" x="352" y="26" id="pvd-name"></text><text class="value" x="352" y="47" id="pvd"></text>`)}
 
@@ -2004,6 +2049,7 @@ class BalconySolarCard extends HTMLElement {
       this._consumers.push({ key: "", name: this._config.untracked_name || this._t("Untracked"), picture: UNTRACKED_DRAWING });
     }
     this._$("consumers").style.display = this._consumers.length ? "" : "none";
+    this._active = undefined; // consumers above consumers_idle_below, counted at the first render
     const battery = (key) => (this._config[`${key}_battery`] in BATTERIES ? this._config[`${key}_battery`] : key);
     const name = (key) => this._config[`${key}_name`] || this._t(BATTERIES[battery(key)].name);
     const inverter = isPowerStream(this._config) ? "powerstream" : this._config.inverter;
@@ -2057,7 +2103,7 @@ class BalconySolarCard extends HTMLElement {
     this._noahInputs = this._integrated ? [1] : inputs("noah");
     const noah = this._noahInputs.length > 0;
 
-    const direct = (n) => (n ? { entity: `ps_solar_${n}`, count: Math.max(1, count(`solar_${n}_panels`)) } : { count: 0 });
+    const direct = (n) => (n ? { entity: `ps_solar_${n}`, input: n, count: Math.max(1, count(`solar_${n}_panels`)) } : { count: 0 });
     this._panels = {
       pv1: direct(this._direct[0]),
       pvn: noah ? { entity: "noah_solar", count: count("noah_panels"), on: ` ${this._t("on")} ${this._names.noah}` } : direct(this._direct[1]),
@@ -2511,7 +2557,7 @@ class BalconySolarCard extends HTMLElement {
 
   // Consumers in the list; the untracked consumption leaves it when it stands in the head
   _listed() {
-    return this._consumers.length - (this._beside ? 1 : 0);
+    return this._active ?? this._consumers.length - (this._beside ? 1 : 0);
   }
 
   // Consumers shown in widescreen: as many as set, up to 6
@@ -2838,6 +2884,12 @@ class BalconySolarCard extends HTMLElement {
     this._flow("f-pv1", pv1);
     this._flow("f-pvn", pvn);
     this._flow("f-pvd", d1 === null && d2 === null ? null : (d1 ?? 0) + (d2 ?? 0));
+    // Pointing at panels shows the voltage, current and temperature of their solar inputs, where set
+    for (const id of ["pv1", "pvn"]) {
+      const { input } = this._panels[id];
+      this._text(`${id}-info`, input ? this._inputInfo("ps_solar_", input) : "");
+    }
+    this._text("pvd-info", [1, 2].map((n) => this._inputInfo("delta_solar_", n)).filter(Boolean).join("\n"));
 
     // Total of all panels; one missing value would make the sum wrong
     const panels = this._solarKeys(c.noah_solar).map((key) => this._power(key));
@@ -2967,6 +3019,22 @@ class BalconySolarCard extends HTMLElement {
     }
   }
 
+  // "Solar input 1: 312 W · 38.2 V · 8.17 A · 31 °C" from the optional sensors of a solar input; "" without any
+  _inputInfo(prefix, n) {
+    const key = `${prefix}${n}`;
+    const read = (suffix) => (this._config[`${key}_${suffix}`] ? this._number(`${key}_${suffix}`) : null);
+    const volts = read("volts");
+    let amps = read("amps");
+    if (amps !== null && this._state(`${key}_amps`).attributes.unit_of_measurement === "mA") amps /= 1000;
+    const temperature = read("temperature");
+    const parts = [
+      volts === null ? "" : `${this._format(volts, 1)} V`,
+      amps === null ? "" : `${this._format(amps, 2)} A`,
+      temperature === null ? "" : `${this._format(temperature, 0)} °C`,
+    ].filter(Boolean);
+    return parts.length ? `${this._t("Solar input")} ${n}: ${[this._watts(this._power(key)), ...parts].join(" · ")}` : "";
+  }
+
   // State of health, otherwise the charge cycles, after the activity
   _withHealth(key, activity) {
     const health = this._number(`${key}_health`);
@@ -3037,7 +3105,7 @@ class BalconySolarCard extends HTMLElement {
     const list = this._consumers
       .map((consumer, i) => ({ ...consumer, power: consumer.key ? powers[i] : untracked }))
       .filter(({ key }) => key || !this._beside)
-      .sort((a, b) => (b.power ?? -1) - (a.power ?? -1));
+      .sort((a, b) => (this._config.consumers_fixed_order ? 0 : (b.power ?? -1) - (a.power ?? -1)));
     const known = list.filter((x) => x.power !== null);
     const total = known.length ? known.reduce((sum, x) => sum + x.power, 0) : null;
     // With the untracked consumption the total would only repeat the home consumption
@@ -3055,7 +3123,16 @@ class BalconySolarCard extends HTMLElement {
     // The line to the consumers carries all of it, the untracked consumption in the head included
     this._flow("f-consumer", this._beside && untracked !== null ? (total ?? 0) + untracked : total);
 
-    list.slice(0, this._shown).forEach(({ key, name, picture, power }, i) => {
+    // Idle consumers make room; one stays so the box is not empty. A sensor without a value stays visible.
+    const idle = Number(this._config.consumers_idle_below) || 0;
+    let visible = idle > 0 ? list.filter((x) => x.power === null || x.power >= idle) : list;
+    if (!visible.length) visible = list.slice(0, 1);
+    // Fewer or more of them change the size of the box
+    if (visible.length !== this._active) {
+      this._active = visible.length;
+      this._layout();
+    }
+    visible.slice(0, this._shown).forEach(({ key, name, picture, power }, i) => {
       const item = this._$(`item-${i}`);
       item.dataset.entity = key; // opened on click; untracked consumption has no entity
       item.style.pointerEvents = key ? "" : "none";
@@ -3237,7 +3314,7 @@ class BalconySolarCard extends HTMLElement {
     if (day) {
       const ids = [...new Set([...this._chartSolar(), ...this._chartBattery().map(([id]) => id), output, grid])].filter(Boolean);
       this._loadDay(ids, day);
-      series = this._day?.key === `${ids.join(",")}|${day}` ? this._day.series : null;
+      series = this._day?.key === `${ids.join(",")}|${this._dayMeters().join(",")}|${day}` ? this._day.series : null;
       if (series) half = this._day.interval / 2;
     }
     const title = day
@@ -3316,7 +3393,16 @@ class BalconySolarCard extends HTMLElement {
       const watts = lines[key].reduce((s, [, v]) => s + (sign > 0 ? Math.max(0, v) : sign < 0 ? Math.max(0, -v) : Math.abs(v)), 0);
       return (watts * half * 2) / 3.6e9;
     };
-    const sums = [["Solar", total("solar")], ["Inverter", total("output")], ["Home consumption", total("home")], ["From grid", total("grid", 1)], ["Feed-in", total("grid", -1)]]
+    // The meters where they have a value for the day, else the averages
+    const metered = day && series ? this._day.meters ?? {} : {};
+    const meter = (key) => (c[key] && typeof metered[c[key]] === "number" ? Math.max(0, metered[c[key]]) : null);
+    const inverter = meter("energy_year") ?? total("output");
+    const drawn = meter("grid_energy_in") ?? total("grid", 1);
+    const fed = meter("grid_energy_out") ?? total("grid", -1);
+    const byMeter = ["energy_year", "grid_energy_in", "grid_energy_out"].some((key) => meter(key) !== null);
+    // Home consumption is what the inverter delivered and what came from the grid, less what went into it
+    const home = byMeter && inverter !== null && drawn !== null && fed !== null ? inverter + drawn - fed : total("home");
+    const sums = [["Solar", total("solar")], ["Inverter", inverter], ["Home consumption", home], ["From grid", drawn], ["Feed-in", fed]]
       .filter(([, kwh]) => kwh !== null);
     const sum = this._$("chart-sum");
     sum.hidden = !day || !sums.length;
@@ -3364,8 +3450,14 @@ class BalconySolarCard extends HTMLElement {
 
   // The 5-minute averages of a past day; they do not change, so they are loaded once.
   // Home Assistant keeps them for 10 days by default; older days fall back to the hourly averages.
+  // Energy meters for the totals of a past day: grid import and export, and the yearly energy of the inverter
+  _dayMeters() {
+    const c = this._config;
+    return [c.grid_energy_in, c.grid_energy_out, c.energy_year].filter(Boolean);
+  }
+
   async _loadDay(ids, start) {
-    const key = `${ids.join(",")}|${start}`;
+    const key = `${ids.join(",")}|${this._dayMeters().join(",")}|${start}`;
     if (this._day?.key === key) return;
     const day = { key, series: null, interval: 300000 };
     this._day = day;
@@ -3388,6 +3480,22 @@ class BalconySolarCard extends HTMLElement {
       }
       day.series = Object.fromEntries(Object.entries(result).map(([id, rows]) =>
         [id, rows.map((r) => [typeof r.start === "number" ? r.start : Date.parse(r.start), r.mean ?? 0])]));
+      // The energy meters give the totals of the day more precisely than the averages
+      const meters = this._dayMeters();
+      if (meters.length) {
+        const changes = await this._hass.callWS({
+          type: "recorder/statistics_during_period",
+          start_time: new Date(start).toISOString(),
+          end_time: end.toISOString(),
+          statistic_ids: meters,
+          period: "day",
+          types: ["change"],
+          units: { energy: "kWh" },
+        });
+        day.meters = Object.fromEntries(Object.entries(changes)
+          .map(([id, rows]) => [id, rows.reduce((sum, r) => (typeof r.change === "number" ? (sum ?? 0) + r.change : sum), null)])
+          .filter(([, kwh]) => kwh !== null));
+      }
     } catch (err) {
       console.warn(`${CARD}: could not load the statistics of the day`, err);
     }
@@ -3823,6 +3931,8 @@ const LABELS = {
   inverter: "Inverter",
   inverter_name: "Its name (empty: name of the inverter)",
   consumers_right: "Show consumers to the right of Home (normal layout)",
+  consumers_fixed_order: "Keep the consumers in their order instead of sorting them by power",
+  consumers_idle_below: "Hide consumers using less than this (0: show all)",
   top_consumers: "Consumers shown (below Home up to 9, in widescreen up to 6)",
   show_untracked: "Show untracked consumption",
   untracked_in_header: "Show the untracked consumption in the head of the consumers, instead of their total",
@@ -3836,6 +3946,12 @@ const LABELS = {
   ps_status: "Status",
   ps_solar_1: "Solar input 1 power",
   ps_solar_2: "Solar input 2 power",
+  ps_solar_1_volts: "Solar input 1 voltage",
+  ps_solar_1_amps: "Solar input 1 current",
+  ps_solar_1_temperature: "Solar input 1 temperature",
+  ps_solar_2_volts: "Solar input 2 voltage",
+  ps_solar_2_amps: "Solar input 2 current",
+  ps_solar_2_temperature: "Solar input 2 temperature",
   ps_battery: "Battery port power (from the battery)",
   ps_output: "Inverter output power",
   ps_load: "Custom load power",
@@ -3848,6 +3964,10 @@ const LABELS = {
   delta_temperature: "Battery temperature",
   delta_solar_1: "Solar input 1 power",
   delta_solar_2: "Solar input 2 power",
+  delta_solar_1_volts: "Solar input 1 voltage",
+  delta_solar_1_amps: "Solar input 1 current",
+  delta_solar_2_volts: "Solar input 2 voltage",
+  delta_solar_2_amps: "Solar input 2 current",
   delta_in: "Total input power",
   delta_out: "Total output power",
   delta_charge_time: "Charge remaining time",
@@ -4000,6 +4120,8 @@ const SCHEMA = [
     [
       { name: "top_consumers", selector: { number: { min: 1, max: 9, step: 1, mode: "slider" } } },
       { name: "consumers_right", selector: { boolean: {} } },
+      { name: "consumers_fixed_order", selector: { boolean: {} } },
+      { name: "consumers_idle_below", selector: { number: { min: 0, max: 500, step: 1, mode: "box", unit_of_measurement: "W" } } },
       { name: "show_untracked", selector: { boolean: {} } },
       { name: "untracked_in_header", selector: { boolean: {} } },
       { name: "show_consumer_share", selector: { boolean: {} } },

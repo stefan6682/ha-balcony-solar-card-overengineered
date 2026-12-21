@@ -258,6 +258,18 @@ battery_panels: 4
 
 Steht kein Eingang auf `battery`, wird der Akku an den Solareingängen ausgeblendet und in keiner Summe mitgezählt. Der Delta 2 Max ist immer am Batterieanschluss; `port_model: none` entfernt ihn samt seinen Modulen.
 
+Zeige auf eine Box mit Modulen, um Spannung, Strom und Temperatur ihrer Solareingänge zu sehen, zum Beispiel **Solareingang 1: 312 W · 38,2 V · 8,17 A · 31 °C**. Trage die Sensoren ein, die du hast; jeder davon darf fehlen, und ein Strom in mA wird in A angezeigt:
+
+```yaml
+ps_solar_1_volts: sensor.power_stream_solar_1_op_potential
+ps_solar_1_amps: sensor.power_stream_solar_1_current
+ps_solar_1_temperature: sensor.power_stream_solar_1_temperature
+port_solar_1_volts: sensor.delta_2_max_solar_1_in_volts
+port_solar_1_amps: sensor.delta_2_max_solar_1_in_amps
+```
+
+Für `ps_solar_2_…` und `port_solar_2_…` gilt dasselbe. Die Eingänge des PowerStream zeigen sie nur, solange Module daran hängen, kein Akku.
+
 ### Wechselrichter
 
 Wähle einen anderen Wechselrichter, wenn du keinen PowerStream hast:
@@ -365,6 +377,8 @@ Das Bild erscheint nur mit `show_pictures: true`. Verbraucher gelten als Teil de
 
 Im normalen Layout stehen die Verbraucher mit dem höchsten Verbrauch unter dem Hausverbrauch, drei in einer Reihe. `top_consumers` legt fest, wie viele es sind, von 1 bis 9 (Standard 3). Mit `consumers_right: true` stehen stattdessen die drei höchsten als Liste rechts daneben. Das passt am besten, wenn am Batterieanschluss nichts angeschlossen ist. Im Breitbild-Layout stehen sie über dem Hausverbrauch, und `top_consumers` gilt dort auch, bis 6: die ersten drei in einer Spalte, der vierte bis sechste in einer zweiten Spalte rechts daneben.
 
+Die Verbraucher sind nach ihrer Leistung sortiert, der größte zuerst. `consumers_fixed_order: true` lässt sie in der Reihenfolge, in der du sie eingerichtet hast, damit sie nicht umherspringen. `consumers_idle_below: 10` blendet Verbraucher unter 10 W aus, sodass die aktiven nachrücken und die Box kleiner wird; in der Summe und in der Liste beim Zeigen auf die Box zählen sie weiter. Ein Verbraucher bleibt immer, und ein Sensor ohne Wert bleibt sichtbar.
+
 `show_consumer_share: true` fügt unter jedem Verbraucher einen dünnen Balken mit seinem Anteil am Hausverbrauch hinzu; die Liste, die beim Zeigen auf das Feld erscheint, nennt die Prozente.
 
 #### Nicht erfasster Verbrauch
@@ -439,7 +453,7 @@ Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der 
 
 `show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), den Ausgang des Wechselrichters (gestrichelt, aus `shelly_power`, sonst `ps_output`), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
 
-Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ein, ein weiterer öffnet es wieder. Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Wechselrichter, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet.
+Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ein, ein weiterer öffnet es wieder. Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Wechselrichter, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet. Mit `grid_energy_in`, `grid_energy_out` oder `energy_year` kommen diese Summen eines vergangenen Tages von den Zählern, das ist genauer; der Hausverbrauch ist dann die Energie des Wechselrichters plus Netzbezug minus Einspeisung.
 
 `chart_battery: true` fügt eine Linie für die Akkus hinzu: über null, während sie Strom liefern, unter null, während sie laden. Sie zählt `battery_discharge` minus `battery_charge` und `ps_battery` zusammen, soweit eingetragen.
 
@@ -489,6 +503,7 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 | `port_level`, `port_main_level`, `port_extra_level` | keine; der Ladestand zeigt „–“, die Balken sind ausgeblendet |
 | `port_temperature` | keine |
 | `port_solar_1`, `port_solar_2` | keine; seine Module zeigen „–“ |
+| `ps_solar_1_volts`, `ps_solar_1_amps`, `ps_solar_1_temperature` (auch `ps_solar_2_…`), `port_solar_1_volts`, `port_solar_1_amps` (auch `port_solar_2_…`) | keine; beim Zeigen auf die Module erscheint nur ihre Leistung |
 | `port_in`, `port_out` | keine; Laden oder Entladen wird nicht angezeigt |
 | `port_charge_time`, `port_discharge_time` | keine; keine Restzeit |
 | `solar_power` | keine; **Solar jetzt** ist die Summe der Solareingänge. Mit ihr zeigt **Solar jetzt** diesen Sensor und öffnet bei einem Klick seinen Verlauf; ohne sie öffnet ein Klick den Sensor des einzigen Solareingangs, falls es nur einen gibt |

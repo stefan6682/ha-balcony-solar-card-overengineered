@@ -2,6 +2,13 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.16.0
+
+- New: a past day in the day chart takes its inverter, from-grid, feed-in and home consumption energy from the meters (`energy_year`, `grid_energy_in`, `grid_energy_out`) where they are set.
+- New: `consumers_fixed_order: true` keeps the consumers in the order they are set up instead of sorting them by power.
+- New: `consumers_idle_below` hides consumers that use less than this many watts; they still count in the total.
+- New: pointing at a box of panels shows the voltage, current and temperature of its solar inputs, from the optional `ps_solar_1_volts`, `ps_solar_1_amps`, `ps_solar_1_temperature`, `port_solar_1_volts`, `port_solar_1_amps` and their input 2 counterparts; a current in mA is shown in A.
+
 ## 2.15.0
 
 - New: the day chart shows the inverter output as a dashed green line, from `shelly_power` or `ps_output`; a past day also shows its inverter energy.

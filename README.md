@@ -225,6 +225,8 @@ Numbers use the **Number format** set in your Home Assistant profile.
 | `battery_capacity_1` … `_4` | empty | Capacity of each battery at the solar inputs in kWh |
 | `port_capacity_main`, `port_capacity_extra` | empty | Capacity of the main unit and the extra battery at the battery port in kWh |
 | `min_flow` | `5` | Flows below this many watts are treated as standby |
+| `animation` | `normal` | Speed of the moving dots: `slow`, `normal`, `fast` or `off` (the dots stand still) |
+| `animation_full_power` | `1000` | Watts at which the dots move fastest; smaller flows move slower |
 
 The total of all batteries weights each level by its capacity. If a battery only has a total level, its capacity is that of all its units: for example `battery_capacity_1` and `battery_capacity_2` for 2× Noah.
 
@@ -435,6 +437,10 @@ Point at the chart, or touch it on a phone, to see the values at that time.
 ### Week view
 
 `show_week: true` shows a bar for each of the last 7 days: solar energy, energy drawn from the grid and feed-in. Point at a day to see its values. It uses the hourly long-term statistics of the panel sensors and of `grid_power`, so today's bar grows once an hour.
+
+### Moving dots
+
+The dots on the lines move faster the more power flows, in 8 steps up to `animation_full_power`. Set it to about the largest power you usually see, for example `800` for a single micro-inverter or `2400` for a Stream or SolarFlow 2400 Pro. `animation: slow` or `fast` changes the speed of all lines, `animation: off` keeps the dots in place. If your device is set to reduce motion, the lines are drawn without dots.
 
 ### Entities
 

@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -46,6 +46,8 @@ const DEFAULTS = {
   delta_capacity_main: "",
   delta_capacity_extra: "",
   min_flow: 5, // W; anything below is treated as standby and not animated
+  animation: "normal", // speed of the moving dots: slow, normal, fast or off (dots stand still)
+  animation_full_power: 1000, // W at which the dots move fastest
 
   // What is connected to each solar input of the PowerStream: "panels", "noah" or "none".
   // Both inputs can be connected to the same Noah.
@@ -165,7 +167,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -319,6 +321,12 @@ const GERMAN = {
   "Capacity of the extra battery": "Kapazität des Zusatzakkus",
   "Capacity of each battery": "Kapazität je Akku",
   "Ignore flows below": "Leistungen ignorieren unter",
+  "Moving dots": "Bewegte Punkte",
+  "Fastest dots from": "Schnellste Punkte ab",
+  Slow: "Langsam",
+  Normal: "Normal",
+  Fast: "Schnell",
+  "Off (dots stand still)": "Aus (Punkte stehen still)",
   "Widescreen layout (for a double-width section)": "Breitbild-Layout (für einen doppelt breiten Abschnitt)",
   "Show pictures": "Bilder anzeigen",
   "Panels and solar inputs": "Solarmodule und Solareingänge",
@@ -893,6 +901,7 @@ const STYLE = `
   .flow.grid { stroke: var(--grid); }
   .flow.grid.export { stroke: var(--export); }
   .node.warn .box { stroke: var(--warn); stroke-width: 2.5; }
+  .no-animation .flow { animation: none; }
   @keyframes move { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
   @media (prefers-reduced-motion: reduce) { .flow { animation: none; stroke-dasharray: none; } }
   .energy { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; text-align: center; margin-top: 16px; padding-top: 12px;
@@ -1171,6 +1180,7 @@ class BalconySolarCard extends HTMLElement {
     this._$("feed-cell").hidden = !show_feed_in;
     this._$("chart").hidden = !this._config.show_chart;
     this._$("week").hidden = !this._config.show_week;
+    this.shadowRoot.querySelector("ha-card").classList.toggle("no-animation", this._config.animation === "off");
     this.shadowRoot.querySelector("ha-card").classList.toggle("compact-header", Boolean(this._config.compact_header));
     this.shadowRoot.querySelectorAll(".share").forEach((el) => (el.style.display = this._config.show_consumer_share ? "" : "none"));
     // More than three totals do not fit in one row of a normal card: four stand in two rows
@@ -1822,9 +1832,12 @@ class BalconySolarCard extends HTMLElement {
     const on = watts !== null && Math.abs(watts) >= this._config.min_flow;
     el.classList.toggle("on", on);
     el.classList.toggle("reverse", on && watts < 0);
-    // Coarse steps, so that small changes do not make the animation jump
-    const step = Math.min(4, Math.floor(Math.abs(watts ?? 0) / 100));
-    el.style.animationDuration = `${[1.4, 1.1, 0.85, 0.65, 0.5][step]}s`;
+    // Faster with more power, in 8 coarse steps so that small changes do not make the animation jump.
+    // The square root lets small flows already move noticeably faster than standby.
+    const share = Math.min(1, Math.abs(watts ?? 0) / Math.max(1, Number(this._config.animation_full_power) || 1000));
+    const step = Math.round(Math.sqrt(share) * 7);
+    const factor = { slow: 1.7, fast: 0.6 }[this._config.animation] ?? 1;
+    el.style.animationDuration = `${((1.6 - step * 0.17) * factor).toFixed(2)}s`;
   }
 
   _bar(id, left, level, limit) {
@@ -2519,6 +2532,8 @@ const LABELS = {
   delta_capacity_main: "Capacity of the main unit",
   delta_capacity_extra: "Capacity of the extra battery",
   min_flow: "Ignore flows below",
+  animation: "Moving dots",
+  animation_full_power: "Fastest dots from",
   widescreen: "Widescreen layout (for a double-width section)",
   short_view: "Short view (less height; not with widescreen)",
   totals_rows: "Totals",
@@ -2635,6 +2650,16 @@ const SCHEMA = [
   { name: "stale_minutes", selector: { number: { min: 0, max: 1440, step: 1, mode: "box", unit_of_measurement: "min" } } },
   { name: "battery_size", selector: { number: { min: 0, max: 20, step: "any", mode: "box", unit_of_measurement: "kWh" } } },
   { name: "min_flow", selector: { number: { min: 0, max: 50, step: 1, mode: "box", unit_of_measurement: "W" } } },
+  {
+    name: "animation",
+    selector: { select: { mode: "dropdown", options: [
+      { value: "slow", label: "Slow" },
+      { value: "normal", label: "Normal" },
+      { value: "fast", label: "Fast" },
+      { value: "off", label: "Off (dots stand still)" },
+    ] } },
+  },
+  { name: "animation_full_power", selector: { number: { min: 100, max: 10000, step: 50, mode: "box", unit_of_measurement: "W" } } },
   section(
     "Panels and solar inputs",
     WIRING.map((name) =>

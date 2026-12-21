@@ -2,6 +2,13 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.1.0
+
+- New: `animation` sets the speed of the moving dots (`slow`, `normal`, `fast`) or keeps them in place (`off`).
+- New: `animation_full_power` sets the power at which the dots move fastest. The speed now grows in 8 steps up to 1000 W by default, instead of 5 steps up to 400 W.
+- New screenshots with the new name and the features of 1.30.0.
+- GitHub checks that the card can be installed with HACS.
+
 ## 2.0.0
 
 - Renamed to **Balcony Solar Card Overengineered**: card type `custom:balcony-solar-card-overengineered`, file `balcony-solar-card-overengineered.js`.

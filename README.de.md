@@ -225,6 +225,8 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 | `battery_capacity_1` … `_4` | leer | Kapazität jedes Akkus an den Solareingängen in kWh |
 | `port_capacity_main`, `port_capacity_extra` | leer | Kapazität des Hauptgeräts und des Zusatzakkus am Batterieanschluss in kWh |
 | `min_flow` | `5` | Leistungen unter diesem Wert in Watt gelten als Standby |
+| `animation` | `normal` | Geschwindigkeit der bewegten Punkte: `slow`, `normal`, `fast` oder `off` (die Punkte stehen still) |
+| `animation_full_power` | `1000` | Leistung in Watt, ab der die Punkte am schnellsten laufen; kleinere Leistungen laufen langsamer |
 
 Die Gesamtkapazität gewichtet jeden Ladestand mit der Kapazität des Akkus. Hat ein Akku nur einen Gesamt-Ladestand, zählt die Kapazität aller seiner Einheiten, zum Beispiel `battery_capacity_1` und `battery_capacity_2` bei 2× Noah.
 
@@ -435,6 +437,10 @@ Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzei
 ### Wochenansicht
 
 `show_week: true` zeigt für jeden der letzten 7 Tage Balken: Solarenergie, Netzbezug und Einspeisung. Zeige auf einen Tag, um seine Werte zu sehen. Sie verwendet die stündlichen Langzeitstatistiken der Modul-Sensoren und von `grid_power`, deshalb wächst der Balken von heute einmal pro Stunde.
+
+### Bewegte Punkte
+
+Die Punkte auf den Linien laufen umso schneller, je mehr Leistung fließt, in 8 Stufen bis `animation_full_power`. Trage etwa die größte Leistung ein, die du üblicherweise siehst, zum Beispiel `800` für einen einzelnen Mikro-Wechselrichter oder `2400` für einen Stream oder SolarFlow 2400 Pro. `animation: slow` oder `fast` ändert die Geschwindigkeit aller Linien, `animation: off` lässt die Punkte stehen. Ist dein Gerät auf reduzierte Bewegung eingestellt, werden die Linien ohne Punkte gezeichnet.
 
 ### Entitäten
 

@@ -2,6 +2,11 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.10.0
+
+- New: click the title of a chart, for example **Power today** or **Last 7 days**, to fold it away; click it again to open it. `chart_collapsed: true` and `week_collapsed: true` start with the chart folded.
+- Fixed: the German README had lost the first sentences of the chart section in 2.8.0.
+
 ## 2.9.0
 
 - New: `solar_power`, an optional sensor for **Solar now**. With it, the total, the compact header and the chart legend show this sensor, and clicking **Solar now** opens its history. Without it, the card adds up the solar inputs as before, and a click opens the sensor of the only solar input if there is just one.

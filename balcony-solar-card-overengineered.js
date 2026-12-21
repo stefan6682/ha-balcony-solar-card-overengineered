@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.9.0";
+const VERSION = "2.10.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -32,8 +32,10 @@ const DEFAULTS = {
   show_feed_in: false, // energy fed into the grid today
   show_chart: false, // chart of solar, home and grid power since midnight
   chart_battery: false, // also the power of the batteries in the chart
+  chart_collapsed: false, // the day chart starts folded; a click on its title opens it
   show_week: false, // solar, from the grid and feed-in of the last 7 days
   week_days: "7", // 7 or 30 days in the bar chart at first; buttons above it switch
+  week_collapsed: false, // the bar chart starts folded
   compact_header: false, // title, solar power and status in one line
   show_consumer_share: false, // a bar under each consumer with its share of the home consumption
   show_warnings: true, // red box and status for devices that are offline and batteries at their discharge limit
@@ -171,7 +173,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "week_days", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "week_days", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -289,6 +291,8 @@ const GERMAN = {
   "Previous day": "Vorheriger Tag",
   "Next day": "Nächster Tag",
   "Days in the bar chart at first": "Tage im Balkendiagramm zu Beginn",
+  "Day chart starts folded (click its title to open)": "Tagesdiagramm zu Beginn eingeklappt (Klick auf den Titel öffnet es)",
+  "Bar chart starts folded (click its title to open)": "Balkendiagramm zu Beginn eingeklappt (Klick auf den Titel öffnet es)",
   SoH: "SoH",
   cycles: "Zyklen",
   "Share of today's home consumption that did not come from the grid": "Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam",
@@ -482,6 +486,8 @@ const FRENCH = {
   "Previous day": "Jour précédent",
   "Next day": "Jour suivant",
   "Days in the bar chart at first": "Jours dans le graphique à barres au départ",
+  "Day chart starts folded (click its title to open)": "Graphique du jour replié au départ (cliquez sur son titre pour l'ouvrir)",
+  "Bar chart starts folded (click its title to open)": "Graphique à barres replié au départ (cliquez sur son titre pour l'ouvrir)",
   SoH: "SoH",
   cycles: "cycles",
   "Share of today's home consumption that did not come from the grid": "Part de la consommation de la maison aujourd'hui qui ne venait pas du réseau",
@@ -675,6 +681,8 @@ const DUTCH = {
   "Previous day": "Vorige dag",
   "Next day": "Volgende dag",
   "Days in the bar chart at first": "Dagen in het staafdiagram bij het begin",
+  "Day chart starts folded (click its title to open)": "Dagdiagram start ingeklapt (klik op de titel om het te openen)",
+  "Bar chart starts folded (click its title to open)": "Staafdiagram start ingeklapt (klik op de titel om het te openen)",
   SoH: "SoH",
   cycles: "cycli",
   "Share of today's home consumption that did not come from the grid": "Deel van het huisverbruik van vandaag dat niet van het net kwam",
@@ -868,6 +876,8 @@ const ITALIAN = {
   "Previous day": "Giorno precedente",
   "Next day": "Giorno successivo",
   "Days in the bar chart at first": "Giorni nel grafico a barre all'inizio",
+  "Day chart starts folded (click its title to open)": "Grafico del giorno chiuso all'inizio (clic sul titolo per aprirlo)",
+  "Bar chart starts folded (click its title to open)": "Grafico a barre chiuso all'inizio (clic sul titolo per aprirlo)",
   SoH: "SoH",
   cycles: "cicli",
   "Share of today's home consumption that did not come from the grid": "Quota del consumo di casa di oggi che non è venuta dalla rete",
@@ -1590,6 +1600,11 @@ const STYLE = `
   .chart-step.gone { visibility: hidden; }
   .chart-sum { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .chart-sum[hidden] { display: none; }
+  .chart-fold { all: unset; cursor: pointer; border-radius: 4px; }
+  .chart-fold::after { content: "▾"; display: inline-block; margin-left: 5px; transition: transform 0.2s; }
+  .chart-fold:focus-visible { outline: 2px solid var(--home); outline-offset: 2px; }
+  .chart.collapsed .chart-fold::after { transform: rotate(-90deg); }
+  .chart.collapsed > :not(.chart-head), .chart.collapsed .chart-step, .chart.collapsed .range, .chart.collapsed .chart-back, .chart.collapsed #week-max { display: none; }
   .chart-sum b { color: var(--text); font-weight: 500; }
   .range { all: unset; cursor: pointer; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; }
   .range.on { background: var(--home); border-color: var(--home); color: #fff; }
@@ -1737,7 +1752,7 @@ const TEMPLATE = `
     </svg>
 
     <div class="chart" id="chart">
-      <div class="chart-head"><span class="day-nav"><button class="chart-step" id="chart-prev">‹</button><span id="chart-title"></span><button class="chart-step" id="chart-next">›</button></span><button class="chart-back" id="chart-today" data-t="Back to today" hidden></button></div>
+      <div class="chart-head"><span class="day-nav"><button class="chart-step" id="chart-prev">‹</button><button class="chart-fold" id="chart-fold" aria-expanded="true"><span id="chart-title"></span></button><button class="chart-step" id="chart-next">›</button></span><button class="chart-back" id="chart-today" data-t="Back to today" hidden></button></div>
       <div class="chart-sum" id="chart-sum" hidden></div>
       <div class="day-frame">
         <div class="day-y" id="chart-y"></div>
@@ -1767,7 +1782,7 @@ const TEMPLATE = `
     </div>
 
     <div class="chart week" id="week">
-      <div class="chart-head"><span class="day-nav"><span id="week-title"></span><button class="range" id="week-7" data-t="7 days"></button><button class="range" id="week-30" data-t="30 days"></button></span><span id="week-max"></span></div>
+      <div class="chart-head"><span class="day-nav"><button class="chart-fold" id="week-fold" aria-expanded="true"><span id="week-title"></span></button><button class="range" id="week-7" data-t="7 days"></button><button class="range" id="week-30" data-t="30 days"></button></span><span id="week-max"></span></div>
       <div class="chart-plot" id="week-plot">
         <svg viewBox="0 0 700 100" preserveAspectRatio="none" id="week-bars"></svg>
         <span class="chart-empty" id="week-empty" data-t="No data yet"></span>
@@ -1837,6 +1852,9 @@ class BalconySolarCard extends HTMLElement {
     const { show_solar_total, show_solar_energy, show_capacity, show_self_sufficiency, show_grid_energy, show_feed_in } = this._config;
     const count = [show_solar_total, show_solar_energy, show_capacity, show_self_sufficiency, show_grid_energy, show_feed_in].filter(Boolean).length;
     this._$("totals").hidden = !count;
+    // Folded charts show only their title; a click on it opens them again
+    this._folded = { chart: !!this._config.chart_collapsed, week: !!this._config.week_collapsed };
+    this._applyFolded();
     this._$("self-cell").hidden = !show_self_sufficiency;
     this._$("grid-cell").hidden = !show_grid_energy;
     this._$("feed-cell").hidden = !show_feed_in;
@@ -2447,6 +2465,12 @@ class BalconySolarCard extends HTMLElement {
       this._showDay(start === bars[bars.length - 1].start || start === this._chartDay ? null : start);
     });
     this._$("chart-today").addEventListener("click", () => this._showDay(null));
+    for (const id of ["chart", "week"]) {
+      this._$(`${id}-fold`).addEventListener("click", () => {
+        this._folded[id] = !this._folded[id];
+        this._applyFolded();
+      });
+    }
     // ‹ and › go back and forward one day at a time
     const step = (days) => {
       const date = new Date(this._chartDay ?? new Date().setHours(0, 0, 0, 0));
@@ -3039,6 +3063,13 @@ class BalconySolarCard extends HTMLElement {
     };
   }
 
+  _applyFolded() {
+    for (const id of ["chart", "week"]) {
+      this._$(id).classList.toggle("collapsed", this._folded[id]);
+      this._$(`${id}-fold`).setAttribute("aria-expanded", String(!this._folded[id]));
+    }
+  }
+
   // Shows another day in the day chart, or today with null
   _showDay(start) {
     this._chartDay = start;
@@ -3401,6 +3432,8 @@ const LABELS = {
   chart_battery: "Show the batteries in the chart",
   show_week: "Show the last 7 days",
   week_days: "Days in the bar chart at first",
+  chart_collapsed: "Day chart starts folded (click its title to open)",
+  week_collapsed: "Bar chart starts folded (click its title to open)",
   compact_header: "Compact header (title, solar power and status in one line)",
   show_consumer_share: "Show each consumer's share of the home consumption",
   noah_health: "State of health (%)",
@@ -3542,7 +3575,9 @@ const SCHEMA = [
   section("Charts", [
     { name: "show_chart", selector: { boolean: {} } },
     { name: "chart_battery", selector: { boolean: {} } },
+    { name: "chart_collapsed", selector: { boolean: {} } },
     { name: "show_week", selector: { boolean: {} } },
+    { name: "week_collapsed", selector: { boolean: {} } },
     { name: "week_days", selector: { select: { mode: "dropdown", options: [{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }] } } },
   ]),
   section("Controls", [

@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.16.1
+
+- Fixed: `show_totals: false` did not hide the totals in the widescreen layout.
+
 ## 2.16.0
 
 - New: a past day in the day chart takes its inverter, from-grid, feed-in and home consumption energy from the meters (`energy_year`, `grid_energy_in`, `grid_energy_out`) where they are set.

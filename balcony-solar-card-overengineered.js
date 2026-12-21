@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.16.0";
+const VERSION = "2.16.1";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -1766,6 +1766,7 @@ const STYLE = `
   .control input { grid-column: 1 / -1; width: 100%; margin: 0; height: 28px; accent-color: var(--home); }
   .control b { font-weight: 500; }
   .control[hidden], .row[hidden] { display: none; }
+  #totals-row[hidden] { display: none !important; } /* the layouts below set its display */
   .short { container-type: inline-size; }
   .short .row { display: flex; }
   .short .row > * { flex: 1 1 auto; min-width: 0; }

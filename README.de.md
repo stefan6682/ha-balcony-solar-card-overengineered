@@ -433,11 +433,15 @@ Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzei
 
 `show_week: true` zeigt für jeden der letzten 7 Tage Balken: Solarenergie, Netzbezug und Einspeisung. Zeige auf einen Tag, um seine Werte zu sehen. Sie verwendet die stündlichen Langzeitstatistiken der Modul-Sensoren und von `grid_power`, deshalb wächst der Balken von heute einmal pro Stunde.
 
+Klicke auf einen Namen unter den Balken, um sie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit `show_chart: true` zeigt ein Klick auf einen Tag dessen Leistung im Tagesdiagramm; ein Klick auf denselben Tag, auf heute oder auf **Zurück zu heute** führt zurück. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf, daher lässt sich jeder Tag der Woche zeigen.
+
 ### Bewegte Punkte
 
 Die Punkte auf den Linien laufen umso schneller, je mehr Leistung fließt, in 8 Stufen bis `animation_full_power`. Trage etwa die größte Leistung ein, die du üblicherweise siehst, zum Beispiel `800` für einen einzelnen Mikro-Wechselrichter oder `2400` für einen Stream oder SolarFlow 2400 Pro. `animation: slow` oder `fast` ändert die Geschwindigkeit aller Linien, `animation: off` lässt die Punkte stehen. Ist dein Gerät auf reduzierte Bewegung eingestellt, werden die Linien ohne Punkte gezeichnet.
 
 ### Entitäten
+
+Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten Solareingänge, den Akku-Anschluss, wenn dort ein Akku ist, die Ausgangsleistung des Wechselrichters (oder `shelly_power`) und `grid_power`. Er listet jeden, der nicht gesetzt ist, nicht existiert, nicht in W oder kW misst oder keine `state_class` hat, während ein Diagramm oder eine Summe seine Statistik braucht.
 
 | Option | Standard |
 | --- | --- |

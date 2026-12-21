@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.6.1";
+const VERSION = "2.7.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -270,6 +270,13 @@ const GERMAN = {
   "From grid today": "Netzbezug heute",
   "Feed-in today": "Einspeisung heute",
   "Power today": "Leistung heute",
+  "Power on": "Leistung am",
+  "Back to today": "Zurück zu heute",
+  "Check these sensors": "Bitte diese Sensoren prüfen",
+  "not set": "nicht gesetzt",
+  "not found": "nicht gefunden",
+  "not in W or kW": "nicht in W oder kW",
+  "no statistics (state_class), needed for the charts and totals": "keine Statistik (state_class), nötig für Diagramme und Summen",
   "No data yet": "Noch keine Daten",
   "up to": "bis",
   "Last 7 days": "Letzte 7 Tage",
@@ -361,7 +368,6 @@ const GERMAN = {
   "Other inverter": "Anderer Wechselrichter",
   "Its name (empty: name of the inverter)": "Name dazu (leer: Name des Wechselrichters)",
   "Inverter (address)": "Wechselrichter (Adresse)",
-  "Battery at the battery port": "Akku am Batterieanschluss",
   "Battery at the solar inputs (optional)": "Akku an den Solareingängen (optional)",
   "Power consumers (optional)": "Verbraucher (optional)",
   "Totals": "Summen",
@@ -450,6 +456,13 @@ const FRENCH = {
   "From grid today": "Du réseau aujourd'hui",
   "Feed-in today": "Injection aujourd'hui",
   "Power today": "Puissance aujourd'hui",
+  "Power on": "Puissance le",
+  "Back to today": "Retour à aujourd'hui",
+  "Check these sensors": "Vérifiez ces capteurs",
+  "not set": "non défini",
+  "not found": "introuvable",
+  "not in W or kW": "pas en W ou kW",
+  "no statistics (state_class), needed for the charts and totals": "pas de statistiques (state_class), nécessaires aux graphiques et totaux",
   "No data yet": "Pas encore de données",
   "up to": "jusqu'à",
   "Last 7 days": "7 derniers jours",
@@ -629,6 +642,13 @@ const DUTCH = {
   "From grid today": "Van het net vandaag",
   "Feed-in today": "Geleverd vandaag",
   "Power today": "Vermogen vandaag",
+  "Power on": "Vermogen op",
+  "Back to today": "Terug naar vandaag",
+  "Check these sensors": "Controleer deze sensoren",
+  "not set": "niet ingesteld",
+  "not found": "niet gevonden",
+  "not in W or kW": "niet in W of kW",
+  "no statistics (state_class), needed for the charts and totals": "geen statistieken (state_class), nodig voor grafieken en totalen",
   "No data yet": "Nog geen gegevens",
   "up to": "tot",
   "Last 7 days": "Laatste 7 dagen",
@@ -808,6 +828,13 @@ const ITALIAN = {
   "From grid today": "Dalla rete oggi",
   "Feed-in today": "Immissione oggi",
   "Power today": "Potenza oggi",
+  "Power on": "Potenza del",
+  "Back to today": "Torna a oggi",
+  "Check these sensors": "Controlla questi sensori",
+  "not set": "non impostato",
+  "not found": "non trovato",
+  "not in W or kW": "non in W o kW",
+  "no statistics (state_class), needed for the charts and totals": "nessuna statistica (state_class), necessaria per grafici e totali",
   "No data yet": "Ancora nessun dato",
   "up to": "fino a",
   "Last 7 days": "Ultimi 7 giorni",
@@ -1519,6 +1546,12 @@ const STYLE = `
   .week rect.grid { fill: var(--grid); }
   .week rect.export { fill: var(--export); }
   .week-axis span { flex: 1; text-align: center; }
+  .week rect.dim { opacity: 0.35; }
+  .week-axis span.picked { color: var(--text); font-weight: 600; }
+  .week-plot-pick { cursor: pointer; }
+  .chart-back { all: unset; cursor: pointer; font-size: 13px; color: var(--home); }
+  .chart-back:focus-visible { outline: 2px solid var(--home); outline-offset: 2px; border-radius: 4px; }
+  .chart-back[hidden] { display: none; }
   .share { fill: var(--home); opacity: 0.7; }
   .header-solar { display: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
   .compact-header header { margin-bottom: 6px; }
@@ -1662,7 +1695,7 @@ const TEMPLATE = `
     </svg>
 
     <div class="chart" id="chart">
-      <div class="chart-head"><span data-t="Power today"></span></div>
+      <div class="chart-head"><span id="chart-title"></span><button class="chart-back" id="chart-today" data-t="Back to today" hidden></button></div>
       <div class="day-frame">
         <div class="day-y" id="chart-y"></div>
         <div class="chart-plot" id="chart-plot">
@@ -1699,7 +1732,7 @@ const TEMPLATE = `
       </div>
       <div class="chart-axis week-axis" id="week-axis"></div>
       <div class="chart-legend">
-        <span class="solar" id="wlegend-solar" data-t="Solar"></span><span class="grid" id="wlegend-grid" data-t="From grid"></span><span class="export" id="wlegend-feed" data-t="Feed-in"></span>
+        <span class="solar" id="wlegend-solar" role="button" tabindex="0" aria-pressed="true"><span data-t="Solar"></span></span><span class="grid" id="wlegend-grid" role="button" tabindex="0" aria-pressed="true"><span data-t="From grid"></span></span><span class="export" id="wlegend-feed" role="button" tabindex="0" aria-pressed="true"><span data-t="Feed-in"></span></span>
       </div>
     </div>
 
@@ -2339,13 +2372,18 @@ class BalconySolarCard extends HTMLElement {
       this._dragging = false;
       this._set("ps_load", "number", "set_value", "value", Number(load.value));
     });
-    // The names below the day chart switch their line on and off
+    // The names below the charts switch their line or bars on and off
     this._chartOff = new Set();
-    for (const key of ["solar", "home", "battery", "grid"]) {
-      const legend = this._$(`legend-${key}`);
+    this._weekOff = new Set();
+    const toggles = [
+      ...["solar", "home", "battery", "grid"].map((key) => [`legend-${key}`, this._chartOff, key, () => this._renderChart()]),
+      ...[["solar", "solar"], ["grid", "grid"], ["feed", "export"]].map(([id, key]) => [`wlegend-${id}`, this._weekOff, key, () => this._renderWeek()]),
+    ];
+    for (const [id, off, key, redraw] of toggles) {
+      const legend = this._$(id);
       const toggle = () => {
-        if (!this._chartOff.delete(key)) this._chartOff.add(key);
-        this._renderChart();
+        if (!off.delete(key)) off.add(key);
+        redraw();
       };
       legend.addEventListener("click", toggle);
       legend.addEventListener("keydown", (ev) => {
@@ -2354,6 +2392,16 @@ class BalconySolarCard extends HTMLElement {
         toggle();
       });
     }
+    // A day in the week chart shows that day in the day chart; today or the same day again goes back
+    this._chartDay = null;
+    this._$("week-plot").addEventListener("click", (ev) => {
+      const bars = this._weekData?.bars;
+      if (!this._config.show_chart || !bars?.length) return;
+      const rect = this._$("week-plot").getBoundingClientRect();
+      const start = bars[Math.min(6, Math.max(0, Math.floor(((ev.clientX - rect.left) / rect.width) * 7)))].start;
+      this._showDay(start === bars[6].start || start === this._chartDay ? null : start);
+    });
+    this._$("chart-today").addEventListener("click", () => this._showDay(null));
     for (const [plot, point] of [["chart-plot", (ev) => this._pointChart(ev)], ["week-plot", (ev) => this._pointWeek(ev)]]) {
       this._$(plot).addEventListener("pointermove", point);
       this._$(plot).addEventListener("pointerdown", point);
@@ -2803,12 +2851,24 @@ class BalconySolarCard extends HTMLElement {
     return ids.filter(([id]) => id);
   }
 
-  // Solar, home consumption, battery and grid power since midnight, from the 5-minute averages
+  // Solar, home consumption, battery and grid power since midnight, from the 5-minute averages;
+  // after a click in the week chart those of that day
   _renderChart() {
     const c = this._config;
-    const series = this._solar?.series;
     const output = c.shelly_power || c.ps_output;
     const grid = c.grid_power;
+    const day = this._chartDay;
+    let series = this._solar?.series;
+    if (day) {
+      const ids = [...new Set([...this._chartSolar(), ...this._chartBattery().map(([id]) => id), output, grid])].filter(Boolean);
+      this._loadDay(ids, day);
+      series = this._day?.key === `${ids.join(",")}|${day}` ? this._day.series : null;
+    }
+    const title = day
+      ? `${this._t("Power on")} ${new Date(day).toLocaleDateString(languageOf(this._hass), { weekday: "short", day: "numeric", month: "short" })}`
+      : this._t("Power today");
+    this._text("chart-title", title);
+    this._$("chart-today").hidden = !day;
     const solarIds = this._chartSolar().filter((id) => series?.[id]);
     const batteryIds = this._chartBattery().filter(([id]) => series?.[id]);
     const lines = {};
@@ -2838,7 +2898,7 @@ class BalconySolarCard extends HTMLElement {
     const hi = Math.max(Math.ceil(max / step) * step, lo + step);
     const ticks = [];
     for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v));
-    const midnight = new Date().setHours(0, 0, 0, 0);
+    const midnight = day ?? new Date().setHours(0, 0, 0, 0);
     // The averages belong to the middle of their 5 minutes
     const x = (t) => (((t + 150000 - midnight) / 864e5) * 1000).toFixed(1);
     const top = (v) => ((hi - v) / (hi - lo)) * 100;
@@ -2863,7 +2923,7 @@ class BalconySolarCard extends HTMLElement {
       legend.hidden = !lines[key]?.length;
       legend.classList.toggle("off", off.has(key));
       legend.setAttribute("aria-pressed", String(!off.has(key)));
-      this._text(`now-${key}`, live[key] === null ? "" : this._kw(live[key]));
+      this._text(`now-${key}`, day || live[key] === null ? "" : this._kw(live[key]));
     }
     const zero = this._$("chart-zero");
     zero.setAttribute("y1", y(0));
@@ -2891,6 +2951,40 @@ class BalconySolarCard extends HTMLElement {
       grid,
       home: grid === null || output === null ? null : grid + Math.abs(output),
     };
+  }
+
+  // Shows another day in the day chart, or today with null
+  _showDay(start) {
+    this._chartDay = start;
+    this._pointChart(null);
+    this._renderChart();
+    if (this._config.show_week) this._renderWeek();
+  }
+
+  // The 5-minute averages of a past day; they do not change, so they are loaded once
+  async _loadDay(ids, start) {
+    const key = `${ids.join(",")}|${start}`;
+    if (this._day?.key === key) return;
+    const day = { key, series: null };
+    this._day = day;
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
+    try {
+      const result = await this._hass.callWS({
+        type: "recorder/statistics_during_period",
+        start_time: new Date(start).toISOString(),
+        end_time: end.toISOString(),
+        statistic_ids: ids,
+        period: "5minute",
+        types: ["mean"],
+        units: { power: "W" },
+      });
+      day.series = Object.fromEntries(Object.entries(result).map(([id, rows]) =>
+        [id, rows.map((r) => [typeof r.start === "number" ? r.start : Date.parse(r.start), r.mean ?? 0])]));
+    } catch (err) {
+      console.warn(`${CARD}: could not load the statistics of the day`, err);
+    }
+    if (this._day === day && this._chartDay === start) this._renderChart();
   }
 
   _kw(watts) {
@@ -3002,25 +3096,36 @@ class BalconySolarCard extends HTMLElement {
       grid: grid && known(grid) ? d.energy[grid]?.pos ?? 0 : null,
       feed: grid && known(grid) ? d.energy[grid]?.neg ?? 0 : null,
     }));
-    const max = Math.max(0, ...bars.flatMap((b) => [b.solar, b.grid, b.feed]).filter((v) => v !== null));
+    const off = this._weekOff ?? new Set();
+    const kinds = [["solar", "solar", 17], ["grid", "grid", 39], ["export", "feed", 61]].filter(([kind]) => !off.has(kind));
+    const max = Math.max(0, ...bars.flatMap((b) => kinds.map(([, field]) => b[field])).filter((v) => v !== null));
     const svg = this._$("week-bars");
+    // The day shown in the day chart stands out
+    const picked = this._chartDay;
     const rects = bars.flatMap((b, i) =>
-      [["solar", b.solar, 17], ["grid", b.grid, 39], ["export", b.feed, 61]]
-        .filter(([, v]) => v !== null)
-        .map(([kind, v, left]) => {
-          const height = max ? (v / max) * 96 : 0;
-          return `<rect class="${kind}" x="${i * 100 + left}" y="${100 - height}" width="20" height="${height}" rx="2"/>`;
+      kinds
+        .filter(([, field]) => b[field] !== null)
+        .map(([kind, field, left]) => {
+          const height = max ? (b[field] / max) * 96 : 0;
+          const dim = picked && b.start !== picked ? " dim" : "";
+          return `<rect class="${kind}${dim}" x="${i * 100 + left}" y="${100 - height}" width="20" height="${height}" rx="2"/>`;
         })
     );
     svg.innerHTML = rects.join("");
     const language = languageOf(this._hass);
     const labels = bars.map((b, i) => (i === 6 ? this._t("Today") : new Date(b.start).toLocaleDateString(language, { weekday: "short" })));
-    this._$("week-axis").replaceChildren(...labels.map((label) => Object.assign(document.createElement("span"), { textContent: label })));
-    this._$("week-empty").hidden = max > 0;
+    this._$("week-axis").replaceChildren(...labels.map((label, i) =>
+      Object.assign(document.createElement("span"), { textContent: label, className: picked && bars[i].start === picked ? "picked" : "" })));
+    this._$("week-plot").classList.toggle("week-plot-pick", !!this._config.show_chart);
+    this._$("week-empty").hidden = bars.length > 0 && bars.some((b) => b.solar || b.grid || b.feed);
     this._$("wlegend-solar").hidden = !bars.some((b) => b.solar !== null);
     this._$("wlegend-grid").hidden = this._$("wlegend-feed").hidden = !bars.some((b) => b.grid !== null);
+    for (const [id, kind] of [["solar", "solar"], ["grid", "grid"], ["feed", "export"]]) {
+      this._$(`wlegend-${id}`).classList.toggle("off", off.has(kind));
+      this._$(`wlegend-${id}`).setAttribute("aria-pressed", String(!off.has(kind)));
+    }
     this._text("week-max", max ? `${this._t("up to")} ${this._kwh(max)}` : "");
-    this._weekData = { bars, labels };
+    this._weekData = { bars, labels, off };
   }
 
   _pointWeek(ev) {
@@ -3034,8 +3139,8 @@ class BalconySolarCard extends HTMLElement {
     const rect = plot.getBoundingClientRect();
     const i = Math.min(6, Math.max(0, Math.floor(((ev.clientX - rect.left) / rect.width) * 7)));
     const b = data.bars[i];
-    const parts = [["Solar", b.solar], ["From grid", b.grid], ["Feed-in", b.feed]]
-      .filter(([, v]) => v !== null)
+    const parts = [["Solar", b.solar, "solar"], ["From grid", b.grid, "grid"], ["Feed-in", b.feed, "export"]]
+      .filter(([, v, kind]) => v !== null && !data.off.has(kind))
       .map(([label, v]) => `${this._t(label)} ${this._kwh(v)}`);
     this._tip(plot, tip, (i + 0.5) / 7, [data.labels[i], ...parts].join(" · "));
   }
@@ -3452,6 +3557,39 @@ const wiringLines = (config, language) => {
   return lines;
 };
 
+// Sensors the diagram cannot do without, from the wiring
+const requiredEntities = (config) => {
+  const c = { ...defaultsFor(config), ...config };
+  const keys = [];
+  if ((isPowerStream(c) ? "powerstream" : c.inverter) !== "integrated") {
+    [1, 2].forEach((n) => {
+      if (["panels", "noah"].includes(c[`solar_${n}_source`])) keys.push(`ps_solar_${n}`);
+    });
+    if (c.delta_battery !== "none") keys.push("ps_battery");
+  }
+  keys.push(c.shelly_power ? "shelly_power" : "ps_output", "grid_power");
+  return keys;
+};
+
+// One line for each required sensor that is not set, does not exist, is no power sensor,
+// or has no statistics while a chart or total needs them
+const entityWarnings = (config, hass, language) => {
+  const c = { ...defaultsFor(config), ...config };
+  const t = (text) => translate(text, language);
+  const statistics = c.show_chart || c.show_week || c.show_self_sufficiency || c.show_grid_energy || c.show_feed_in || c.show_solar_energy;
+  return requiredEntities(config).flatMap((key) => {
+    const label = translate(LABELS[key], language) ?? key;
+    const id = c[key];
+    if (!id) return [`${label}: ${t("not set")}`];
+    const state = hass.states[id];
+    if (!state) return [`${label}: ${t("not found")} (${id})`];
+    if (!["W", "kW"].includes(state.attributes.unit_of_measurement)) return [`${label}: ${t("not in W or kW")} (${id})`];
+    const needed = key !== "ps_battery" || c.chart_battery;
+    if (statistics && needed && !state.attributes.state_class) return [`${label}: ${t("no statistics (state_class), needed for the charts and totals")} (${id})`];
+    return [];
+  });
+};
+
 class BalconySolarCardEditor extends HTMLElement {
   setConfig(config) {
     this._config = toInternal(config);
@@ -3478,7 +3616,11 @@ class BalconySolarCardEditor extends HTMLElement {
       // The wiring as it is set now, above the form
       this._wiring = document.createElement("div");
       this._wiring.style.cssText = "margin-bottom: 16px; padding: 8px 12px; border: 1px solid var(--divider-color); border-radius: 8px; font-size: 14px; line-height: 1.6;";
-      this.append(this._wiring, this._form, version);
+      // Required sensors that are missing or not usable
+      this._alert = document.createElement(customElements.get("ha-alert") ? "ha-alert" : "div");
+      this._alert.setAttribute("alert-type", "warning");
+      this._alert.style.cssText = "display: none; margin-bottom: 16px;";
+      this.append(this._wiring, this._alert, this._form, version);
     }
     // Home Assistant passes a new hass all the time; a new schema is only needed for another language
     if (this._language !== languageOf(this._hass)) {
@@ -3493,6 +3635,17 @@ class BalconySolarCardEditor extends HTMLElement {
       row.textContent = line;
       return row;
     }));
+    const warnings = entityWarnings(this._config, this._hass, this._language);
+    if (warnings.join("\n") !== this._warnings) {
+      this._warnings = warnings.join("\n");
+      this._alert.style.display = warnings.length ? "" : "none";
+      const title = translate("Check these sensors", this._language);
+      if (this._alert.localName === "ha-alert") this._alert.title = title;
+      this._alert.replaceChildren(
+        ...(this._alert.localName === "ha-alert" ? [] : [Object.assign(document.createElement("b"), { textContent: title })]),
+        ...warnings.map((line) => Object.assign(document.createElement("div"), { textContent: line })),
+      );
+    }
     this._form.hass = this._hass;
     this._form.data = { ...defaultsFor(this._config), ...this._config };
   }

@@ -433,11 +433,15 @@ Point at the chart, or touch it on a phone, to see the values at that time. Belo
 
 `show_week: true` shows a bar for each of the last 7 days: solar energy, energy drawn from the grid and feed-in. Point at a day to see its values. It uses the hourly long-term statistics of the panel sensors and of `grid_power`, so today's bar grows once an hour.
 
+Click a name below the bars to hide them, and click it again to show them. With `show_chart: true`, click a day to see its power in the day chart; click it again, today, or **Back to today** to return. Home Assistant keeps the 5-minute values for 10 days by default, so every day of the week can be shown.
+
 ### Moving dots
 
 The dots on the lines move faster the more power flows, in 8 steps up to `animation_full_power`. Set it to about the largest power you usually see, for example `800` for a single micro-inverter or `2400` for a Stream or SolarFlow 2400 Pro. `animation: slow` or `fast` changes the speed of all lines, `animation: off` keeps the dots in place. If your device is set to reduce motion, the lines are drawn without dots.
 
 ### Entities
+
+The visual editor checks the sensors the diagram needs: the solar inputs in use, the battery port if a battery is there, the inverter output (or `shelly_power`) and `grid_power`. It lists each one that is not set, does not exist, is not in W or kW, or has no `state_class` while a chart or a total needs its statistics.
 
 | Option | Default |
 | --- | --- |

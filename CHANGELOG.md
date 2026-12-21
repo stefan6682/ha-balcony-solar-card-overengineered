@@ -2,6 +2,12 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.7.0
+
+- New: click a day in the week chart to see its power in the day chart. Click it again, today, or **Back to today** to return.
+- New: click a name below the week chart to hide its bars; the scale fits the bars that are left.
+- New: the visual editor warns about sensors the diagram needs that are not set, do not exist, are not in W or kW, or have no `state_class` while a chart or total needs it.
+
 ## 2.6.1
 
 - With `show_untracked: true`, the box **Consumers** no longer shows a total: it always equalled the home consumption.

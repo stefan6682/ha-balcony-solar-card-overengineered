@@ -425,7 +425,7 @@ With four totals, the normal layout puts them in two rows of two and the short v
 
 `show_chart: true` shows the power since midnight: solar (all panels together), home consumption and the grid, below zero while you export. It uses the 5-minute averages that Home Assistant records, so it needs power sensors with a `state_class` and is updated every 5 minutes. A line whose sensors are missing is left out.
 
-Point at the chart, or touch it on a phone, to see the values at that time.
+Point at the chart, or touch it on a phone, to see the values at that time. Below the chart, each name shows its power right now.
 
 `chart_battery: true` adds a line for the batteries: above zero while they supply power, below zero while they charge. It adds up `battery_discharge` minus `battery_charge` and `ps_battery`, as far as they are set.
 

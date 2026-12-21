@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.4.1";
+const VERSION = "2.5.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -1466,24 +1466,46 @@ const STYLE = `
   .chart-plot { position: relative; height: 110px; margin-top: 6px; }
   .short .chart-plot { height: 76px; }
   .chart-plot svg { height: 100%; overflow: visible; }
-  .chart path { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .chart path { fill: none; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .chart path.solar { stroke: var(--solar); }
   .chart path.home { stroke: var(--home); }
   .chart path.grid { stroke: var(--grid); }
-  .chart path.area { fill: var(--solar); opacity: 0.15; stroke: none; }
+  .chart svg path.area { stroke: none; opacity: 0.2; }
+  .chart path.area.solar { fill: var(--solar); }
+  .chart path.area.home { fill: var(--home); }
+  .chart path.area.grid { fill: var(--grid); }
+  .chart path.area.battery { fill: var(--battery); }
+  .chart .gridline { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.6; }
   .chart .zero { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); }
   .chart-empty[hidden], .chart-legend [hidden] { display: none; }
   .chart-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .chart-legend span::before { content: ""; display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .chart-legend > span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
   .chart-legend .solar::before { background: var(--solar); }
   .chart-legend .home::before { background: var(--home); }
   .chart-legend .grid::before { background: var(--grid); }
   .chart path.battery { stroke: var(--battery); }
   .chart-legend .battery::before { background: var(--battery); }
   .chart-legend .export::before { background: var(--export); }
-  .chart .cursor { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; display: none; }
+  .chart .cursor { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; display: none; }
+  .day-frame { display: grid; grid-template-columns: 30px 1fr; column-gap: 6px; margin-top: 28px; }
+  .day-frame .chart-plot { height: 140px; margin-top: 0; }
+  .short .day-frame .chart-plot { height: 96px; }
+  .day-y { position: relative; font-size: 11px; color: var(--muted); }
+  .day-y span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+  .day-y .unit { top: -22px; transform: none; }
+  .day-x { grid-column: 2; position: relative; height: 18px; font-size: 11.5px; color: var(--muted); }
+  .day-x span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
+  .day-x span:first-child { transform: none; }
+  .day-x span:last-child { transform: translateX(-100%); }
+  .short .day-x span:nth-child(even) { display: none; }
+  #chart-dots span { position: absolute; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid var(--card-background-color, #fff); pointer-events: none; }
+  .chart-legend > span > span { color: var(--text); }
+  .chart-legend small { margin-left: 5px; font-size: 12px; }
+  .chart-tip.day-tip { top: 6px; transform: none; padding: 6px 10px; line-height: 1.6; }
+  .day-tip b { display: block; text-align: center; font-weight: 600; }
+  .day-tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .chart-plot { touch-action: pan-y; }
   .chart-tip { position: absolute; top: -6px; transform: translate(-50%, -100%); background: var(--card-background-color, #fff); color: var(--text);
                border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; font-size: 12px; white-space: nowrap; pointer-events: none;
@@ -1635,23 +1657,31 @@ const TEMPLATE = `
     </svg>
 
     <div class="chart" id="chart">
-      <div class="chart-head"><span data-t="Power today"></span><span id="chart-max"></span></div>
-      <div class="chart-plot" id="chart-plot">
-        <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
-          <line class="zero" id="chart-zero" x1="0" x2="1000"/>
-          <path class="area" id="chart-area"/>
-          <path class="line grid" id="chart-grid"/>
-          <path class="line battery" id="chart-battery"/>
-          <path class="line home" id="chart-home"/>
-          <path class="line solar" id="chart-solar"/>
-          <line class="cursor" id="chart-cursor" y1="0" y2="100"/>
-        </svg>
-        <span class="chart-empty" id="chart-empty" data-t="No data yet"></span>
-        <div class="chart-tip" id="chart-tip"></div>
+      <div class="chart-head"><span data-t="Power today"></span></div>
+      <div class="day-frame">
+        <div class="day-y" id="chart-y"></div>
+        <div class="chart-plot" id="chart-plot">
+          <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
+            <g id="chart-lines-grid"></g>
+            <path class="area solar" id="chart-area-solar"/>
+            <path class="area grid" id="chart-area-grid"/>
+            <path class="area battery" id="chart-area-battery"/>
+            <path class="area home" id="chart-area-home"/>
+            <line class="zero" id="chart-zero" x1="0" x2="1000"/>
+            <path class="line grid" id="chart-grid"/>
+            <path class="line battery" id="chart-battery"/>
+            <path class="line home" id="chart-home"/>
+            <path class="line solar" id="chart-solar"/>
+            <line class="cursor" id="chart-cursor" y1="0" y2="100"/>
+          </svg>
+          <div id="chart-dots"></div>
+          <span class="chart-empty" id="chart-empty" data-t="No data yet"></span>
+          <div class="chart-tip day-tip" id="chart-tip"></div>
+        </div>
+        <div class="day-x"><span style="left: 0%">0:00</span><span style="left: 16.667%">4:00</span><span style="left: 33.333%">8:00</span><span style="left: 50%">12:00</span><span style="left: 66.667%">16:00</span><span style="left: 83.333%">20:00</span><span style="left: 100%">24:00</span></div>
       </div>
-      <div class="chart-axis"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
       <div class="chart-legend">
-        <span class="solar" id="legend-solar" data-t="Solar"></span><span class="home" id="legend-home" data-t="Home consumption"></span><span class="battery" id="legend-battery" data-t="Battery"></span><span class="grid" id="legend-grid" data-t="Grid"></span>
+        <span class="solar" id="legend-solar"><span data-t="Solar"></span><small id="now-solar"></small></span><span class="home" id="legend-home"><span data-t="Home consumption"></span><small id="now-home"></small></span><span class="battery" id="legend-battery"><span data-t="Battery"></span><small id="now-battery"></small></span><span class="grid" id="legend-grid"><span data-t="Grid"></span><small id="now-grid"></small></span>
       </div>
     </div>
 
@@ -2775,25 +2805,64 @@ class BalconySolarCard extends HTMLElement {
     const values = Object.values(lines).flat().map(([, v]) => v);
     const max = Math.max(0, ...values);
     const min = Math.min(0, ...values);
-    const span = max - min || 1;
+    // About four steps of 1, 2, 2.5 or 5 times a power of ten, at least 100 W
+    const raw = Math.max(max - min, 400) / 4;
+    const power = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw);
+    const lo = Math.floor(min / step) * step;
+    const hi = Math.max(Math.ceil(max / step) * step, lo + step);
+    const ticks = [];
+    for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v));
     const midnight = new Date().setHours(0, 0, 0, 0);
     // The averages belong to the middle of their 5 minutes
     const x = (t) => (((t + 150000 - midnight) / 864e5) * 1000).toFixed(1);
-    const y = (v) => (96 - ((v - min) / span) * 92).toFixed(1);
+    const top = (v) => ((hi - v) / (hi - lo)) * 100;
+    const y = (v) => top(v).toFixed(2);
+    const digits = step % 1000 === 0 ? 0 : step % 100 === 0 ? 1 : 2;
+    this._$("chart-y").replaceChildren(
+      Object.assign(document.createElement("span"), { className: "unit", textContent: "kW" }),
+      ...ticks.map((v) => Object.assign(document.createElement("span"), { textContent: this._format(v / 1000 || 0, digits), style: `top: ${top(v)}%` })),
+    );
+    this._$("chart-lines-grid").innerHTML = [
+      ...ticks.map((v) => `<line class="gridline" x1="0" x2="1000" y1="${y(v)}" y2="${y(v)}"/>`),
+      ...[1, 2, 3, 4, 5].map((h) => `<line class="gridline" x1="${(h * 1000) / 6}" x2="${(h * 1000) / 6}" y1="0" y2="100"/>`),
+    ].join("");
+    const live = this._chartNow();
     for (const key of ["solar", "home", "battery", "grid"]) {
       const points = lines[key] ?? [];
-      this._$(`chart-${key}`).setAttribute("d", points.length ? `M${points.map(([t, v]) => `${x(t)} ${y(v)}`).join(" L")}` : "");
+      const path = points.map(([t, v]) => `${x(t)} ${y(v)}`).join(" L");
+      this._$(`chart-${key}`).setAttribute("d", points.length ? `M${path}` : "");
+      this._$(`chart-area-${key}`).setAttribute("d", points.length > 1
+        ? `M${x(points[0][0])} ${y(0)} L${path} L${x(points[points.length - 1][0])} ${y(0)} Z` : "");
       this._$(`legend-${key}`).hidden = !points.length;
+      this._text(`now-${key}`, live[key] === null ? "" : this._kw(live[key]));
     }
-    const solar = lines.solar ?? [];
-    this._$("chart-area").setAttribute("d", solar.length > 1
-      ? `M${x(solar[0][0])} ${y(0)} L${solar.map(([t, v]) => `${x(t)} ${y(v)}`).join(" L")} L${x(solar[solar.length - 1][0])} ${y(0)} Z` : "");
     const zero = this._$("chart-zero");
     zero.setAttribute("y1", y(0));
     zero.setAttribute("y2", y(0));
     this._$("chart-empty").hidden = values.length > 0;
-    this._text("chart-max", values.length ? `${this._t("up to")} ${this._kw(max)}` : "");
-    this._chartData = { midnight, times, lines: Object.fromEntries(Object.entries(lines).map(([key, points]) => [key, new Map(points)])) };
+    this._chartData = { midnight, times, top, lines: Object.fromEntries(Object.entries(lines).map(([key, points]) => [key, new Map(points)])) };
+  }
+
+  // The power right now, for the legend of the chart; + is power from the batteries
+  _chartNow() {
+    const c = this._config;
+    const total = (values) => (values.some((v) => v !== null) ? values.reduce((sum, v) => sum + (v ?? 0), 0) : null);
+    const battery = [];
+    if (c.chart_battery && this._noahInputs.length) {
+      const discharge = this._power("noah_discharge");
+      const charge = this._power("noah_charge");
+      battery.push(discharge === null ? null : Math.abs(discharge), charge === null ? null : -Math.abs(charge));
+    }
+    if (c.chart_battery && this._hasDelta) battery.push(this._power("ps_battery"));
+    const grid = this._power("grid_power");
+    const output = this._power(c.shelly_power ? "shelly_power" : "ps_output");
+    return {
+      solar: total(this._solarKeys(c.noah_solar).map((key) => this._power(key)).map((v) => (v === null ? null : Math.abs(v)))),
+      battery: total(battery),
+      grid,
+      home: grid === null || output === null ? null : grid + Math.abs(output),
+    };
   }
 
   _kw(watts) {
@@ -2814,10 +2883,12 @@ class BalconySolarCard extends HTMLElement {
     const plot = this._$("chart-plot");
     const tip = this._$("chart-tip");
     const cursor = this._$("chart-cursor");
+    const dots = this._$("chart-dots");
     const data = this._chartData;
     const hide = () => {
       tip.style.display = "none";
       cursor.style.display = "none";
+      dots.replaceChildren();
     };
     if (!ev || !data?.times.length) return hide();
     const rect = plot.getBoundingClientRect();
@@ -2829,10 +2900,21 @@ class BalconySolarCard extends HTMLElement {
     cursor.setAttribute("x2", x * 1000);
     cursor.style.display = "inline";
     const clock = new Date(time + 150000).toLocaleTimeString(languageOf(this._hass), { hour: "2-digit", minute: "2-digit" });
-    const parts = [["solar", "Solar"], ["home", "Home consumption"], ["battery", "Battery"], ["grid", "Grid"]]
-      .filter(([key]) => data.lines[key]?.has(time))
-      .map(([key, label]) => `${this._t(label)} ${this._kw(data.lines[key].get(time))}`);
-    this._tip(plot, tip, x, [clock, ...parts].join(" · "));
+    const shown = [["solar", "Solar"], ["home", "Home consumption"], ["battery", "Battery"], ["grid", "Grid"]].filter(([key]) => data.lines[key]?.has(time));
+    dots.replaceChildren(...shown.map(([key]) => Object.assign(document.createElement("span"), {
+      style: `left: ${x * 100}%; top: ${data.top(data.lines[key].get(time))}%; background: var(--${key})`,
+    })));
+    const row = ([key, label]) => {
+      const div = document.createElement("div");
+      div.append(Object.assign(document.createElement("i"), { style: `background: var(--${key})` }), `${this._t(label)}: ${this._kw(data.lines[key].get(time))}`);
+      return div;
+    };
+    tip.replaceChildren(Object.assign(document.createElement("b"), { textContent: clock }), ...shown.map(row));
+    tip.style.display = "block";
+    // Beside the cursor, on the side with room
+    const width = plot.clientWidth;
+    const left = x * width + 14;
+    tip.style.left = `${left + tip.offsetWidth <= width ? left : Math.max(0, x * width - 14 - tip.offsetWidth)}px`;
   }
 
   // Solar, from the grid and feed-in of the last 7 days, from the hourly long-term statistics

@@ -55,14 +55,6 @@ lovelace:
       type: module
 ```
 
-### Coming from the EcoFlow PowerStream Card
-
-Your dashboards keep working: `type: custom:ecoflow-powerstream-card` is still understood, and so are all options. To use the new name, change the first line of the card's YAML to `type: custom:balcony-solar-card-overengineered`.
-
-- **HACS:** remove the old custom repository, add the new one, and download **Balcony Solar Card Overengineered**. The new file is `balcony-solar-card-overengineered.js`.
-- **Manual:** replace the resource `/local/ecoflow-powerstream-card.js` with `/local/balcony-solar-card-overengineered.js`. Since version 2.2.1 the old file is gone, so a resource that still points to it no longer loads the card. Delete the old file from `/config/www/`.
-- **Title:** the default title is now `Solar` instead of `PowerStream Solar`. To keep the old one, set `title: PowerStream Solar`.
-
 ### Manual
 
 1. Copy `balcony-solar-card-overengineered.js` to `/config/www/`. If you had to create the `www` folder, restart Home Assistant.

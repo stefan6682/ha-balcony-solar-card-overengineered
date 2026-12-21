@@ -199,6 +199,7 @@ Numbers use the **Number format** set in your Home Assistant profile.
 | `title` | `Solar` | Card title. If it is empty, only the status is shown at the top |
 | `widescreen` | `false` | Use the left-to-right layout for a double-width section |
 | `short_view` | `false` | Short view with less height: small pictures (panels to the left of their values), battery bars beside the battery when nothing is on the battery port, otherwise two in a row (numbered 1, 2, …), shorter lines and all totals in one row (two rows on narrow cards). Not with `widescreen` |
+| `short_view_below` | `0` | Switches to the short view while the card is narrower than this many pixels, for example `450` for phones. `0` turns it off. Not with `widescreen` on wide screens |
 | `totals_rows` | `auto` | Totals in `one` or `two` rows; `auto` uses one row in the short view and widescreen, otherwise two |
 | `show_pictures` | `false` | Show drawings of the solar panels, devices, grid and home |
 | `show_power_slider` | `false` | Show a slider to set the power sent to your home; an automation that sets the same value will override it |

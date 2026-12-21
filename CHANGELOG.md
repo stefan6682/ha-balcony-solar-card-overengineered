@@ -2,6 +2,11 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.3.0
+
+- New: `short_view_below` switches to the short view while the card is narrower than the given width, for example on phones.
+- Fixed: the card reported version 2.2.0 in release 2.2.1.
+
 ## 2.2.1
 
 - Removed `ecoflow-powerstream-card.js`, which only loaded the new file. A dashboard resource must point to `balcony-solar-card-overengineered.js`; the card type `custom:ecoflow-powerstream-card` still works.

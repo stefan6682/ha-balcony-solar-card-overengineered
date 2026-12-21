@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -102,6 +102,7 @@ const DEFAULTS = {
 
   widescreen: false, // left-to-right layout where the card is wide enough
   short_view: false, // normal layout with less height: small pictures, closer rows, totals in one row
+  short_view_below: 0, // px; the short view also turns on while the card is narrower than this (0: off)
   totals_rows: "auto", // auto (one row in the short view and widescreen), one or two
   show_pictures: false, // built-in drawings
   // Optional addresses of your own pictures, e.g. /local/noah.png
@@ -167,7 +168,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_week", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -323,6 +324,7 @@ const GERMAN = {
   "Capacity of each battery": "Kapazität je Akku",
   "Ignore flows below": "Leistungen ignorieren unter",
   Layout: "Darstellung",
+  "Short view on narrow cards below (0: off)": "Kurze Ansicht bei schmalen Karten unter (0: aus)",
   "Totals at the bottom": "Summen unten",
   Charts: "Diagramme",
   Controls: "Bedienelemente",
@@ -1193,7 +1195,8 @@ class BalconySolarCard extends HTMLElement {
     // of two (in the short view in one row of their own), five or six in rows of three.
     const many = count > 3;
     this._$("totals").classList.toggle("many", many);
-    this._$("totals").style.setProperty("--columns", count === 4 ? (this._config.short_view ? 4 : 2) : 3);
+    this._totalsCount = count;
+    this._setColumns();
     this._$("totals-row").classList.toggle("has-many", many);
     // Widescreen: up to 8 values in one row, together with today, this month and this year
     this._$("totals-row").classList.toggle("has-more", count > 5);
@@ -1241,6 +1244,20 @@ class BalconySolarCard extends HTMLElement {
     this._wide = Boolean(this._config.widescreen) && this.offsetWidth >= WIDE_MIN;
     this._layout();
     if (this._hass) this._render();
+  }
+
+  // Four totals stand in two rows of two, in the short view in one row
+  _setColumns() {
+    const count = this._totalsCount ?? 0;
+    this._$("totals").style.setProperty("--columns", count === 4 ? (this._isShort() ? 4 : 2) : 3);
+  }
+
+  // The short view: turned on, or automatically while the card is narrower than short_view_below
+  _isShort() {
+    if (this._wide) return false;
+    if (this._config.short_view) return true;
+    const below = Number(this._config.short_view_below) || 0;
+    return below > 0 && this.offsetWidth > 0 && this.offsetWidth < below;
   }
 
   // Noah takes the middle column. Panels connected directly to the PowerStream take the
@@ -1315,12 +1332,14 @@ class BalconySolarCard extends HTMLElement {
     this._observer.observe(this);
   }
 
-  // Phones and normal sections get the normal layout, even if widescreen is on
+  // Phones and normal sections get the normal layout, even if widescreen is on;
+  // narrow cards can switch to the short view
   _checkWidth() {
-    const wide = Boolean(this._config?.widescreen) && this.offsetWidth >= WIDE_MIN;
-    if (!this._config || wide === this._wide) return;
-    this._wide = wide;
+    if (!this._config) return;
+    this._wide = Boolean(this._config.widescreen) && this.offsetWidth >= WIDE_MIN;
+    if (this._wide === this._shownWide && this._isShort() === this._short) return;
     this._layout();
+    this._setColumns();
     if (this._hass) this._render();
   }
 
@@ -1357,7 +1376,8 @@ class BalconySolarCard extends HTMLElement {
     this._thirdBar = 26 * more;
     this._$("noah-bars").style.display = bars ? "" : "none";
     // The short view has narrower bars, two in a row
-    const short = Boolean(this._config.short_view) && !this._wide;
+    const short = this._isShort();
+    this._shownWide = this._wide;
     const noahBars = [1, 2, 3, 4].filter((n) => this._config[`noah_level_${n}`]).map((n) => [`noah${n}`, 166 + 26 * n]);
     // Without a battery at the battery port, the short view puts the levels beside the battery
     const beside = short && noah && !this._hasDelta && noahBars.length > 0;
@@ -2542,6 +2562,7 @@ const LABELS = {
   animation_full_power: "Fastest dots from",
   widescreen: "Widescreen layout (for a double-width section)",
   short_view: "Short view (less height; not with widescreen)",
+  short_view_below: "Short view on narrow cards below (0: off)",
   totals_rows: "Totals",
   show_pictures: "Show pictures",
   picture_noah: "Battery at the solar inputs (address, e.g. /local/noah.png)",
@@ -2632,6 +2653,7 @@ const SCHEMA = [
   section("Layout", [
     { name: "widescreen", selector: { boolean: {} } },
     { name: "short_view", selector: { boolean: {} } },
+    { name: "short_view_below", selector: { number: { min: 0, max: 1200, step: 10, mode: "box", unit_of_measurement: "px" } } },
     { name: "compact_header", selector: { boolean: {} } },
     { name: "show_pictures", selector: { boolean: {} } },
   ]),

@@ -199,6 +199,7 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 | `title` | `Solar` | Titel der Karte. Ist er leer, steht oben nur der Status |
 | `widescreen` | `false` | Layout von links nach rechts für einen doppelt breiten Abschnitt |
 | `short_view` | `false` | Kurze Ansicht mit weniger Höhe: kleine Bilder (bei Modulen links neben dem Wert), Akkubalken neben dem Akku, wenn am Batterieanschluss nichts ist, sonst zu zweit in einer Reihe, kürzere Linien und alle Summen in einer Reihe (bei schmalen Karten in zwei). Nicht mit `widescreen` |
+| `short_view_below` | `0` | Wechselt in die kurze Ansicht, solange die Karte schmaler als so viele Pixel ist, zum Beispiel `450` für Handys. `0` schaltet es aus. Nicht mit `widescreen` auf breiten Bildschirmen |
 | `totals_rows` | `auto` | Summen in `one` (einer) oder `two` (zwei) Reihen; `auto` nimmt eine Reihe in der kurzen Ansicht und im Breitbild, sonst zwei |
 | `show_pictures` | `false` | Zeichnungen der Solarmodule, Geräte, des Netzes und des Hauses anzeigen |
 | `show_power_slider` | `false` | Regler für die Leistung ins Haus anzeigen; eine Automation, die denselben Wert setzt, überschreibt ihn |

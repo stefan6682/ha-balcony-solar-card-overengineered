@@ -220,6 +220,8 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 | `show_week` | `false` | Die letzten 7 Tage anzeigen; siehe [Wochenansicht](#wochenansicht) |
 | `week_days` | `7` | `7` oder `30` Tage oder `12` Monate im Balkendiagramm zu Beginn; die Knöpfe darüber schalten um |
 | `week_collapsed` | `false` | Das Balkendiagramm beginnt eingeklappt; ein Klick auf seinen Titel öffnet es |
+| `charts_foldable` | `true` | `false` schaltet das Einklappen der Diagramme per Klick auf den Titel aus; in der Diagramm-Karte ist der Standard `false` |
+| `charts_foldable` | `true` | `false` schaltet das Einklappen der Diagramme per Klick auf den Titel aus; in der Diagramm-Karte ist der Standard `false` |
 | `week_output` | `false` | Auch den Ausgang des Wechselrichters im Balkendiagramm zeigen, aus der täglichen oder monatlichen Änderung von `energy_year` |
 | `compact_header` | `false` | Titel, aktuelle Solarleistung und Status in einer Zeile, mit kleinerem Titel |
 | `show_warnings` | `true` | Geräte, die Aufmerksamkeit brauchen, rot umranden; siehe [Warnungen](#warnungen) |
@@ -453,7 +455,7 @@ Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der 
 
 `show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), den Ausgang des Wechselrichters (gestrichelt, aus `shelly_power`, sonst `inverter_output`), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
 
-Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ein, ein weiterer öffnet es wieder. Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Wechselrichter, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet. Mit `grid_energy_in`, `grid_energy_out` oder `energy_year` kommen diese Summen eines vergangenen Tages von den Zählern, das ist genauer; der Hausverbrauch ist dann die Energie des Wechselrichters plus Netzbezug minus Einspeisung.
+Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ein, ein weiterer öffnet es wieder. Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Wechselrichter, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet. Mit `grid_energy_in`, `grid_energy_out` oder `energy_year` kommen diese Summen eines vergangenen Tages von den Zählern, das ist genauer; der Hausverbrauch ist dann die Energie des Wechselrichters plus Netzbezug minus Einspeisung. `charts_foldable: false` schaltet das Einklappen für beide Diagramme aus, sie bleiben dann immer offen.
 
 `chart_battery: true` fügt eine Linie für die Akkus hinzu: über null, während sie Strom liefern, unter null, während sie laden. Sie zählt `battery_discharge` minus `battery_charge` und `inverter_battery` zusammen, soweit eingetragen.
 
@@ -464,6 +466,50 @@ Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ei
 `week_output: true` fügt einen grünen Balken für die Energie hinzu, die der Wechselrichter geliefert hat, aus der täglichen oder monatlichen Änderung von `energy_year`, zum Beispiel der Jahresenergie der Shelly-Steckdose.
 
 Ein Klick auf den Titel klappt die Balken ein, ein weiterer öffnet sie wieder. Die Knöpfe **7 Tage**, **30 Tage** und **12 Monate** über den Balken wechseln zwischen der letzten Woche, dem letzten Monat und dem letzten Jahr mit einem Balken je Monat; `week_days: 30` oder `12` beginnt damit. Die Monate werden einmal am Tag geladen. Klicke auf einen Namen unter den Balken, um sie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit `show_chart: true` zeigt ein Klick auf einen Tag dessen Leistung im Tagesdiagramm; ein Klick auf denselben Tag, auf heute oder auf **Zurück zu heute** führt zurück. Monate lassen sich nicht im Tagesdiagramm öffnen.
+
+### Diagramm-Karte
+
+![Die Diagramm-Karte im hellen und dunklen Design, mit Beispieldaten: das Tagesdiagramm mit der Akku-Linie, die letzten 7 Tage und die letzten 12 Monate mit den Balken des Wechselrichters, und die Summen](images/screenshot-charts-de.png)
+
+Dieselbe Datei fügt der Kartenauswahl eine zweite Karte hinzu: **Balcony Solar Charts Overengineered**. Sie zeigt nur das Tages- und das Balkendiagramm, ohne Energiefluss-Diagramm und ohne Summen. Ihre Diagramme lassen sich nur mit `charts_foldable: true` einklappen.
+
+Sie versteht dieselben Optionen wie die Hauptkarte, ihr Editor zeigt aber nur, was Diagramme und Summen brauchen: die Optionen der Diagramme und Summen, die Verschaltung und die Sensoren, aus denen sie berechnet werden. Sie teilt ihre Einstellungen nicht mit der Hauptkarte, trage die Sensoren also auch in ihr ein. Für die Standard-Verschaltung (PowerStream, Delta 2 Max und Noah 2000):
+
+```yaml
+type: custom:balcony-solar-charts-overengineered
+title: ''
+chart_battery: true # die Akku-Linie im Tagesdiagramm
+week_output: true # die Balken des Wechselrichters, aus energy_year
+inverter_solar_1: sensor.power_stream_solar_1_watts
+inverter_solar_2: sensor.power_stream_solar_2_watts
+inverter_battery: sensor.power_stream_battery_input_watts
+inverter_output: sensor.power_stream_inverter_output_watts
+shelly_power: sensor.DEINE_SHELLY_LEISTUNG # optional; statt inverter_output
+energy_year: sensor.DEIN_SHELLY_ENERGIE_JAHR
+grid_power: sensor.DEIN_STROMZAEHLER_LEISTUNG
+grid_energy_in: sensor.DEIN_STROMZAEHLER_BEZUG # optional; genauere Netzenergie
+grid_energy_out: sensor.DEIN_STROMZAEHLER_EINSPEISUNG
+battery_solar: sensor.SERIAL_solar_power
+battery_charge: sensor.SERIAL_charging_power
+battery_discharge: sensor.SERIAL_discharge_power
+port_solar_1: sensor.delta_2_max_solar_1_in_power
+port_solar_2: sensor.delta_2_max_solar_2_in_power
+```
+
+Die Solar-Linie und -Balken addieren die Solareingänge; an Eingang 2 hängt der Noah, seine Module kommen deshalb aus `battery_solar`. Die Akku-Linie nimmt `inverter_battery` für den Delta 2 Max und `battery_charge` und `battery_discharge` für den Noah. Für die Summen unter den Diagrammen, wie rechts im Bild:
+
+```yaml
+show_totals: true
+show_solar_total: true
+show_solar_energy: true
+show_capacity: true
+energy_today: sensor.DEIN_SHELLY_ENERGIE_HEUTE
+energy_month: sensor.DEIN_SHELLY_ENERGIE_MONAT
+battery_level_1: sensor.SERIAL_bat0_soc
+battery_level_2: sensor.SERIAL_bat1_soc
+port_main_level: sensor.delta_2_max_main_battery_level
+port_extra_level: sensor.delta_2_max_slave_1_battery_level
+```
 
 ### Aktionen beim Tippen
 

@@ -2,6 +2,12 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.18.2
+
+- New: a second card in the card picker, **Balcony Solar Charts Overengineered** (`custom:balcony-solar-charts-overengineered`), from the same file. It shows only the day chart and the bar chart, and its editor only the options the charts use.
+- New: `charts_foldable: false` turns off folding the charts by clicking their title. In the chart card it is off by default.
+- Fixed: since 2.17.0, the card lost all `inverter_…` sensors when Home Assistant was set to a language other than English, so the inverter showed "–".
+
 ## 2.17.0
 
 - Changed: the inverter options are now called `inverter_…` instead of `ps_…` (for example `inverter_output`, `inverter_solar_1`, `inverter_load`), and `picture_powerstream` is now `picture_inverter`. The old names are no longer read: rename them in your YAML, or enter the sensors again in the editor.

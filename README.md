@@ -220,6 +220,8 @@ Numbers use the **Number format** set in your Home Assistant profile.
 | `show_week` | `false` | Show the last 7 days; see [Week view](#week-view) |
 | `week_days` | `7` | `7` or `30` days, or `12` months, in the bar chart at first; the buttons above it switch |
 | `week_collapsed` | `false` | The bar chart starts folded; click its title to open it |
+| `charts_foldable` | `true` | `false` turns off folding the charts by clicking their title; in the chart card the default is `false` |
+| `charts_foldable` | `true` | `false` turns off folding the charts by clicking their title; in the chart card the default is `false` |
 | `week_output` | `false` | Also show the inverter output in the bar chart, from the daily or monthly change of `energy_year` |
 | `compact_header` | `false` | Title, current solar power and status in one line, with a smaller title |
 | `show_warnings` | `true` | Mark devices that need attention with a red border; see [Warnings](#warnings) |
@@ -453,7 +455,7 @@ With four totals, the normal layout puts them in two rows of two and the short v
 
 `show_chart: true` shows the power since midnight: solar (all panels together), the inverter output (dashed, from `shelly_power`, otherwise `inverter_output`), home consumption and the grid, below zero while you export. It uses the 5-minute averages that Home Assistant records, so it needs power sensors with a `state_class` and is updated every 5 minutes. A line whose sensors are missing is left out.
 
-Click the title, for example **Power today**, to fold the chart away, and click it again to open it. Point at the chart, or touch it on a phone, to see the values at that time. Below the chart, each name shows its power right now. Click a name to hide its line, and click it again to show it. Use ‹ and › next to the title to go back and forward one day at a time; a past day shows its solar, inverter, home consumption, from-grid and feed-in energy above the chart. Home Assistant keeps the 5-minute values for 10 days by default; older days are drawn from the hourly values. With `grid_energy_in`, `grid_energy_out` or `energy_year`, these totals of a past day come from the meters instead, which is more precise; home consumption is then the inverter energy plus what came from the grid, less what went into it.
+Click the title, for example **Power today**, to fold the chart away, and click it again to open it. Point at the chart, or touch it on a phone, to see the values at that time. Below the chart, each name shows its power right now. Click a name to hide its line, and click it again to show it. Use ‹ and › next to the title to go back and forward one day at a time; a past day shows its solar, inverter, home consumption, from-grid and feed-in energy above the chart. Home Assistant keeps the 5-minute values for 10 days by default; older days are drawn from the hourly values. With `grid_energy_in`, `grid_energy_out` or `energy_year`, these totals of a past day come from the meters instead, which is more precise; home consumption is then the inverter energy plus what came from the grid, less what went into it. `charts_foldable: false` turns folding off for both charts, so they always stay open.
 
 `chart_battery: true` adds a line for the batteries: above zero while they supply power, below zero while they charge. It adds up `battery_discharge` minus `battery_charge` and `inverter_battery`, as far as they are set.
 
@@ -464,6 +466,50 @@ Click the title, for example **Power today**, to fold the chart away, and click 
 `week_output: true` adds a green bar for the energy the inverter delivered, from the daily or monthly change of `energy_year`, for example the yearly energy of the Shelly plug.
 
 Click the title to fold the bars away, and click it again to open them. The buttons **7 days**, **30 days** and **12 months** above the bars switch between the last week, the last month and the last year with one bar per month; `week_days: 30` or `12` starts with them. The months load once a day. Click a name below the bars to hide them, and click it again to show them. With `show_chart: true`, click a day to see its power in the day chart; click it again, today, or **Back to today** to return. Months cannot be opened in the day chart.
+
+### Chart card
+
+![The chart card in the light and dark theme, with sample data: the day chart with the battery line, the last 7 days and the last 12 months with the inverter bars, and the totals](images/screenshot-charts.png)
+
+The same file adds a second card to the card picker: **Balcony Solar Charts Overengineered**. It shows only the day chart and the bar chart, without the energy flow diagram and without the totals. Its charts cannot be folded unless you set `charts_foldable: true`.
+
+It takes the same options as the main card, but its editor only shows what the charts and totals use: the chart and totals options, the wiring, and the sensors they are drawn from. It does not share its settings with the main card, so enter the sensors in it too. For the default wiring (PowerStream, Delta 2 Max and Noah 2000):
+
+```yaml
+type: custom:balcony-solar-charts-overengineered
+title: ''
+chart_battery: true # the battery line in the day chart
+week_output: true # the inverter bars, from energy_year
+inverter_solar_1: sensor.power_stream_solar_1_watts
+inverter_solar_2: sensor.power_stream_solar_2_watts
+inverter_battery: sensor.power_stream_battery_input_watts
+inverter_output: sensor.power_stream_inverter_output_watts
+shelly_power: sensor.YOUR_SHELLY_POWER # optional; used instead of inverter_output
+energy_year: sensor.YOUR_SHELLY_ENERGY_YEAR
+grid_power: sensor.YOUR_METER_POWER
+grid_energy_in: sensor.YOUR_METER_ENERGY_IN # optional; more precise grid energy
+grid_energy_out: sensor.YOUR_METER_ENERGY_OUT
+battery_solar: sensor.SERIAL_solar_power
+battery_charge: sensor.SERIAL_charging_power
+battery_discharge: sensor.SERIAL_discharge_power
+port_solar_1: sensor.delta_2_max_solar_1_in_power
+port_solar_2: sensor.delta_2_max_solar_2_in_power
+```
+
+The solar line and bars add up the solar inputs; input 2 carries the Noah, so its panels come from `battery_solar`. The battery line uses `inverter_battery` for the Delta 2 Max and `battery_charge` and `battery_discharge` for the Noah. To add the totals below the charts, as on the right of the picture:
+
+```yaml
+show_totals: true
+show_solar_total: true
+show_solar_energy: true
+show_capacity: true
+energy_today: sensor.YOUR_SHELLY_ENERGY_TODAY
+energy_month: sensor.YOUR_SHELLY_ENERGY_MONTH
+battery_level_1: sensor.SERIAL_bat0_soc
+battery_level_2: sensor.SERIAL_bat1_soc
+port_main_level: sensor.delta_2_max_main_battery_level
+port_extra_level: sensor.delta_2_max_slave_1_battery_level
+```
 
 ### Tap actions
 

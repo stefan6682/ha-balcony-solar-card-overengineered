@@ -9,12 +9,16 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.17.0";
+const VERSION = "2.18.2";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
 const NAME = "Balcony Solar Card Overengineered";
 const CARD = "balcony-solar-card-overengineered";
+// The same card with only the charts, a card of its own in the card picker
+const CHART_NAME = "Balcony Solar Charts Overengineered";
+const CHART_CARD = "balcony-solar-charts-overengineered";
+const CHART_DEFAULTS = { show_diagram: false, show_chart: true, show_week: true, show_totals: false, charts_foldable: false };
 
 // Up to 15 power consumers: consumer, consumer_2, ... consumer_15.
 // Each has the options <slot>_power, <slot>_name and <slot>_picture.
@@ -46,6 +50,7 @@ const DEFAULTS = {
   week_days: "7", // 7 or 30 days or 12 months ("12") in the bar chart at first; buttons above it switch
   week_output: false, // also the inverter output in the bar chart, from the change of energy_year
   week_collapsed: false, // the bar chart starts folded
+  charts_foldable: true, // a click on the title of a chart folds it; false keeps both charts open
   compact_header: false, // title, solar power and status in one line
   show_consumer_share: false, // a bar under each consumer with its share of the home consumption
   show_warnings: true, // red box and status for devices that are offline and batteries at their discharge limit
@@ -207,7 +212,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_totals", "show_runtime", "solar_tap_action", "noah_tap_action", "delta_tap_action", "inverter_tap_action", "home_tap_action", "grid_tap_action", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "week_output", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "consumers_fixed_order", "consumers_idle_below", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_in_header", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_totals", "show_runtime", "solar_tap_action", "noah_tap_action", "delta_tap_action", "inverter_tap_action", "home_tap_action", "grid_tap_action", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "week_output", "chart_collapsed", "week_collapsed", "charts_foldable", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "consumers_fixed_order", "consumers_idle_below", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_in_header", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -274,6 +279,7 @@ const defaultsFor = (config) => (isPowerStream(config) ? DEFAULTS : { ...DEFAULT
 // The English text is the key; a text without a translation stays English.
 // A number at the end ("Battery 1") is kept.
 const GERMAN = {
+  "Solar, inverter, home and grid power of today and the past days as charts": "Solar-, Wechselrichter-, Haus- und Netzleistung von heute und den vergangenen Tagen als Diagramme",
   // Card
   Online: "Online",
   offline: "offline",
@@ -343,6 +349,7 @@ const GERMAN = {
   "Tap actions (empty: show the history)": "Aktionen beim Tippen (leer: Verlauf anzeigen)",
   "Day chart starts folded (click its title to open)": "Tagesdiagramm zu Beginn eingeklappt (Klick auf den Titel öffnet es)",
   "Bar chart starts folded (click its title to open)": "Balkendiagramm zu Beginn eingeklappt (Klick auf den Titel öffnet es)",
+  "Fold a chart by clicking its title": "Diagramm mit einem Klick auf seinen Titel einklappen",
   SoH: "SoH",
   cycles: "Zyklen",
   "Share of today's home consumption that did not come from the grid": "Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam",
@@ -493,6 +500,7 @@ const GERMAN = {
 };
 
 const FRENCH = {
+  "Solar, inverter, home and grid power of today and the past days as charts": "Puissance solaire, de l'onduleur, de la maison et du réseau d'aujourd'hui et des jours passés en graphiques",
   // Card
   Online: "En ligne",
   offline: "hors ligne",
@@ -562,6 +570,7 @@ const FRENCH = {
   "Tap actions (empty: show the history)": "Actions à l'appui (vide : afficher l'historique)",
   "Day chart starts folded (click its title to open)": "Graphique du jour replié au départ (cliquez sur son titre pour l'ouvrir)",
   "Bar chart starts folded (click its title to open)": "Graphique à barres replié au départ (cliquez sur son titre pour l'ouvrir)",
+  "Fold a chart by clicking its title": "Replier un graphique en cliquant sur son titre",
   SoH: "SoH",
   cycles: "cycles",
   "Share of today's home consumption that did not come from the grid": "Part de la consommation de la maison aujourd'hui qui ne venait pas du réseau",
@@ -712,6 +721,7 @@ const FRENCH = {
 };
 
 const DUTCH = {
+  "Solar, inverter, home and grid power of today and the past days as charts": "Zonne-, omvormer-, huis- en netvermogen van vandaag en de afgelopen dagen als grafieken",
   // Card
   Online: "Online",
   offline: "offline",
@@ -781,6 +791,7 @@ const DUTCH = {
   "Tap actions (empty: show the history)": "Acties bij tikken (leeg: geschiedenis tonen)",
   "Day chart starts folded (click its title to open)": "Dagdiagram start ingeklapt (klik op de titel om het te openen)",
   "Bar chart starts folded (click its title to open)": "Staafdiagram start ingeklapt (klik op de titel om het te openen)",
+  "Fold a chart by clicking its title": "Diagram inklappen door op de titel te klikken",
   SoH: "SoH",
   cycles: "cycli",
   "Share of today's home consumption that did not come from the grid": "Deel van het huisverbruik van vandaag dat niet van het net kwam",
@@ -931,6 +942,7 @@ const DUTCH = {
 };
 
 const ITALIAN = {
+  "Solar, inverter, home and grid power of today and the past days as charts": "Potenza solare, dell'inverter, della casa e della rete di oggi e dei giorni passati come grafici",
   // Card
   Online: "Online",
   offline: "offline",
@@ -1000,6 +1012,7 @@ const ITALIAN = {
   "Tap actions (empty: show the history)": "Azioni al tocco (vuoto: mostra la cronologia)",
   "Day chart starts folded (click its title to open)": "Grafico del giorno chiuso all'inizio (clic sul titolo per aprirlo)",
   "Bar chart starts folded (click its title to open)": "Grafico a barre chiuso all'inizio (clic sul titolo per aprirlo)",
+  "Fold a chart by clicking its title": "Chiudi un grafico con un clic sul titolo",
   SoH: "SoH",
   cycles: "cicli",
   "Share of today's home consumption that did not come from the grid": "Quota del consumo di casa di oggi che non è venuta dalla rete",
@@ -1749,6 +1762,8 @@ const STYLE = `
   .chart-fold::after { content: "▾"; display: inline-block; margin-left: 5px; transition: transform 0.2s; }
   .chart-fold:focus-visible { outline: 2px solid var(--home); outline-offset: 2px; }
   .chart.collapsed .chart-fold::after { transform: rotate(-90deg); }
+  .chart-fold.fixed { cursor: default; }
+  .chart-fold.fixed::after { content: none; }
   .chart.collapsed > :not(.chart-head), .chart.collapsed .chart-step, .chart.collapsed .range, .chart.collapsed .chart-back, .chart.collapsed #week-max { display: none; }
   .chart-sum b { color: var(--text); font-weight: 500; }
   .range { all: unset; cursor: pointer; white-space: nowrap; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; }
@@ -1973,6 +1988,9 @@ const TEMPLATE = `
   </ha-card>`;
 
 class BalconySolarCard extends HTMLElement {
+  static editor = `${CARD}-editor`;
+  static defaults = {}; // laid over the defaults of the options
+
   static getStubConfig() {
     return {};
   }
@@ -1984,11 +2002,12 @@ class BalconySolarCard extends HTMLElement {
       const card = await helpers?.createCardElement({ type: "entities", entities: [] });
       await card?.constructor.getConfigElement?.();
     }
-    return document.createElement(`${CARD}-editor`);
+    return document.createElement(this.editor);
   }
   setConfig(config) {
+    this._raw = config; // applied again when the language changes; toInternal must not run twice
     config = toInternal(config);
-    this._config = { ...defaultsFor(config), ...config };
+    this._config = { ...defaultsFor(config), ...this.constructor.defaults, ...config };
     this._entities = Object.keys(DEFAULTS)
       .filter((k) => !NOT_ENTITIES.includes(k))
       .map((k) => this._config[k])
@@ -2003,7 +2022,8 @@ class BalconySolarCard extends HTMLElement {
     const count = [show_solar_total, show_solar_energy, show_capacity, show_self_sufficiency, show_grid_energy, show_feed_in].filter(Boolean).length;
     this._$("totals").hidden = !count;
     // Folded charts show only their title; a click on it opens them again
-    this._folded = { chart: !!this._config.chart_collapsed, week: !!this._config.week_collapsed };
+    const foldable = this._config.charts_foldable !== false;
+    this._folded = { chart: foldable && !!this._config.chart_collapsed, week: foldable && !!this._config.week_collapsed };
     this._applyFolded();
     this._$("self-cell").hidden = !show_self_sufficiency;
     this._$("grid-cell").hidden = !show_grid_energy;
@@ -2144,7 +2164,7 @@ class BalconySolarCard extends HTMLElement {
     this._hass = hass;
     if (!this._config) return;
     if (languageOf(old) !== languageOf(hass)) {
-      this.setConfig(this._config); // names and labels are set there
+      this.setConfig(this._raw); // names and labels are set there
       return;
     }
     const changed =
@@ -2718,6 +2738,7 @@ class BalconySolarCard extends HTMLElement {
     this._$("chart-today").addEventListener("click", () => this._showDay(null));
     for (const id of ["chart", "week"]) {
       this._$(`${id}-fold`).addEventListener("click", () => {
+        if (this._config.charts_foldable === false) return;
         this._folded[id] = !this._folded[id];
         this._applyFolded();
       });
@@ -3441,7 +3462,13 @@ class BalconySolarCard extends HTMLElement {
   _applyFolded() {
     for (const id of ["chart", "week"]) {
       this._$(id).classList.toggle("collapsed", this._folded[id]);
-      this._$(`${id}-fold`).setAttribute("aria-expanded", String(!this._folded[id]));
+      const fold = this._$(`${id}-fold`);
+      const foldable = this._config.charts_foldable !== false;
+      fold.classList.toggle("fixed", !foldable);
+      // Without folding the title is no button any more
+      fold.setAttribute("tabindex", foldable ? 0 : -1);
+      if (foldable) fold.setAttribute("aria-expanded", String(!this._folded[id]));
+      else fold.removeAttribute("aria-expanded");
     }
   }
 
@@ -3896,6 +3923,7 @@ const LABELS = {
   grid_tap_action: "Tap on the grid",
   chart_collapsed: "Day chart starts folded (click its title to open)",
   week_collapsed: "Bar chart starts folded (click its title to open)",
+  charts_foldable: "Fold a chart by clicking its title",
   compact_header: "Compact header (title, solar power and status in one line)",
   show_consumer_share: "Show each consumer's share of the home consumption",
   noah_health: "State of health (%)",
@@ -4056,6 +4084,7 @@ const SCHEMA = [
   section("Charts", [
     { name: "show_chart", selector: { boolean: {} } },
     { name: "chart_battery", selector: { boolean: {} } },
+    { name: "charts_foldable", selector: { boolean: {} } },
     { name: "chart_collapsed", selector: { boolean: {} } },
     { name: "show_week", selector: { boolean: {} } },
     { name: "week_collapsed", selector: { boolean: {} } },
@@ -4147,6 +4176,33 @@ const SCHEMA = [
   section("Shelly plug", [...entityFields("energy_"), ...entityFields("shelly_")]),
 ];
 
+// The chart card: its layout, the charts and totals, and only the sensors and wiring they are drawn from
+const schemaField = (name, schema = SCHEMA) => {
+  for (const field of schema) {
+    const found = field.schema ? schemaField(name, field.schema) : field.name === name ? field : null;
+    if (found) return found;
+  }
+  return null;
+};
+const sectionOf = (title, names) => section(title, names.map((name) => schemaField(name)));
+const CHART_SCHEMA = [
+  schemaField("title"),
+  sectionOf("Layout", ["widescreen", "compact_header"]),
+  SCHEMA.find((field) => field.title === "Charts"),
+  // The totals; the runtime belongs to the battery boxes of the diagram
+  sectionOf("Totals at the bottom", ["show_totals", "totals_rows", "show_solar_total", "show_solar_energy", "show_capacity", "show_self_sufficiency", "show_grid_energy", "show_feed_in"]),
+  SCHEMA.find((field) => field.title === "Panels and solar inputs"),
+  sectionOf("Batteries", ["battery_size"]),
+  sectionOf("Inverter", ["inverter", "ps_solar_1", "ps_solar_2", "ps_output", "ps_battery"]),
+  // The levels and capacities for the energy stored in the batteries
+  sectionOf("Battery at the battery port", ["delta_battery", "delta_solar_1", "delta_solar_2", "delta_level", "delta_main_level", "delta_extra_level", "delta_capacity_main", "delta_capacity_extra"]),
+  sectionOf("Battery at the solar inputs (optional)", ["noah_solar", "noah_energy_today", "noah_charge", "noah_discharge", "noah_level",
+    "noah_level_1", "noah_level_2", "noah_level_3", "noah_level_4", "noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "noah_capacity_4"]),
+  sectionOf("Grid", ["grid_power", "grid_energy_in", "grid_energy_out"]),
+  sectionOf("Shelly plug", ["shelly_power", "energy_today", "energy_month", "energy_year"]),
+  SCHEMA.find((field) => field.title === "Colours (empty: colours of your theme)"),
+];
+
 // Section titles and choices; the labels of the fields are translated when they are shown
 const translateSchema = (schema, language) =>
   schema.map((field) => {
@@ -4221,6 +4277,13 @@ const entityWarnings = (config, hass, language) => {
 };
 
 class BalconySolarCardEditor extends HTMLElement {
+  static schema = SCHEMA;
+  static defaults = {};
+
+  _defaults(config) {
+    return { ...defaultsFor(config), ...this.constructor.defaults };
+  }
+
   setConfig(config) {
     this._config = toInternal(config);
     this._update();
@@ -4255,17 +4318,18 @@ class BalconySolarCardEditor extends HTMLElement {
     // Home Assistant passes a new hass all the time; a new schema is only needed for another language
     if (this._language !== languageOf(this._hass)) {
       this._language = languageOf(this._hass);
-      this._form.schema = translateSchema(SCHEMA, this._language);
+      this._form.schema = translateSchema(this.constructor.schema, this._language);
     }
     const head = document.createElement("div");
     head.style.cssText = "font-weight: 500;";
     head.textContent = translate("Wiring", this._language);
-    this._wiring.replaceChildren(head, ...wiringLines(this._config, this._language).map((line) => {
+    const full = { ...this.constructor.defaults, ...this._config };
+    this._wiring.replaceChildren(head, ...wiringLines(full, this._language).map((line) => {
       const row = document.createElement("div");
       row.textContent = line;
       return row;
     }));
-    const warnings = entityWarnings(this._config, this._hass, this._language);
+    const warnings = entityWarnings(full, this._hass, this._language);
     if (warnings.join("\n") !== this._warnings) {
       this._warnings = warnings.join("\n");
       this._alert.style.display = warnings.length ? "" : "none";
@@ -4277,15 +4341,15 @@ class BalconySolarCardEditor extends HTMLElement {
       );
     }
     this._form.hass = this._hass;
-    this._form.data = { ...defaultsFor(this._config), ...this._config };
+    this._form.data = { ...this._defaults(this._config), ...this._config };
   }
 
   // Store only what differs from the defaults; a cleared field is stored as "".
   _changed(value) {
     const config = { ...this._config };
     // Another inverter has other defaults; a value that was a default until now becomes the new one
-    const before = defaultsFor(this._config);
-    for (const [key, standard] of Object.entries(defaultsFor(value))) {
+    const before = this._defaults(this._config);
+    for (const [key, standard] of Object.entries(this._defaults(value))) {
       const v = value[key] ?? (typeof standard === "number" ? standard : "");
       if (v === standard || (before[key] !== standard && v === before[key])) delete config[key];
       else config[key] = v;
@@ -4302,6 +4366,14 @@ const define = (name, element) => {
 };
 define(CARD, BalconySolarCard);
 define(`${CARD}-editor`, BalconySolarCardEditor);
+define(CHART_CARD, class extends BalconySolarCard {
+  static editor = `${CHART_CARD}-editor`;
+  static defaults = CHART_DEFAULTS;
+});
+define(`${CHART_CARD}-editor`, class extends BalconySolarCardEditor {
+  static schema = CHART_SCHEMA;
+  static defaults = CHART_DEFAULTS;
+});
 // The old name keeps working
 define("ecoflow-powerstream-card", class extends BalconySolarCard {});
 
@@ -4312,5 +4384,11 @@ window.customCards.push({
   type: CARD,
   name: NAME,
   description: translate("Energy flow of balcony solar systems with batteries", document.documentElement.lang || navigator.language),
+  preview: true,
+});
+window.customCards.push({
+  type: CHART_CARD,
+  name: CHART_NAME,
+  description: translate("Solar, inverter, home and grid power of today and the past days as charts", document.documentElement.lang || navigator.language),
   preview: true,
 });

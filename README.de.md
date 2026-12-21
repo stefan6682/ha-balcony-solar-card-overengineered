@@ -39,6 +39,10 @@ Ein Klick auf ein Feld öffnet den Verlauf der Entität. Nur beim Hausverbrauch 
 
 ### HACS
 
+[![Öffne deine Home-Assistant-Instanz und füge dieses Repository zu HACS hinzu](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stefan6682&repository=ha-balcony-solar-card-overengineered&category=plugin)
+
+Der Button öffnet HACS in deinem Home Assistant mit diesem Repository, bereit zum Herunterladen. Sonst füge es von Hand hinzu:
+
 HACS installiert von GitHub. Die Dateien müssen deshalb in einem öffentlichen GitHub-Repository mit einer Beschreibung liegen.
 
 1. Öffne in HACS das Drei-Punkte-Menü und wähle **Benutzerdefinierte Repositories**.

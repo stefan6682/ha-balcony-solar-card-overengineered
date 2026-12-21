@@ -39,11 +39,11 @@ Click any box except Home consumption to open the entity's history.
 
 ### HACS
 
+HACS installs from GitHub, so these files must be in a public GitHub repository with a description.
+
 [![Open your Home Assistant instance and add this repository to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=stefan6682&repository=ha-balcony-solar-card-overengineered&category=plugin)
 
 The button opens HACS in your Home Assistant with this repository, ready to download. Otherwise add it by hand:
-
-HACS installs from GitHub, so these files must be in a public GitHub repository with a description.
 
 1. In HACS, open the three-dot menu and choose **Custom repositories**.
 2. Enter the repository URL, choose the type **Dashboard**, and add it.

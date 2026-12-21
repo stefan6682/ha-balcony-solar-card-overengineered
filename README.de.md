@@ -211,11 +211,14 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 | `show_self_sufficiency` | `false` | Anteil des heutigen Hausverbrauchs anzeigen, der nicht aus dem Netz kam; siehe [Autarkie](#autarkie) |
 | `show_grid_energy` | `false` | Heute aus dem Netz bezogene Energie anzeigen |
 | `show_feed_in` | `false` | Heute eingespeiste Energie anzeigen |
+| `show_totals` | `true` | `false` blendet die Summen unten aus, dann zeigt die Karte nur Diagramm, Diagramme und Bedienelemente |
+| `show_runtime` | `false` | Anzeigen, wann die Akkus voll sind oder ihre Entladegrenze erreichen; siehe [Akkus](#akkus) |
+| `solar_tap_action`, `battery_tap_action`, `port_tap_action`, `inverter_tap_action`, `home_tap_action`, `grid_tap_action` | leer | Was ein Tippen auf eine Box tut; siehe [Aktionen beim Tippen](#aktionen-beim-tippen) |
 | `show_chart` | `false` | Ein Diagramm von heute anzeigen; siehe [Diagramm](#diagramm) |
 | `chart_battery` | `false` | Auch die Leistung der Akkus im Diagramm anzeigen |
 | `chart_collapsed` | `false` | Das Tagesdiagramm beginnt eingeklappt; ein Klick auf seinen Titel öffnet es |
 | `show_week` | `false` | Die letzten 7 Tage anzeigen; siehe [Wochenansicht](#wochenansicht) |
-| `week_days` | `7` | `7` oder `30` Tage im Balkendiagramm zu Beginn; die Knöpfe darüber schalten um |
+| `week_days` | `7` | `7` oder `30` Tage oder `12` Monate im Balkendiagramm zu Beginn; die Knöpfe darüber schalten um |
 | `week_collapsed` | `false` | Das Balkendiagramm beginnt eingeklappt; ein Klick auf seinen Titel öffnet es |
 | `compact_header` | `false` | Titel, aktuelle Solarleistung und Status in einer Zeile, mit kleinerem Titel |
 | `show_warnings` | `true` | Geräte, die Aufmerksamkeit brauchen, rot umranden; siehe [Warnungen](#warnungen) |
@@ -311,6 +314,8 @@ port_model: delta # Akku am Batterieanschluss
 | `none` | Kein Akku am Batterieanschluss (nur für `port_model`) |
 
 Die Auswahl ändert nur Bild und Name. Trage für einen anderen Akku auch seine Sensoren in den Optionen `battery_…` oder `port_…` ein. Das Bild erscheint nur mit `show_pictures: true`.
+
+`show_runtime: true` zeigt, wie lange ein Akku braucht, bis er voll ist oder seine Entladegrenze erreicht, zum Beispiel **730 W · Voll in 1 h 25 min** oder **300 W · 3 h 20 min übrig**. Ein Akku, der diese Zeit selbst meldet, wie die Delta 2 Max mit `port_charge_time` und `port_discharge_time`, behält seine eigene Zeit. Für die anderen berechnet die Karte sie aus Ladestand, Kapazität (`battery_capacity_…`, `port_capacity_…` oder `battery_size`), Entladegrenze und Lade- oder Entladeleistung. Der Akku an den Solareingängen braucht dafür `battery_charge` und `battery_discharge`, der am Batterieanschluss `port_in` und `port_out`.
 
 ### Breitbild
 
@@ -439,7 +444,24 @@ Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ei
 
 `show_week: true` zeigt für jeden der letzten 7 Tage Balken: Solarenergie, Netzbezug und Einspeisung. Zeige auf einen Tag, um seine Werte zu sehen. Sie verwendet die stündlichen Langzeitstatistiken der Modul-Sensoren und von `grid_power`, deshalb wächst der Balken von heute einmal pro Stunde.
 
-Ein Klick auf den Titel klappt die Balken ein, ein weiterer öffnet sie wieder. Die Knöpfe **7 Tage** und **30 Tage** über den Balken wechseln zwischen der letzten Woche und dem letzten Monat; `week_days: 30` beginnt mit dem Monat. Klicke auf einen Namen unter den Balken, um sie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit `show_chart: true` zeigt ein Klick auf einen Tag dessen Leistung im Tagesdiagramm; ein Klick auf denselben Tag, auf heute oder auf **Zurück zu heute** führt zurück.
+Ein Klick auf den Titel klappt die Balken ein, ein weiterer öffnet sie wieder. Die Knöpfe **7 Tage**, **30 Tage** und **12 Monate** über den Balken wechseln zwischen der letzten Woche, dem letzten Monat und dem letzten Jahr mit einem Balken je Monat; `week_days: 30` oder `12` beginnt damit. Die Monate werden einmal am Tag geladen. Klicke auf einen Namen unter den Balken, um sie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit `show_chart: true` zeigt ein Klick auf einen Tag dessen Leistung im Tagesdiagramm; ein Klick auf denselben Tag, auf heute oder auf **Zurück zu heute** führt zurück. Monate lassen sich nicht im Tagesdiagramm öffnen.
+
+### Aktionen beim Tippen
+
+Ein Tippen auf eine Box zeigt den Verlauf ihres Sensors. Soll es etwas anderes tun, gib der Box eine Aktion beim Tippen, wie bei jeder Dashboard-Karte:
+
+```yaml
+home_tap_action:
+  action: navigate
+  navigation_path: /energy
+grid_tap_action:
+  action: more-info
+  entity: sensor.grid_energy_today
+battery_tap_action:
+  action: none
+```
+
+Die Optionen sind `solar_tap_action` (die Solarmodule), `battery_tap_action` und `port_tap_action` (die Akkus), `inverter_tap_action`, `home_tap_action` und `grid_tap_action`. Die Aktionen sind `more-info` (mit `entity` für einen anderen Sensor), `navigate`, `url`, `perform-action`, `toggle`, `assist` und `none`. **Hausverbrauch** hat keinen Sensor, ein Tippen darauf tut also nur mit `home_tap_action` etwas. Im Editor stehen sie unter **Aktionen beim Tippen**.
 
 ### Bewegte Punkte
 

@@ -211,11 +211,14 @@ Numbers use the **Number format** set in your Home Assistant profile.
 | `show_self_sufficiency` | `false` | Show the share of today's home consumption that did not come from the grid; see [Self-sufficiency](#self-sufficiency) |
 | `show_grid_energy` | `false` | Show the energy drawn from the grid today |
 | `show_feed_in` | `false` | Show the energy fed into the grid today |
+| `show_totals` | `true` | `false` hides the totals at the bottom, so the card shows only the diagram, the charts and the controls |
+| `show_runtime` | `false` | Show when the batteries are full or reach their discharge limit; see [Batteries](#batteries) |
+| `solar_tap_action`, `battery_tap_action`, `port_tap_action`, `inverter_tap_action`, `home_tap_action`, `grid_tap_action` | empty | What a tap on a box does; see [Tap actions](#tap-actions) |
 | `show_chart` | `false` | Show a chart of today; see [Chart](#chart) |
 | `chart_battery` | `false` | Also show the power of the batteries in the chart |
 | `chart_collapsed` | `false` | The day chart starts folded; click its title to open it |
 | `show_week` | `false` | Show the last 7 days; see [Week view](#week-view) |
-| `week_days` | `7` | `7` or `30` days in the bar chart at first; the buttons above it switch |
+| `week_days` | `7` | `7` or `30` days, or `12` months, in the bar chart at first; the buttons above it switch |
 | `week_collapsed` | `false` | The bar chart starts folded; click its title to open it |
 | `compact_header` | `false` | Title, current solar power and status in one line, with a smaller title |
 | `show_warnings` | `true` | Mark devices that need attention with a red border; see [Warnings](#warnings) |
@@ -311,6 +314,8 @@ port_model: delta # battery at the battery port
 | `none` | No battery at the battery port (only for `port_model`) |
 
 The choice changes only the picture and the name. For another battery, also set its sensors in the `battery_…` or `port_…` options. The picture is only shown with `show_pictures: true`.
+
+`show_runtime: true` shows how long a battery takes until it is full or until it reaches its discharge limit, for example **730 W · Full in 1 h 25 min** or **300 W · 3 h 20 min left**. A battery that reports this time itself, like the Delta 2 Max with `port_charge_time` and `port_discharge_time`, keeps its own time. For the others the card calculates it from the level, the capacity (`battery_capacity_…`, `port_capacity_…` or `battery_size`), the discharge limit and the charge or discharge power. The battery at the solar inputs needs `battery_charge` and `battery_discharge`, the one at the battery port `port_in` and `port_out`.
 
 ### Widescreen
 
@@ -439,7 +444,24 @@ Click the title, for example **Power today**, to fold the chart away, and click 
 
 `show_week: true` shows a bar for each of the last 7 days: solar energy, energy drawn from the grid and feed-in. Point at a day to see its values. It uses the hourly long-term statistics of the panel sensors and of `grid_power`, so today's bar grows once an hour.
 
-Click the title to fold the bars away, and click it again to open them. The buttons **7 days** and **30 days** above the bars switch between the last week and the last month; `week_days: 30` starts with the month. Click a name below the bars to hide them, and click it again to show them. With `show_chart: true`, click a day to see its power in the day chart; click it again, today, or **Back to today** to return.
+Click the title to fold the bars away, and click it again to open them. The buttons **7 days**, **30 days** and **12 months** above the bars switch between the last week, the last month and the last year with one bar per month; `week_days: 30` or `12` starts with them. The months load once a day. Click a name below the bars to hide them, and click it again to show them. With `show_chart: true`, click a day to see its power in the day chart; click it again, today, or **Back to today** to return. Months cannot be opened in the day chart.
+
+### Tap actions
+
+A tap on a box shows the history of its sensor. To make it do something else, set a tap action for the box, as on any dashboard card:
+
+```yaml
+home_tap_action:
+  action: navigate
+  navigation_path: /energy
+grid_tap_action:
+  action: more-info
+  entity: sensor.grid_energy_today
+battery_tap_action:
+  action: none
+```
+
+The options are `solar_tap_action` (the panels), `battery_tap_action` and `port_tap_action` (the batteries), `inverter_tap_action`, `home_tap_action` and `grid_tap_action`. The actions are `more-info` (with `entity` for another sensor), `navigate`, `url`, `perform-action`, `toggle`, `assist` and `none`. **Home consumption** has no sensor, so a tap on it only does something with `home_tap_action`. In the editor they are under **Tap actions**.
 
 ### Moving dots
 

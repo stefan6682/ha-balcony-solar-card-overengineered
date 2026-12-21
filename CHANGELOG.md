@@ -2,6 +2,14 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.13.0
+
+- New: **12 months** in the bar chart, one bar per month of the last year; `week_days: 12` starts with it.
+- New: `show_totals: false` hides the totals at the bottom.
+- New: `show_runtime: true` shows when the batteries are full or reach their discharge limit. Batteries that report it keep their own time; for the others the card calculates it from level, capacity and power.
+- New: tap actions for the boxes of the diagram: `solar_tap_action`, `battery_tap_action`, `port_tap_action`, `inverter_tap_action`, `home_tap_action` and `grid_tap_action`, with the usual actions of Home Assistant dashboards.
+- Changed: on narrow cards the head of the bar chart wraps cleanly instead of breaking the buttons.
+
 ## 2.12.0
 
 - New: `untracked_in_header: true` shows the untracked consumption in the head of **Consumers**, where their total would be, as a house with a question mark and its value instead of as a consumer in the list. With `consumers_right: true` it stays in the list, as the narrow list has no room for it.

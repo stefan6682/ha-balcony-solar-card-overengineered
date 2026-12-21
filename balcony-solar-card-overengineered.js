@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.12.0";
+const VERSION = "2.13.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -30,11 +30,20 @@ const DEFAULTS = {
   show_self_sufficiency: false, // share of today's home consumption that did not come from the grid
   show_grid_energy: false, // energy drawn from the grid today
   show_feed_in: false, // energy fed into the grid today
+  show_totals: true, // false hides the totals at the bottom, solar and energy alike
+  show_runtime: false, // when the batteries are full or reach their discharge limit, calculated from level, capacity and power
+  // What a tap on a box does; empty shows the history of its sensor (Home consumption then does nothing)
+  solar_tap_action: "",
+  noah_tap_action: "",
+  delta_tap_action: "",
+  inverter_tap_action: "",
+  home_tap_action: "",
+  grid_tap_action: "",
   show_chart: false, // chart of solar, home and grid power since midnight
   chart_battery: false, // also the power of the batteries in the chart
   chart_collapsed: false, // the day chart starts folded; a click on its title opens it
   show_week: false, // solar, from the grid and feed-in of the last 7 days
-  week_days: "7", // 7 or 30 days in the bar chart at first; buttons above it switch
+  week_days: "7", // 7 or 30 days or 12 months ("12") in the bar chart at first; buttons above it switch
   week_collapsed: false, // the bar chart starts folded
   compact_header: false, // title, solar power and status in one line
   show_consumer_share: false, // a bar under each consumer with its share of the home consumption
@@ -166,6 +175,8 @@ const WIDE_MIN = 640;
 const TOP_CONSUMERS = 3; // to the right of Home and in widescreen
 const MAX_TOP_CONSUMERS = 9; // below Home
 const MAX_WIDE_CONSUMERS = 6; // in widescreen, in two columns
+// Boxes of the diagram and the option of their tap action
+const TAP_AREAS = { "n-pv1": "solar", "n-pvn": "solar", "n-pvd": "solar", "n-noah": "noah", "n-delta": "delta", "n-ps": "inverter", "n-home": "home", "n-grid": "grid" };
 // Place of consumer i in widescreen: three in the left column, the next three in the right one
 const WIDE_ITEM = (i) => [6 + 132 * Math.floor(i / 3), 24 + 30 * (i % 3)];
 
@@ -178,7 +189,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_in_header", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_totals", "show_runtime", "solar_tap_action", "noah_tap_action", "delta_tap_action", "inverter_tap_action", "home_tap_action", "grid_tap_action", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_in_header", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -295,7 +306,18 @@ const GERMAN = {
   "30 days": "30 Tage",
   "Previous day": "Vorheriger Tag",
   "Next day": "Nächster Tag",
-  "Days in the bar chart at first": "Tage im Balkendiagramm zu Beginn",
+  "Bar chart at first": "Zeitraum des Balkendiagramms zu Beginn",
+  "12 months": "12 Monate",
+  "Last 12 months": "Letzte 12 Monate",
+  "Show the totals at the bottom": "Summen unten anzeigen",
+  "Show when the batteries are full or empty (calculated if they do not report it)": "Anzeigen, wann die Akkus voll oder leer sind (berechnet, wenn sie es nicht melden)",
+  "Tap on the panels": "Tippen auf die Solarmodule",
+  "Tap on the battery at the solar inputs": "Tippen auf den Akku an den Solareingängen",
+  "Tap on the battery at the battery port": "Tippen auf den Akku am Batterieanschluss",
+  "Tap on the inverter": "Tippen auf den Wechselrichter",
+  "Tap on Home consumption": "Tippen auf den Hausverbrauch",
+  "Tap on the grid": "Tippen auf das Netz",
+  "Tap actions (empty: show the history)": "Aktionen beim Tippen (leer: Verlauf anzeigen)",
   "Day chart starts folded (click its title to open)": "Tagesdiagramm zu Beginn eingeklappt (Klick auf den Titel öffnet es)",
   "Bar chart starts folded (click its title to open)": "Balkendiagramm zu Beginn eingeklappt (Klick auf den Titel öffnet es)",
   SoH: "SoH",
@@ -492,7 +514,18 @@ const FRENCH = {
   "30 days": "30 jours",
   "Previous day": "Jour précédent",
   "Next day": "Jour suivant",
-  "Days in the bar chart at first": "Jours dans le graphique à barres au départ",
+  "Bar chart at first": "Graphique à barres au départ",
+  "12 months": "12 mois",
+  "Last 12 months": "12 derniers mois",
+  "Show the totals at the bottom": "Afficher les totaux en bas",
+  "Show when the batteries are full or empty (calculated if they do not report it)": "Afficher quand les batteries seront pleines ou vides (calculé si elles ne le signalent pas)",
+  "Tap on the panels": "Appui sur les panneaux",
+  "Tap on the battery at the solar inputs": "Appui sur la batterie aux entrées solaires",
+  "Tap on the battery at the battery port": "Appui sur la batterie au port batterie",
+  "Tap on the inverter": "Appui sur l'onduleur",
+  "Tap on Home consumption": "Appui sur la consommation maison",
+  "Tap on the grid": "Appui sur le réseau",
+  "Tap actions (empty: show the history)": "Actions à l'appui (vide : afficher l'historique)",
   "Day chart starts folded (click its title to open)": "Graphique du jour replié au départ (cliquez sur son titre pour l'ouvrir)",
   "Bar chart starts folded (click its title to open)": "Graphique à barres replié au départ (cliquez sur son titre pour l'ouvrir)",
   SoH: "SoH",
@@ -689,7 +722,18 @@ const DUTCH = {
   "30 days": "30 dagen",
   "Previous day": "Vorige dag",
   "Next day": "Volgende dag",
-  "Days in the bar chart at first": "Dagen in het staafdiagram bij het begin",
+  "Bar chart at first": "Staafdiagram bij het begin",
+  "12 months": "12 maanden",
+  "Last 12 months": "Laatste 12 maanden",
+  "Show the totals at the bottom": "Totalen onderaan tonen",
+  "Show when the batteries are full or empty (calculated if they do not report it)": "Tonen wanneer de batterijen vol of leeg zijn (berekend als ze het niet melden)",
+  "Tap on the panels": "Tikken op de panelen",
+  "Tap on the battery at the solar inputs": "Tikken op de batterij aan de zonne-ingangen",
+  "Tap on the battery at the battery port": "Tikken op de batterij aan de batterijaansluiting",
+  "Tap on the inverter": "Tikken op de omvormer",
+  "Tap on Home consumption": "Tikken op het huisverbruik",
+  "Tap on the grid": "Tikken op het net",
+  "Tap actions (empty: show the history)": "Acties bij tikken (leeg: geschiedenis tonen)",
   "Day chart starts folded (click its title to open)": "Dagdiagram start ingeklapt (klik op de titel om het te openen)",
   "Bar chart starts folded (click its title to open)": "Staafdiagram start ingeklapt (klik op de titel om het te openen)",
   SoH: "SoH",
@@ -886,7 +930,18 @@ const ITALIAN = {
   "30 days": "30 giorni",
   "Previous day": "Giorno precedente",
   "Next day": "Giorno successivo",
-  "Days in the bar chart at first": "Giorni nel grafico a barre all'inizio",
+  "Bar chart at first": "Grafico a barre all'inizio",
+  "12 months": "12 mesi",
+  "Last 12 months": "Ultimi 12 mesi",
+  "Show the totals at the bottom": "Mostra i totali in basso",
+  "Show when the batteries are full or empty (calculated if they do not report it)": "Mostra quando le batterie saranno piene o vuote (calcolato se non lo segnalano)",
+  "Tap on the panels": "Tocco sui pannelli",
+  "Tap on the battery at the solar inputs": "Tocco sulla batteria agli ingressi solari",
+  "Tap on the battery at the battery port": "Tocco sulla batteria alla porta batteria",
+  "Tap on the inverter": "Tocco sull'inverter",
+  "Tap on Home consumption": "Tocco sul consumo casa",
+  "Tap on the grid": "Tocco sulla rete",
+  "Tap actions (empty: show the history)": "Azioni al tocco (vuoto: mostra la cronologia)",
   "Day chart starts folded (click its title to open)": "Grafico del giorno chiuso all'inizio (clic sul titolo per aprirlo)",
   "Bar chart starts folded (click its title to open)": "Grafico a barre chiuso all'inizio (clic sul titolo per aprirlo)",
   SoH: "SoH",
@@ -1547,7 +1602,7 @@ const STYLE = `
   .wide .energy.many { grid-auto-flow: column; grid-template-columns: none; }
   .chart { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
   .chart[hidden] { display: none; }
-  .chart-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--muted); }
   .chart-plot { position: relative; height: 110px; margin-top: 6px; }
   .short .chart-plot { height: 76px; }
   .chart-plot svg { height: 100%; overflow: visible; }
@@ -1610,7 +1665,7 @@ const STYLE = `
   .chart-back { all: unset; cursor: pointer; font-size: 13px; color: var(--home); }
   .chart-back:focus-visible { outline: 2px solid var(--home); outline-offset: 2px; border-radius: 4px; }
   .chart-back[hidden] { display: none; }
-  .day-nav { display: flex; align-items: center; gap: 6px; }
+  .day-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .chart-step { all: unset; cursor: pointer; width: 22px; height: 22px; line-height: 20px; text-align: center; border-radius: 50%; font-size: 18px; color: var(--text); }
   .chart-step:hover { background: var(--line); }
   .chart-step:focus-visible, .range:focus-visible { outline: 2px solid var(--home); outline-offset: 1px; }
@@ -1620,13 +1675,13 @@ const STYLE = `
   /* The first block under the header needs no line above it */
   .no-diagram #flow + .chart:not([hidden]), .no-diagram #flow + .chart[hidden] + .chart:not([hidden]),
   .no-diagram #flow + .chart[hidden] + .chart[hidden] + .row > .energy:first-child { margin-top: 0; padding-top: 0; border-top: none; }
-  .chart-fold { all: unset; cursor: pointer; border-radius: 4px; }
+  .chart-fold { all: unset; cursor: pointer; border-radius: 4px; white-space: nowrap; }
   .chart-fold::after { content: "▾"; display: inline-block; margin-left: 5px; transition: transform 0.2s; }
   .chart-fold:focus-visible { outline: 2px solid var(--home); outline-offset: 2px; }
   .chart.collapsed .chart-fold::after { transform: rotate(-90deg); }
   .chart.collapsed > :not(.chart-head), .chart.collapsed .chart-step, .chart.collapsed .range, .chart.collapsed .chart-back, .chart.collapsed #week-max { display: none; }
   .chart-sum b { color: var(--text); font-weight: 500; }
-  .range { all: unset; cursor: pointer; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; }
+  .range { all: unset; cursor: pointer; white-space: nowrap; font-size: 12px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 10px; }
   .range.on { background: var(--home); border-color: var(--home); color: #fff; }
   .share { fill: var(--home); opacity: 0.7; }
   .header-solar { display: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
@@ -1644,7 +1699,7 @@ const STYLE = `
              margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
   .control input { grid-column: 1 / -1; width: 100%; margin: 0; height: 28px; accent-color: var(--home); }
   .control b { font-weight: 500; }
-  .control[hidden] { display: none; }
+  .control[hidden], .row[hidden] { display: none; }
   .short { container-type: inline-size; }
   .short .row { display: flex; }
   .short .row > * { flex: 1 1 auto; min-width: 0; }
@@ -1749,7 +1804,7 @@ const TEMPLATE = `
       ${node("n-grid", "grid_power", 10, 392, 96, 54, `
         <image class="scene" x="14" y="397" width="88" height="42" href="${GRID_DRAWING}"/>
         <g class="scene-text"><text class="name" x="58" y="412" id="grid-name"></text><text class="value" x="58" y="434" id="grid"></text></g>`)}
-      <g id="n-home" role="img">
+      <g id="n-home" role="img" data-entity="">
         <rect class="box" x="145" y="392" width="130" height="54" rx="12"/>
         <image class="scene" x="166" y="397" width="88" height="42" href="${HOME_DRAWING}"/>
         <g class="scene-text"><text class="name" x="210" y="412" data-t="Home consumption"></text><text class="value" x="210" y="434" id="home"></text></g>
@@ -1804,7 +1859,7 @@ const TEMPLATE = `
     </div>
 
     <div class="chart week" id="week">
-      <div class="chart-head"><span class="day-nav"><button class="chart-fold" id="week-fold" aria-expanded="true"><span id="week-title"></span></button><button class="range" id="week-7" data-t="7 days"></button><button class="range" id="week-30" data-t="30 days"></button></span><span id="week-max"></span></div>
+      <div class="chart-head"><span class="day-nav"><button class="chart-fold" id="week-fold" aria-expanded="true"><span id="week-title"></span></button><button class="range" id="week-7" data-t="7 days"></button><button class="range" id="week-30" data-t="30 days"></button><button class="range" id="week-12" data-t="12 months"></button></span><span id="week-max"></span></div>
       <div class="chart-plot" id="week-plot">
         <svg viewBox="0 0 700 100" preserveAspectRatio="none" id="week-bars"></svg>
         <span class="chart-empty" id="week-empty" data-t="No data yet"></span>
@@ -1880,6 +1935,13 @@ class BalconySolarCard extends HTMLElement {
     this._$("self-cell").hidden = !show_self_sufficiency;
     this._$("grid-cell").hidden = !show_grid_energy;
     this._$("feed-cell").hidden = !show_feed_in;
+    this._$("totals-row").hidden = this._config.show_totals === false;
+    // Home consumption has no sensor to open, so it is only a button with a tap action of its own
+    const homeTap = Boolean(this._tapAction("n-home"));
+    this._$("n-home").classList.toggle("node", homeTap);
+    this._$("n-home").setAttribute("role", homeTap ? "button" : "img");
+    if (homeTap) this._$("n-home").setAttribute("tabindex", "0");
+    else this._$("n-home").removeAttribute("tabindex");
     this._$("chart").hidden = !this._config.show_chart;
     this._$("week").hidden = !this._config.show_week;
     // Without the diagram only the header, the charts, the totals and the controls are left
@@ -2459,6 +2521,47 @@ class BalconySolarCard extends HTMLElement {
     }
   }
 
+  // The tap action of a box of the diagram, if one is set; "more-info" without an entity of its own counts as none set
+  _tapAction(id) {
+    const area = TAP_AREAS[id];
+    const action = area && this._config[`${area}_tap_action`];
+    if (!action || typeof action !== "object" || !action.action) return null;
+    return action.action === "more-info" && !action.entity ? null : action;
+  }
+
+  // The actions of Home Assistant dashboards
+  _runAction(action, entityId) {
+    const fire = (type, detail) => this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
+    switch (action.action) {
+      case "more-info":
+        if (action.entity || entityId) fire("hass-more-info", { entityId: action.entity || entityId });
+        break;
+      case "toggle":
+        if (action.entity || entityId) this._hass.callService("homeassistant", "toggle", { entity_id: action.entity || entityId });
+        break;
+      case "navigate":
+        if (action.navigation_path) {
+          history[action.navigation_replace ? "replaceState" : "pushState"](null, "", action.navigation_path);
+          window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !!action.navigation_replace } }));
+        }
+        break;
+      case "url":
+        if (action.url_path) window.open(action.url_path, "_blank");
+        break;
+      case "perform-action":
+      case "call-service": {
+        const [domain, service] = String(action.perform_action || action.service || "").split(".");
+        if (domain && service) this._hass.callService(domain, service, action.data ?? action.service_data ?? {}, action.target);
+        break;
+      }
+      case "assist":
+        fire("show-dialog", { dialogTag: "ha-voice-command-dialog", dialogImport: () => {}, dialogParams: { pipeline_id: action.pipeline_id ?? "last_used" } });
+        break;
+      default:
+        break; // "none"
+    }
+  }
+
   _canvas(top, width, height, maxWidth) {
     const svg = this._$("flow");
     svg.setAttribute("viewBox", `0 ${top} ${width} ${height}`);
@@ -2473,6 +2576,8 @@ class BalconySolarCard extends HTMLElement {
       // Without its own sensor, Solar now opens the only solar input there is
       if (key === "solar_power" && !this._config.solar_power) key = this._solarNowKey();
       const entityId = key && this._config[key];
+      const action = this._tapAction(el.id);
+      if (action) return this._runAction(action, entityId);
       if (!entityId) return;
       this.dispatchEvent(
         new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true })
@@ -2480,9 +2585,10 @@ class BalconySolarCard extends HTMLElement {
     };
     this.shadowRoot.querySelectorAll("[data-entity]").forEach((el) => {
       el.addEventListener("click", () => open(el));
-      if (el.classList.contains("node")) {
+      // Boxes of the diagram are no buttons of their own, so they answer Enter and space here
+      if (el.tagName !== "BUTTON") {
         el.addEventListener("keydown", (ev) => {
-          if (ev.key !== "Enter" && ev.key !== " ") return;
+          if ((ev.key !== "Enter" && ev.key !== " ") || !el.classList.contains("node")) return;
           ev.preventDefault();
           open(el);
         });
@@ -2530,7 +2636,7 @@ class BalconySolarCard extends HTMLElement {
     this._chartDay = null;
     this._$("week-plot").addEventListener("click", (ev) => {
       const bars = this._weekData?.bars;
-      if (!this._config.show_chart || !bars?.length) return;
+      if (!this._config.show_chart || !bars?.length || this._weekData.months) return;
       const rect = this._$("week-plot").getBoundingClientRect();
       const start = bars[Math.min(bars.length - 1, Math.max(0, Math.floor(((ev.clientX - rect.left) / rect.width) * bars.length)))].start;
       this._showDay(start === bars[bars.length - 1].start || start === this._chartDay ? null : start);
@@ -2551,7 +2657,7 @@ class BalconySolarCard extends HTMLElement {
     this._$("chart-prev").addEventListener("click", () => step(-1));
     this._$("chart-next").addEventListener("click", () => step(1));
     // 7 or 30 days in the bar chart
-    for (const n of [7, 30]) {
+    for (const n of [7, 30, 12]) {
       this._$(`week-${n}`).addEventListener("click", () => {
         this._weekDays = n;
         this._renderWeek();
@@ -2625,7 +2731,19 @@ class BalconySolarCard extends HTMLElement {
     const n = this._number(key);
     if (!n || n < 0) return "";
     const unit = this._state(key).attributes.unit_of_measurement;
-    const minutes = Math.round(unit === "h" ? n * 60 : unit === "s" ? n / 60 : n);
+    return this._minutes(Math.round(unit === "h" ? n * 60 : unit === "s" ? n / 60 : n));
+  }
+
+  // Time until full (watts above 0) or until the discharge limit (below 0); "" if it cannot be told
+  _runtime(level, capacity, limit, watts) {
+    if (level === null || !capacity || !watts) return "";
+    const kwh = watts > 0 ? (capacity * (100 - level)) / 100 : (capacity * Math.max(0, level - (limit ?? 0))) / 100;
+    const minutes = Math.round((kwh / (Math.abs(watts) / 1000)) * 60);
+    // Beyond a week it says nothing useful
+    return minutes > 0 && minutes < 10080 ? this._minutes(minutes) : "";
+  }
+
+  _minutes(minutes) {
     const d = Math.floor(minutes / 1440);
     const h = Math.floor((minutes % 1440) / 60);
     if (d) return `${d} d ${h} h`;
@@ -2715,8 +2833,13 @@ class BalconySolarCard extends HTMLElement {
     if (c.noah_level) {
       const charge = this._power("noah_charge");
       const discharge = this._power("noah_discharge");
+      // With show_runtime the time stands next to the power, like the battery at the battery port shows it
+      const level = this._number("noah_level");
+      const time = (watts) => (c.show_runtime ? this._runtime(level, this._capacity("noah"), this._number("noah_min_level"), watts) : "");
       if (charge === null && discharge === null) noahActivity = "–";
+      else if (charge >= c.min_flow && time(charge)) noahActivity = `${this._watts(charge)} · ${this._t("Full in")} ${time(charge)}`;
       else if (charge >= c.min_flow) noahActivity = `${this._t("Charging")} ${this._watts(charge)}`;
+      else if (discharge >= c.min_flow && time(-discharge)) noahActivity = `${this._watts(discharge)} · ${time(-discharge)} ${this._t("left")}`;
       else if (discharge >= c.min_flow) noahActivity = `${this._t("Using")} ${this._watts(discharge)}`;
       else noahActivity = this._t("Idle");
     }
@@ -2748,10 +2871,12 @@ class BalconySolarCard extends HTMLElement {
     let activity = this._t("Idle");
     if (net === null) activity = "–";
     else if (net >= c.min_flow) {
-      const time = this._duration("delta_charge_time");
+      // The time the battery reports, or with show_runtime one calculated from level, capacity and power
+      const own = (watts) => (c.show_runtime ? this._runtime(this._number("delta_level"), this._capacity("delta"), limit, watts) : "");
+      const time = this._duration("delta_charge_time") || own(net);
       activity = time ? `${this._t("Full in")} ${time}` : this._t("Charging");
     } else if (net <= -c.min_flow) {
-      const time = this._duration("delta_discharge_time");
+      const time = this._duration("delta_discharge_time") || (c.show_runtime ? this._runtime(this._number("delta_level"), this._capacity("delta"), limit, net) : "");
       activity = time ? `${time} ${this._t("left")}` : this._t("Discharging");
     }
     this._text("delta-name", this._batteryName("delta", temp));
@@ -3242,17 +3367,20 @@ class BalconySolarCard extends HTMLElement {
     tip.style.left = `${left + tip.offsetWidth <= width ? left : Math.max(0, x * width - 14 - tip.offsetWidth)}px`;
   }
 
-  // Solar, from the grid and feed-in of the last 7 days, from the hourly long-term statistics
+  // Solar, from the grid and feed-in of the last 7 or 30 days or 12 months, from the hourly long-term statistics
   async _loadWeek(ids, count) {
     const now = new Date();
-    const key = `${ids.join(",")}|${count}|${now.toDateString()} ${now.getHours()}`;
+    // A year of hours is a lot of data, so the months load once a day
+    const months = count === 12;
+    const key = `${ids.join(",")}|${count}|${now.toDateString()}${months ? "" : ` ${now.getHours()}`}`;
     if (this._week?.key === key) return;
     // Keep the old bars while the new ones load, unless the number of days changes
     const week = { key, days: this._week?.days?.length === count ? this._week.days : null };
     this._week = week;
     const first = new Date();
     first.setHours(0, 0, 0, 0);
-    first.setDate(first.getDate() - count + 1);
+    if (months) first.setMonth(first.getMonth() - 11, 1);
+    else first.setDate(first.getDate() - count + 1);
     try {
       const result = await this._hass.callWS({
         type: "recorder/statistics_during_period",
@@ -3264,7 +3392,8 @@ class BalconySolarCard extends HTMLElement {
       });
       const days = Array.from({ length: count }, (_, i) => {
         const day = new Date(first);
-        day.setDate(first.getDate() + i);
+        if (months) day.setMonth(first.getMonth() + i, 1);
+        else day.setDate(first.getDate() + i);
         return { start: day.getTime(), energy: {} };
       });
       for (const [id, rows] of Object.entries(result)) {
@@ -3291,11 +3420,13 @@ class BalconySolarCard extends HTMLElement {
     const solarIds = this._chartSolar();
     const grid = c.grid_power;
     const ids = [...solarIds, grid].filter(Boolean);
-    // 7 or 30 days: the buttons above the bars, at first the option week_days
-    const count = this._weekDays ?? (Number(c.week_days) === 30 ? 30 : 7);
+    // 7 or 30 days or 12 months: the buttons above the bars, at first the option week_days
+    const wanted = this._weekDays ?? Number(c.week_days);
+    const count = [7, 30, 12].includes(wanted) ? wanted : 7;
+    const months = count === 12;
     if (ids.length) this._loadWeek(ids, count);
-    this._text("week-title", this._t(count === 30 ? "Last 30 days" : "Last 7 days"));
-    for (const n of [7, 30]) {
+    this._text("week-title", this._t({ 7: "Last 7 days", 30: "Last 30 days", 12: "Last 12 months" }[count]));
+    for (const n of [7, 30, 12]) {
       this._$(`week-${n}`).classList.toggle("on", n === count);
       this._$(`week-${n}`).setAttribute("aria-pressed", String(n === count));
     }
@@ -3312,7 +3443,7 @@ class BalconySolarCard extends HTMLElement {
     const max = Math.max(0, ...bars.flatMap((b) => kinds.map(([, field]) => b[field])).filter((v) => v !== null));
     const svg = this._$("week-bars");
     // The day shown in the day chart stands out
-    const picked = this._chartDay;
+    const picked = months ? null : this._chartDay;
     const rects = bars.flatMap((b, i) =>
       kinds
         .filter(([, field]) => b[field] !== null)
@@ -3327,13 +3458,16 @@ class BalconySolarCard extends HTMLElement {
     const language = languageOf(this._hass);
     const last = bars.length - 1;
     // The tip names the day; below 30 bars only every fifth day, counted back from today, has a label
-    const labels = bars.map((b, i) => (i === last ? this._t("Today")
+    const labels = bars.map((b, i) => (months ? new Date(b.start).toLocaleDateString(language, { month: "long", year: "numeric" })
+      : i === last ? this._t("Today")
       : new Date(b.start).toLocaleDateString(language, count === 30 ? { weekday: "short", day: "numeric", month: "short" } : { weekday: "short" })));
-    const axis = bars.map((b, i) => (count !== 30 ? labels[i] : (last - i) % 5 ? "" : i === last ? labels[i]
+    const axis = bars.map((b, i) => (months ? new Date(b.start).toLocaleDateString(language, { month: "short" }) : count !== 30 ? labels[i]
+      : (last - i) % 5 ? "" : i === last ? labels[i]
       : new Date(b.start).toLocaleDateString(language, { day: "numeric", month: "numeric" })));
     this._$("week-axis").replaceChildren(...axis.map((label, i) =>
       Object.assign(document.createElement("span"), { textContent: label, className: picked && bars[i].start === picked ? "picked" : "" })));
-    this._$("week-plot").classList.toggle("week-plot-pick", !!this._config.show_chart);
+    // Only a day can be shown in the day chart
+    this._$("week-plot").classList.toggle("week-plot-pick", !!this._config.show_chart && !months);
     this._$("week-empty").hidden = bars.length > 0 && bars.some((b) => b.solar || b.grid || b.feed);
     this._$("wlegend-solar").hidden = !bars.some((b) => b.solar !== null);
     this._$("wlegend-grid").hidden = this._$("wlegend-feed").hidden = !bars.some((b) => b.grid !== null);
@@ -3342,7 +3476,7 @@ class BalconySolarCard extends HTMLElement {
       this._$(`wlegend-${id}`).setAttribute("aria-pressed", String(!off.has(kind)));
     }
     this._text("week-max", max ? `${this._t("up to")} ${this._kwh(max)}` : "");
-    this._weekData = { bars, labels, off };
+    this._weekData = { bars, labels, off, months };
   }
 
   _pointWeek(ev) {
@@ -3431,13 +3565,24 @@ class BalconySolarCard extends HTMLElement {
     if (this._solar === solar) this._render();
   }
 
+  // Capacity in kWh of one battery: its own, or battery_size
+  _size(key) {
+    const c = this._config;
+    const own = c[key] === "" || c[key] === null || c[key] === undefined ? NaN : Number(c[key]);
+    return Number.isFinite(own) && own >= 0 ? own : Number(c.battery_size) || 0;
+  }
+
+  // Capacity in kWh of all batteries at the solar inputs ("noah") or at the battery port ("delta")
+  _capacity(side) {
+    const c = this._config;
+    if (side === "delta") return this._size("delta_capacity_main") + (c.delta_extra_level || c.delta_capacity_extra !== "" ? this._size("delta_capacity_extra") : 0);
+    return Array.from({ length: this._noahUnits }, (_, i) => this._size(`noah_capacity_${i + 1}`)).reduce((a, b) => a + b, 0);
+  }
+
   _renderCapacity() {
     const c = this._config;
     const noah = this._noahInputs.length > 0;
-    const size = (key) => {
-      const own = c[key] === "" || c[key] === null || c[key] === undefined ? NaN : Number(c[key]);
-      return Number.isFinite(own) && own >= 0 ? own : Number(c.battery_size) || 0;
-    };
+    const size = (key) => this._size(key);
     // Each battery as [level, capacity in kWh]
     const parts = [];
     const add = (level, capacity) => parts.push([level, capacity]);
@@ -3511,7 +3656,15 @@ const LABELS = {
   show_chart: "Show chart of today",
   chart_battery: "Show the batteries in the chart",
   show_week: "Show the last 7 days",
-  week_days: "Days in the bar chart at first",
+  week_days: "Bar chart at first",
+  show_totals: "Show the totals at the bottom",
+  show_runtime: "Show when the batteries are full or empty (calculated if they do not report it)",
+  solar_tap_action: "Tap on the panels",
+  noah_tap_action: "Tap on the battery at the solar inputs",
+  delta_tap_action: "Tap on the battery at the battery port",
+  inverter_tap_action: "Tap on the inverter",
+  home_tap_action: "Tap on Home consumption",
+  grid_tap_action: "Tap on the grid",
   chart_collapsed: "Day chart starts folded (click its title to open)",
   week_collapsed: "Bar chart starts folded (click its title to open)",
   compact_header: "Compact header (title, solar power and status in one line)",
@@ -3640,6 +3793,7 @@ const SCHEMA = [
     { name: "show_pictures", selector: { boolean: {} } },
   ]),
   section("Totals at the bottom", [
+    { name: "show_totals", selector: { boolean: {} } },
     {
       name: "totals_rows",
       selector: { select: { mode: "dropdown", options: [
@@ -3651,6 +3805,7 @@ const SCHEMA = [
     { name: "show_solar_total", selector: { boolean: {} } },
     { name: "show_solar_energy", selector: { boolean: {} } },
     { name: "show_capacity", selector: { boolean: {} } },
+    { name: "show_runtime", selector: { boolean: {} } },
     { name: "show_self_sufficiency", selector: { boolean: {} } },
     { name: "show_grid_energy", selector: { boolean: {} } },
     { name: "show_feed_in", selector: { boolean: {} } },
@@ -3661,12 +3816,13 @@ const SCHEMA = [
     { name: "chart_collapsed", selector: { boolean: {} } },
     { name: "show_week", selector: { boolean: {} } },
     { name: "week_collapsed", selector: { boolean: {} } },
-    { name: "week_days", selector: { select: { mode: "dropdown", options: [{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }] } } },
+    { name: "week_days", selector: { select: { mode: "dropdown", options: [{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }, { value: "12", label: "12 months" }] } } },
   ]),
   section("Controls", [
     { name: "show_power_slider", selector: { boolean: {} } },
     { name: "show_priority", selector: { boolean: {} } },
   ]),
+  section("Tap actions (empty: show the history)", ["solar_tap_action", "noah_tap_action", "delta_tap_action", "inverter_tap_action", "home_tap_action", "grid_tap_action"].map((name) => ({ name, selector: { ui_action: {} } }))),
   section("Warnings", [
     { name: "show_warnings", selector: { boolean: {} } },
     { name: "stale_minutes", selector: { number: { min: 0, max: 1440, step: 1, mode: "box", unit_of_measurement: "min" } } },

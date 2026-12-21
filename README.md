@@ -357,13 +357,15 @@ The card shows the combined power of all consumers and the three that use the mo
 
 The picture is only shown with `show_pictures: true`. Consumers are treated as part of the home consumption, so their power is not added to it.
 
-In the normal layout the consumers stand below Home: the ones that use the most, three in a row. `top_consumers` sets how many, from 1 to 9 (default 3). `consumers_right: true` puts them to the right of Home instead, as a list of the top 3. That fits best when nothing is connected to the battery port. In the widescreen layout they always stand above Home.
+In the normal layout the consumers stand below Home: the ones that use the most, three in a row. `top_consumers` sets how many, from 1 to 9 (default 3). `consumers_right: true` puts them to the right of Home instead, as a list of the top 3. That fits best when nothing is connected to the battery port. In the widescreen layout they stand above Home, and `top_consumers` counts there too, up to 6: the first three in a column, the fourth to sixth in a second column to their right.
 
 `show_consumer_share: true` adds a thin bar under each consumer with its share of the home consumption; the list you see when you point at the box shows the percentages.
 
 #### Untracked consumption
 
 `show_untracked: true` adds one more consumer for everything your consumers do not cover. It is the home consumption minus the power of all consumers. The total under **Consumers** is then left out, because it would equal the home consumption. Change its name with `untracked_name`.
+
+`untracked_in_header: true` shows the untracked consumption in the head of **Consumers**, where their total would be, as a house with a question mark and its value instead of as a consumer in the list. Pointing at the box shows its name. In widescreen the box grows a little for it. With `consumers_right: true` the narrow list has no room for it, so it stays in the list there.
 
 It needs at least one consumer. It has no history to open, because the card calculates it.
 

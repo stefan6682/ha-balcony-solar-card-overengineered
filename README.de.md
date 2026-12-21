@@ -357,13 +357,15 @@ Die Karte zeigt die gemeinsame Leistung aller Verbraucher und die drei, die gera
 
 Das Bild erscheint nur mit `show_pictures: true`. Verbraucher gelten als Teil des Hausverbrauchs, ihre Leistung wird also nicht dazugezählt.
 
-Im normalen Layout stehen die Verbraucher mit dem höchsten Verbrauch unter dem Hausverbrauch, drei in einer Reihe. `top_consumers` legt fest, wie viele es sind, von 1 bis 9 (Standard 3). Mit `consumers_right: true` stehen stattdessen die drei höchsten als Liste rechts daneben. Das passt am besten, wenn am Batterieanschluss nichts angeschlossen ist. Im Breitbild-Layout stehen sie immer über dem Hausverbrauch.
+Im normalen Layout stehen die Verbraucher mit dem höchsten Verbrauch unter dem Hausverbrauch, drei in einer Reihe. `top_consumers` legt fest, wie viele es sind, von 1 bis 9 (Standard 3). Mit `consumers_right: true` stehen stattdessen die drei höchsten als Liste rechts daneben. Das passt am besten, wenn am Batterieanschluss nichts angeschlossen ist. Im Breitbild-Layout stehen sie über dem Hausverbrauch, und `top_consumers` gilt dort auch, bis 6: die ersten drei in einer Spalte, der vierte bis sechste in einer zweiten Spalte rechts daneben.
 
 `show_consumer_share: true` fügt unter jedem Verbraucher einen dünnen Balken mit seinem Anteil am Hausverbrauch hinzu; die Liste, die beim Zeigen auf das Feld erscheint, nennt die Prozente.
 
 #### Nicht erfasster Verbrauch
 
 `show_untracked: true` fügt einen weiteren Verbraucher hinzu für alles, was deine Verbraucher nicht abdecken. Er zeigt den Hausverbrauch minus die Leistung aller Verbraucher. Die Summe unter **Verbraucher** entfällt dann, weil sie dem Hausverbrauch entspräche. Den Namen änderst du mit `untracked_name`.
+
+`untracked_in_header: true` zeigt den nicht erfassten Verbrauch oben bei **Verbraucher**, wo sonst ihre Summe stünde, als Haus mit Fragezeichen und Wert statt als Verbraucher in der Liste. Zeigst du auf die Box, erscheint sein Name. Im Breitbild wird die Box dafür etwas breiter. Mit `consumers_right: true` hat die schmale Liste dafür keinen Platz, dort bleibt er in der Liste.
 
 Dafür ist mindestens ein Verbraucher nötig. Einen Verlauf gibt es nicht, weil die Karte den Wert selbst berechnet.
 

@@ -2,6 +2,12 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.12.0
+
+- New: `untracked_in_header: true` shows the untracked consumption in the head of **Consumers**, where their total would be, as a house with a question mark and its value instead of as a consumer in the list. With `consumers_right: true` it stays in the list, as the narrow list has no room for it.
+- New: `top_consumers` now counts in widescreen too, up to 6. The fourth to sixth consumer stand in a second column to the right of the first three. Before, widescreen always showed 3.
+- Fixed: names of consumers are now shortened to the room they have, so a long name such as "Waschmaschine EG" no longer runs over the edge of the box.
+
 ## 2.11.0
 
 - New: `show_diagram: false` hides the energy flow diagram, so the card shows only the charts, the totals and the controls. In the editor it is under Layout.

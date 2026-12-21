@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.11.0";
+const VERSION = "2.12.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -136,8 +136,9 @@ const DEFAULTS = {
 
   // Optional extra consumer: home consumption that none of the consumers above accounts for
   show_untracked: false,
+  untracked_in_header: false, // the untracked consumption in the head of the consumers, where their total is
   consumers_right: false, // normal layout: consumers to the right of Home instead of below it
-  top_consumers: 3, // consumers shown below Home (1 to 9); 3 per row
+  top_consumers: 3, // consumers shown below Home (1 to 9, 3 per row) and in widescreen (1 to 6, 3 per column)
   untracked_name: "", // empty: "Untracked"
 
   // Entities of the battery at the solar inputs
@@ -164,6 +165,9 @@ const WIDE_MIN = 640;
 // Number of consumers shown one by one
 const TOP_CONSUMERS = 3; // to the right of Home and in widescreen
 const MAX_TOP_CONSUMERS = 9; // below Home
+const MAX_WIDE_CONSUMERS = 6; // in widescreen, in two columns
+// Place of consumer i in widescreen: three in the left column, the next three in the right one
+const WIDE_ITEM = (i) => [6 + 132 * Math.floor(i / 3), 24 + 30 * (i % 3)];
 
 const SOURCES = { panels: "Solar panels", noah: "Battery only", none: "Nothing" };
 
@@ -174,7 +178,7 @@ const CAPACITIES = ["noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "no
 // Colour options and the CSS variables they set
 const COLORS = { solar_color: "--solar", battery_color: "--battery", home_color: "--home", grid_color: "--grid", export_color: "--export", warning_color: "--warn" };
 
-const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
+const NOT_ENTITIES = [...WIRING, ...Object.keys(COLORS), "show_self_sufficiency", "show_grid_energy", "show_feed_in", "show_chart", "chart_battery", "show_diagram", "show_week", "week_days", "chart_collapsed", "week_collapsed", "compact_header", "show_consumer_share", "show_warnings", "stale_minutes", "short_view", "short_view_below", "totals_rows", "consumers_right", "top_consumers", ...CAPACITIES, "inverter", "inverter_name", "show_untracked", "untracked_in_header", "untracked_name", "noah_battery", "noah_name", "delta_battery", "delta_name", "title", "show_power_slider", "show_priority", "show_solar_total", "show_solar_energy", "show_capacity", "battery_size", "min_flow", "animation", "animation_full_power", "show_pictures", "widescreen",
   ...CONSUMER_SLOTS.flatMap((slot) => [`${slot}_name`, `${slot}_picture`]),
   "picture_noah", "picture_delta", "picture_powerstream"];
 
@@ -394,9 +398,10 @@ const GERMAN = {
   "One row": "Eine Reihe",
   "Two rows": "Zwei Reihen",
   "Short view (less height; not with widescreen)": "Kurze Ansicht (weniger Höhe; nicht mit Breitbild)",
-  "Consumers shown below Home": "Angezeigte Verbraucher unter dem Hausverbrauch",
+  "Consumers shown (below Home up to 9, in widescreen up to 6)": "Angezeigte Verbraucher (unter dem Hausverbrauch bis 9, im Breitbild bis 6)",
   "Show consumers to the right of Home (normal layout)": "Verbraucher rechts neben dem Hausverbrauch anzeigen (normales Layout)",
   "Show untracked consumption": "Nicht erfassten Verbrauch anzeigen",
+  "Show the untracked consumption in the head of the consumers, instead of their total": "Nicht erfassten Verbrauch oben bei den Verbrauchern anzeigen, statt ihrer Summe",
   "Name of the untracked consumption (empty: Untracked)": "Name des nicht erfassten Verbrauchs (leer: Nicht erfasst)",
   "Power sensor (adds the consumer)": "Leistungssensor (fügt den Verbraucher hinzu)",
   "Name (empty: name of the picture)": "Name (leer: Name des Bildes)",
@@ -590,9 +595,10 @@ const FRENCH = {
   "One row": "Une ligne",
   "Two rows": "Deux lignes",
   "Short view (less height; not with widescreen)": "Vue courte (moins haute ; pas avec la disposition large)",
-  "Consumers shown below Home": "Consommateurs affichés sous la maison",
+  "Consumers shown (below Home up to 9, in widescreen up to 6)": "Consommateurs affichés (jusqu'à 9 sous la maison, jusqu'à 6 en écran large)",
   "Show consumers to the right of Home (normal layout)": "Afficher les consommateurs à droite de la maison (disposition normale)",
   "Show untracked consumption": "Afficher la consommation non mesurée",
+  "Show the untracked consumption in the head of the consumers, instead of their total": "Afficher la consommation non mesurée en haut des consommateurs, à la place de leur total",
   "Name of the untracked consumption (empty: Untracked)": "Nom de la consommation non mesurée (vide : Non mesuré)",
   "Power sensor (adds the consumer)": "Capteur de puissance (ajoute le consommateur)",
   "Name (empty: name of the picture)": "Nom (vide : nom de l'image)",
@@ -786,9 +792,10 @@ const DUTCH = {
   "One row": "Eén rij",
   "Two rows": "Twee rijen",
   "Short view (less height; not with widescreen)": "Korte weergave (minder hoog; niet met breedbeeld)",
-  "Consumers shown below Home": "Getoonde verbruikers onder het huis",
+  "Consumers shown (below Home up to 9, in widescreen up to 6)": "Getoonde verbruikers (onder het huis tot 9, in breedbeeld tot 6)",
   "Show consumers to the right of Home (normal layout)": "Verbruikers rechts van het huis tonen (normale weergave)",
   "Show untracked consumption": "Niet gemeten verbruik tonen",
+  "Show the untracked consumption in the head of the consumers, instead of their total": "Niet gemeten verbruik bovenaan bij de verbruikers tonen, in plaats van hun totaal",
   "Name of the untracked consumption (empty: Untracked)": "Naam van het niet gemeten verbruik (leeg: Niet gemeten)",
   "Power sensor (adds the consumer)": "Vermogenssensor (voegt de verbruiker toe)",
   "Name (empty: name of the picture)": "Naam (leeg: naam van de afbeelding)",
@@ -982,9 +989,10 @@ const ITALIAN = {
   "One row": "Una riga",
   "Two rows": "Due righe",
   "Short view (less height; not with widescreen)": "Vista corta (meno alta; non con il layout panoramico)",
-  "Consumers shown below Home": "Utenze mostrate sotto la casa",
+  "Consumers shown (below Home up to 9, in widescreen up to 6)": "Utenze mostrate (sotto la casa fino a 9, su schermo largo fino a 6)",
   "Show consumers to the right of Home (normal layout)": "Mostra le utenze a destra della casa (layout normale)",
   "Show untracked consumption": "Mostra il consumo non misurato",
+  "Show the untracked consumption in the head of the consumers, instead of their total": "Mostra il consumo non misurato in cima alle utenze, al posto del loro totale",
   "Name of the untracked consumption (empty: Untracked)": "Nome del consumo non misurato (vuoto: Non misurato)",
   "Power sensor (adds the consumer)": "Sensore di potenza (aggiunge l'utenza)",
   "Name (empty: name of the picture)": "Nome (vuoto: nome dell'immagine)",
@@ -1098,10 +1106,14 @@ const HOME_DRAWING = drawing(110, 90, `
   <rect x="29" y="54" width="22" height="19" rx="2" fill="#ffd873" stroke="#8c7355" stroke-width="2"/>
   <path d="M40 54 V73 M29 63.500 H51" stroke="#8c7355" stroke-width="2"/>`);
 
+// A house with a question mark: consumption in the house that no sensor measures
 const UNTRACKED_DRAWING = drawing(100, 100, `
-  <circle cx="50" cy="50" r="43" fill="#7f8b96" fill-opacity=".25" stroke="#8d99a4" stroke-width="5" stroke-dasharray="15 7.500" stroke-linecap="round"/>
-  <path d="M36 40 Q36 25 50 25 Q65 25 65 39 Q65 48 56 52 Q50 55 50 62" fill="none" stroke="#8d99a4" stroke-width="8" stroke-linecap="round"/>
-  <circle cx="50" cy="76" r="5.500" fill="#8d99a4"/>`);
+  <defs>${gradient("wall", "#f4ead9", "#dccbb0")}${gradient("roof", "#cf6a4d", "#a3472f")}</defs>
+  <rect x="68" y="16" width="10" height="22" fill="#8c5a48"/>
+  <path d="M18 50 L50 22 L82 50 V90 Q82 92 80 92 H20 Q18 92 18 90 Z" fill="url(#wall)" stroke="#a89678" stroke-width="1.500"/>
+  <path d="M8 54 L50 17 L92 54" fill="none" stroke="url(#roof)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39.500 57 Q39.500 46 50 46 Q61 46 61 55.500 Q61 62 54.500 65 Q50 67 50 73" fill="none" stroke="#7a5340" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="50" cy="83.500" r="4.500" fill="#7a5340"/>`);
 
 const CONSUMERS = {
   car: {
@@ -1748,6 +1760,8 @@ const TEMPLATE = `
         <rect class="box" id="consumer-box" rx="12"/>
         <text class="name left" id="consumer-head" data-t="Consumers"></text>
         <text class="watts right" id="consumer-total"></text>
+        <image id="untracked-icon" width="18" height="18" href="${UNTRACKED_DRAWING}"/>
+        <text class="watts right" id="untracked-total"></text>
         ${Array.from({ length: MAX_TOP_CONSUMERS }, (_, i) => `
           <g class="node" id="item-${i}" data-entity="" role="button" tabindex="0">
             <rect class="hit" width="126" height="30" rx="6"/>
@@ -2125,6 +2139,10 @@ class BalconySolarCard extends HTMLElement {
     const rows = this._config.totals_rows;
     this._$("title").closest("ha-card").classList.toggle("one-row", rows === "one");
     this._$("title").closest("ha-card").classList.toggle("two-rows", rows === "two");
+    // The untracked consumption can stand in the head of the consumers, but the narrow list to the right of Home has no room for it
+    this._beside = Boolean(this._config.untracked_in_header && this._consumers.some(({ key }) => !key) && (this._wide || !this._config.consumers_right));
+    for (const id of ["untracked-total", "untracked-icon"]) this._$(id).style.display = this._beside ? "" : "none";
+    this._$("consumer-total").style.display = this._beside ? "none" : "";
     if (this._wide) this._layoutWide(up, bars, noahPicture, deltaPicture);
     else if (short) this._layoutShort(noahPicture, deltaPicture);
     else this._layoutNormal(up, bars, noahPicture, deltaPicture);
@@ -2164,7 +2182,7 @@ class BalconySolarCard extends HTMLElement {
     // The consumers get a row of their own, below Home
     const right = this._config.consumers_right && this._consumers.length > 0;
     const top = Math.min(MAX_TOP_CONSUMERS, Math.max(1, Math.round(Number(this._config.top_consumers) || 3)));
-    this._shown = Math.min(right ? TOP_CONSUMERS : top, this._consumers.length);
+    this._shown = Math.min(right ? TOP_CONSUMERS : top, this._listed());
     const consumers = this._shown;
     if (right) {
       // As a list to the right of Home, starting at its top
@@ -2225,7 +2243,7 @@ class BalconySolarCard extends HTMLElement {
     });
     const right = c.consumers_right && this._consumers.length > 0;
     const top = Math.min(MAX_TOP_CONSUMERS, Math.max(1, Math.round(Number(c.top_consumers) || 3)));
-    this._shown = Math.min(right ? TOP_CONSUMERS : top, this._consumers.length);
+    this._shown = Math.min(right ? TOP_CONSUMERS : top, this._listed());
     const consumers = this._shown;
     if (right) {
       // Without a battery at the battery port, the list starts next to the inverter
@@ -2280,11 +2298,16 @@ class BalconySolarCard extends HTMLElement {
     this._move("n-home", homeX - 145, mid - home / 2 - 392);
     this._move("n-grid", homeX + 17 - 10, gridTop - 392);
     // The consumers stand above Home, as a list
-    this._shown = Math.min(TOP_CONSUMERS, this._consumers.length);
+    this._shown = this._wideShown();
     this._nameLength = 16;
     const consumers = this._shown;
-    const consumersHeight = 28 + 30 * consumers;
-    this._placeConsumers(homeX - 30, 4, 160, consumersHeight, (i) => [6, 24 + 30 * i], 148);
+    const consumersHeight = 28 + 30 * Math.min(3, consumers);
+    // With the untracked consumption in its head, the box grows to the left
+    const extra = this._beside ? 34 : 0;
+    // The fourth to sixth consumer get a second column, and the box is then centred over Home
+    const boxWidth = consumers > 3 ? 274 : 138 + extra;
+    const boxX = consumers > 3 ? homeX + 65 - boxWidth / 2 : homeX + 130 - boxWidth;
+    this._placeConsumers(boxX, 4, boxWidth, consumersHeight, WIDE_ITEM, 130);
 
     // Pictures stand to the left of the values
     this._battery("noah", width, noahHeight, 122 + third / 2, 104, (noahPicture ? 174 : width / 2) - 60, noahHeight === 136 && !bars ? 27 : 0);
@@ -2310,8 +2333,8 @@ class BalconySolarCard extends HTMLElement {
       "f-grid": `M${homeX + 65} ${gridTop} V${mid + home / 2}`,
       "f-consumer": `M${homeX + 65} ${mid - home / 2} V${4 + consumersHeight}`,
     });
-    this._statePlace = { x: (psMid + homeX - (consumers ? 30 : 0)) / 2, y: 14 };
-    const total = homeX + 130 + 4;
+    this._statePlace = { x: (psMid + (consumers ? boxX : homeX)) / 2, y: 14 };
+    const total = Math.max(homeX + 130, boxX + boxWidth) + 4;
     this._canvas(0, total, bottom + 72, total * 1.3);
   }
 
@@ -2326,10 +2349,12 @@ class BalconySolarCard extends HTMLElement {
     const gridX = homeX + 130 + 36;
     const noahHeight = bars || noahPicture ? 136 + third : 82;
 
-    this._shown = Math.min(TOP_CONSUMERS, this._consumers.length);
+    this._shown = this._wideShown();
     this._nameLength = 16;
     const consumers = this._shown;
-    const consumersHeight = consumers ? 28 + 30 * consumers : 0;
+    const consumersHeight = consumers ? 28 + 30 * Math.min(3, consumers) : 0;
+    // A second column for the fourth to sixth consumer, or the untracked consumption in the head, makes the box grow to the right
+    const boxWidth = consumers > 3 ? 274 : 138 + (this._beside ? 34 : 0);
     // The row is as low as the consumers above Home need, and as high as the battery allows
     const mid = Math.max(consumers ? 4 + consumersHeight + 22 + home / 2 : 4 + home / 2, 4 + noahHeight / 2, 4 + panel / 2);
 
@@ -2338,7 +2363,8 @@ class BalconySolarCard extends HTMLElement {
     this._move("lower", 0, 0);
     this._move("n-home", homeX - 145, mid - home / 2 - 392);
     this._move("n-grid", gridX - 10, mid - home / 2 - 392);
-    this._placeConsumers(homeX - 15, 4, 160, consumersHeight, (i) => [6, 24 + 30 * i], 148);
+    // With the untracked consumption in its head, the box grows to the right, above the grid
+    this._placeConsumers(homeX - 15, 4, boxWidth, consumersHeight, WIDE_ITEM, 130);
     this._battery("noah", width, noahHeight, 122 + third / 2, 104, (noahPicture ? 174 : width / 2) - 60, noahHeight === 136 && !bars ? 27 : 0);
 
     this._label("output", (right + homeX) / 2, mid - 8, "middle");
@@ -2349,7 +2375,7 @@ class BalconySolarCard extends HTMLElement {
       "f-consumer": `M${homeX + 65} ${mid - home / 2} V${4 + consumersHeight}`,
     });
     this._statePlace = { x: (right + homeX) / 2, y: 14 };
-    const total = gridX + 96 + 4;
+    const total = Math.max(gridX + 96, homeX - 15 + boxWidth) + 4;
     this._canvas(0, total, mid + Math.max(noahHeight, home, panel) / 2 + 4, total * 1.3);
   }
 
@@ -2361,11 +2387,14 @@ class BalconySolarCard extends HTMLElement {
   _placeConsumers(x, y, width, height, itemAt, itemWidth, margin = 12) {
     const box = this._$("consumer-box");
     for (const [name, value] of Object.entries({ x, y, width, height })) box.setAttribute(name, value);
-    for (const [id, left] of [["consumer-head", x + margin], ["consumer-total", x + width - margin]]) {
+    for (const [id, left] of [["consumer-head", x + margin], ["consumer-total", x + width - margin], ["untracked-total", x + width - margin]]) {
       this._$(id).setAttribute("x", left);
       this._$(id).setAttribute("y", y + 18);
     }
     this._itemWidth = itemWidth;
+    this._headRight = x + width - margin;
+    this._$("untracked-icon").setAttribute("y", y + 4);
+    this._placeUntrackedIcon();
     for (let i = 0; i < MAX_TOP_CONSUMERS; i++) {
       const item = this._$(`item-${i}`);
       item.style.display = i < this._shown ? "" : "none";
@@ -2373,6 +2402,37 @@ class BalconySolarCard extends HTMLElement {
       const [left, top] = itemAt(i);
       this._move(`item-${i}`, x + left, y + top);
     }
+  }
+
+  // The icon of the untracked consumption stands to the left of its value, at the right of the head
+  _placeUntrackedIcon() {
+    if (!this._beside || this._headRight === undefined) return;
+    const value = this._$("untracked-total");
+    const width = (value.textContent && value.getComputedTextLength()) || value.textContent.length * 7.5;
+    this._$("untracked-icon").setAttribute("x", this._headRight - width - 22);
+  }
+
+  // Text cut with "…" until it is no wider than room; without a measure (card hidden) to max letters
+  _shorten(el, text, max, room) {
+    const key = `${text}|${room}`;
+    if (el.dataset.fit === key && el.getComputedTextLength() > 0) return;
+    el.textContent = text.length > max ? `${text.slice(0, max - 1)}…` : text;
+    const measured = el.getComputedTextLength() > 0;
+    for (let n = Math.min(text.length, max - 1); measured && n > 1 && el.getComputedTextLength() > room; n--) {
+      el.textContent = `${text.slice(0, n).trimEnd()}…`;
+    }
+    el.dataset.fit = measured ? key : "";
+  }
+
+  // Consumers in the list; the untracked consumption leaves it when it stands in the head
+  _listed() {
+    return this._consumers.length - (this._beside ? 1 : 0);
+  }
+
+  // Consumers shown in widescreen: as many as set, up to 6
+  _wideShown() {
+    const top = Math.min(MAX_WIDE_CONSUMERS, Math.max(1, Math.round(Number(this._config.top_consumers) || 3)));
+    return Math.min(top, this._listed());
   }
 
   _battery(name, width, height, pictureY, pictureHeight, bodyX, bodyY) {
@@ -2826,16 +2886,24 @@ class BalconySolarCard extends HTMLElement {
     const untracked = home === null ? null : Math.max(0, home - tracked);
     const list = this._consumers
       .map((consumer, i) => ({ ...consumer, power: consumer.key ? powers[i] : untracked }))
+      .filter(({ key }) => key || !this._beside)
       .sort((a, b) => (b.power ?? -1) - (a.power ?? -1));
     const known = list.filter((x) => x.power !== null);
     const total = known.length ? known.reduce((sum, x) => sum + x.power, 0) : null;
     // With the untracked consumption the total would only repeat the home consumption
-    const withUntracked = this._consumers.some(({ key }) => !key);
+    const withUntracked = !this._beside && this._consumers.some(({ key }) => !key);
     this._text("consumer-total", withUntracked ? "" : this._watts(total));
     const share = (power) => (this._config.show_consumer_share && home > 0 && power !== null ? Math.min(1, power / home) : null);
     const percent = (power) => (share(power) === null ? "" : ` (${this._format(Math.round(share(power) * 100))} %)`);
-    this._text("consumer-list", list.map((x) => `${x.name}: ${this._watts(x.power)}${percent(x.power)}`).join("\n"));
-    this._flow("f-consumer", total);
+    const lines = list.map((x) => `${x.name}: ${this._watts(x.power)}${percent(x.power)}`);
+    if (this._beside) lines.push(`${this._consumers.find(({ key }) => !key).name}: ${this._watts(untracked)}${percent(untracked)}`);
+    this._text("consumer-list", lines.join("\n"));
+    if (this._beside) {
+      this._text("untracked-total", this._watts(untracked));
+      this._placeUntrackedIcon();
+    }
+    // The line to the consumers carries all of it, the untracked consumption in the head included
+    this._flow("f-consumer", this._beside && untracked !== null ? (total ?? 0) + untracked : total);
 
     list.slice(0, this._shown).forEach(({ key, name, picture, power }, i) => {
       const item = this._$(`item-${i}`);
@@ -2847,8 +2915,9 @@ class BalconySolarCard extends HTMLElement {
       const image = item.querySelector("image");
       if (image.getAttribute("href") !== picture) image.setAttribute("href", picture);
       const [label, value] = item.querySelectorAll("text");
-      const max = this._nameLength || 16;
-      label.textContent = name.length > max ? `${name.slice(0, max - 1)}…` : name;
+      // Shortened to the room next to the picture, or to a number of letters while the card is hidden
+      const room = (this._itemWidth || 126) - (this._config.show_pictures ? 39 : 6);
+      this._shorten(label, name, this._nameLength || 16, room);
       value.textContent = this._watts(power);
       item.querySelector(".share").setAttribute("width", ((this._itemWidth || 126) - 45) * (share(power) ?? 0));
       item.setAttribute("aria-label", `${name}: ${this._watts(power)}${percent(power)}`);
@@ -3485,8 +3554,9 @@ const LABELS = {
   inverter: "Inverter",
   inverter_name: "Its name (empty: name of the inverter)",
   consumers_right: "Show consumers to the right of Home (normal layout)",
-  top_consumers: "Consumers shown below Home",
+  top_consumers: "Consumers shown (below Home up to 9, in widescreen up to 6)",
   show_untracked: "Show untracked consumption",
+  untracked_in_header: "Show the untracked consumption in the head of the consumers, instead of their total",
   untracked_name: "Name of the untracked consumption (empty: Untracked)",
   noah_panels: "Panels on the battery at the solar inputs",
   delta_panels: "Panels on the battery at the battery port",
@@ -3656,6 +3726,7 @@ const SCHEMA = [
       { name: "top_consumers", selector: { number: { min: 1, max: 9, step: 1, mode: "slider" } } },
       { name: "consumers_right", selector: { boolean: {} } },
       { name: "show_untracked", selector: { boolean: {} } },
+      { name: "untracked_in_header", selector: { boolean: {} } },
       { name: "show_consumer_share", selector: { boolean: {} } },
       { name: "untracked_name", selector: { text: {} } },
       ...CONSUMER_SLOTS.map((slot, i) =>

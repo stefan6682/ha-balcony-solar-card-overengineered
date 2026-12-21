@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.9.0
+
+- New: `solar_power`, an optional sensor for **Solar now**. With it, the total, the compact header and the chart legend show this sensor, and clicking **Solar now** opens its history. Without it, the card adds up the solar inputs as before, and a click opens the sensor of the only solar input if there is just one.
+
 ## 2.8.0
 
 - New: ‹ and › next to the title of the day chart go back and forward one day at a time. Days older than the 5-minute values Home Assistant keeps (10 days by default) are drawn from the hourly values.

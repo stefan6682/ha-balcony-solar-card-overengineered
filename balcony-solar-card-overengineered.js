@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.8.0";
+const VERSION = "2.9.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -92,6 +92,8 @@ const DEFAULTS = {
   delta_discharge_time: "",
   delta_health: "", // state of health in %
   delta_cycles: "", // charge cycles
+
+  solar_power: "", // total solar power now; without it, the sum of the solar inputs
 
   energy_today: "",
   energy_month: "",
@@ -354,6 +356,7 @@ const GERMAN = {
   "Widescreen layout (for a double-width section)": "Breitbild-Layout (für einen doppelt breiten Abschnitt)",
   "Show pictures": "Bilder anzeigen",
   "Panels and solar inputs": "Solarmodule und Solareingänge",
+  "Solar power now (optional; without it, the sum of the solar inputs)": "Solarleistung jetzt (optional; ohne sie die Summe der Solareingänge)",
   "Connected to solar input": "Angeschlossen an Solareingang",
   "Panels on solar input 1 (if panels are connected)": "Module an Solareingang 1 (falls Module angeschlossen sind)",
   "Panels on solar input 2 (if panels are connected)": "Module an Solareingang 2 (falls Module angeschlossen sind)",
@@ -546,6 +549,7 @@ const FRENCH = {
   "Widescreen layout (for a double-width section)": "Disposition large (pour une section double largeur)",
   "Show pictures": "Afficher les images",
   "Panels and solar inputs": "Panneaux et entrées solaires",
+  "Solar power now (optional; without it, the sum of the solar inputs)": "Puissance solaire actuelle (facultatif ; sinon la somme des entrées solaires)",
   "Connected to solar input": "Raccordé à l'entrée solaire",
   "Panels on solar input 1 (if panels are connected)": "Panneaux sur l'entrée solaire 1 (si des panneaux sont raccordés)",
   "Panels on solar input 2 (if panels are connected)": "Panneaux sur l'entrée solaire 2 (si des panneaux sont raccordés)",
@@ -738,6 +742,7 @@ const DUTCH = {
   "Widescreen layout (for a double-width section)": "Breedbeeld (voor een sectie van dubbele breedte)",
   "Show pictures": "Afbeeldingen tonen",
   "Panels and solar inputs": "Panelen en zonne-ingangen",
+  "Solar power now (optional; without it, the sum of the solar inputs)": "Zonnevermogen nu (optioneel; zonder: de som van de zonne-ingangen)",
   "Connected to solar input": "Aangesloten op zonne-ingang",
   "Panels on solar input 1 (if panels are connected)": "Panelen op zonne-ingang 1 (als er panelen zijn aangesloten)",
   "Panels on solar input 2 (if panels are connected)": "Panelen op zonne-ingang 2 (als er panelen zijn aangesloten)",
@@ -930,6 +935,7 @@ const ITALIAN = {
   "Widescreen layout (for a double-width section)": "Layout panoramico (per una sezione a doppia larghezza)",
   "Show pictures": "Mostra le immagini",
   "Panels and solar inputs": "Pannelli e ingressi solari",
+  "Solar power now (optional; without it, the sum of the solar inputs)": "Potenza solare attuale (facoltativo; altrimenti la somma degli ingressi solari)",
   "Connected to solar input": "Collegato all'ingresso solare",
   "Panels on solar input 1 (if panels are connected)": "Pannelli sull'ingresso solare 1 (se sono collegati pannelli)",
   "Panels on solar input 2 (if panels are connected)": "Pannelli sull'ingresso solare 2 (se sono collegati pannelli)",
@@ -1596,6 +1602,7 @@ const STYLE = `
   .energy[hidden], .energy [hidden] { display: none; }
   .energy button { all: unset; cursor: pointer; border-radius: 6px; }
   .energy button:focus-visible { outline: 2px solid var(--home); }
+  .energy button.static { cursor: default; }
   .energy span { display: block; font-size: 13px; color: var(--muted); }
   .energy b { font-size: 17px; font-weight: 500; white-space: nowrap; }
   .control { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; font-size: 14px;
@@ -1774,7 +1781,7 @@ const TEMPLATE = `
 
     <div class="row" id="totals-row">
     <div class="energy" id="totals">
-      <div id="solar"><span id="solar-name"></span><b id="solar-total"></b></div>
+      <button id="solar" data-entity="solar_power"><span id="solar-name"></span><b id="solar-total"></b></button>
       <div id="solar-energy"><span id="solar-energy-name"></span><b id="solar-today"></b></div>
       <div id="storage"><span id="stored-name"></span><b id="stored"></b></div>
       <div id="self-cell" title=""><span data-t="Self-sufficiency"></span><b id="self-sufficiency"></b></div>
@@ -2374,7 +2381,9 @@ class BalconySolarCard extends HTMLElement {
     const open = (el) => {
       let key = el.dataset.entity;
       if (key === "ps_output" && this._config.shelly_power) key = "shelly_power";
-      const entityId = this._config[key];
+      // Without its own sensor, Solar now opens the only solar input there is
+      if (key === "solar_power" && !this._config.solar_power) key = this._solarNowKey();
+      const entityId = key && this._config[key];
       if (!entityId) return;
       this.dispatchEvent(
         new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true })
@@ -2596,9 +2605,12 @@ class BalconySolarCard extends HTMLElement {
 
     // Total of all panels; one missing value would make the sum wrong
     const panels = this._solarKeys(c.noah_solar).map((key) => this._power(key));
-    this._text("solar-name", this._solarName("Solar now", c.noah_solar));
-    this._text("solar-total", this._watts(this._sum(panels)));
-    if (c.compact_header) this._text("header-solar", `${this._t("Solar")} ${this._watts(this._sum(panels))}`);
+    // Its own sensor, if set, or the sum of all panels
+    const solarNow = c.solar_power ? this._power("solar_power") : this._sum(panels);
+    this._text("solar-name", c.solar_power ? this._t("Solar now") : this._solarName("Solar now", c.noah_solar));
+    this._$("solar").classList.toggle("static", !c.solar_power && !this._solarNowKey());
+    this._text("solar-total", this._watts(solarNow));
+    if (c.compact_header) this._text("header-solar", `${this._t("Solar")} ${this._watts(solarNow)}`);
 
     // Noah
     const noahFlows = this._noahInputs.map((n) => this._power(`ps_solar_${n}`));
@@ -2739,6 +2751,12 @@ class BalconySolarCard extends HTMLElement {
     if (withNoah && this._panels.pvn.entity === "noah_solar" && this._panels.pvn.count) keys.push("noah_solar");
     if (this._panels.pvd.count) keys.push("delta_solar_1", "delta_solar_2");
     return keys;
+  }
+
+  // The solar input that Solar now opens when there is no sensor for it and only one input
+  _solarNowKey() {
+    const keys = this._solarKeys(true);
+    return keys.length === 1 && this._config[keys[0]] ? keys[0] : null;
   }
 
   _solarName(name, noahKnown) {
@@ -3014,7 +3032,7 @@ class BalconySolarCard extends HTMLElement {
     const grid = this._power("grid_power");
     const output = this._power(c.shelly_power ? "shelly_power" : "ps_output");
     return {
-      solar: total(this._solarKeys(c.noah_solar).map((key) => this._power(key)).map((v) => (v === null ? null : Math.abs(v)))),
+      solar: c.solar_power ? this._power("solar_power") : total(this._solarKeys(c.noah_solar).map((key) => this._power(key)).map((v) => (v === null ? null : Math.abs(v)))),
       battery: total(battery),
       grid,
       home: grid === null || output === null ? null : grid + Math.abs(output),
@@ -3462,6 +3480,7 @@ const LABELS = {
   noah_charge: "Charging power",
   noah_discharge: "Discharge power",
   noah_status: "Connectivity",
+  solar_power: "Solar power now (optional; without it, the sum of the solar inputs)",
   energy_today: "Energy today",
   energy_month: "Energy this month",
   energy_year: "Energy this year",
@@ -3553,7 +3572,7 @@ const SCHEMA = [
       name.endsWith("_source")
         ? { name, required: true, selector: { select: { mode: "dropdown", options: Object.entries(SOURCES).map(([value, label]) => ({ value, label })) } } }
         : { name, selector: { number: { min: name.startsWith("solar_") ? 1 : 0, max: 20, step: 1, mode: "box" } } }
-    )
+    ).concat([{ name: "solar_power", selector: { entity: { filter: { domain: "sensor" } } } }])
   ),
   section(
     "Batteries",

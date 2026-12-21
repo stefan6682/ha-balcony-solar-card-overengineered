@@ -459,6 +459,7 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 | `port_solar_1`, `port_solar_2` | keine; seine Module zeigen „–“ |
 | `port_in`, `port_out` | keine; Laden oder Entladen wird nicht angezeigt |
 | `port_charge_time`, `port_discharge_time` | keine; keine Restzeit |
+| `solar_power` | keine; **Solar jetzt** ist die Summe der Solareingänge. Mit ihr zeigt **Solar jetzt** diesen Sensor und öffnet bei einem Klick seinen Verlauf; ohne sie öffnet ein Klick den Sensor des einzigen Solareingangs, falls es nur einen gibt |
 | `energy_today`, `energy_month`, `energy_year` | keine; diese Summen zeigen „–“ |
 | `grid_power` | keine; Netz und Hausverbrauch zeigen „–“ |
 | `battery_solar` | keine; die Module am Akku zeigen „–“ |

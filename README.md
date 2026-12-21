@@ -459,6 +459,7 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 | `port_solar_1`, `port_solar_2` | none; its panels show "–" |
 | `port_in`, `port_out` | none; charging or discharging is not shown |
 | `port_charge_time`, `port_discharge_time` | none; no remaining time |
+| `solar_power` | none; **Solar now** is the sum of the solar inputs. With it, **Solar now** shows this sensor and opens its history when clicked; without it, a click opens the sensor of the only solar input, if there is just one |
 | `energy_today`, `energy_month`, `energy_year` | none; these totals show "–" |
 | `grid_power` | none; the grid and the home consumption show "–" |
 | `battery_solar` | none; the panels on the battery show "–" |

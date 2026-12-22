@@ -589,3 +589,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 The version is shown at the bottom of the card's visual editor and in the browser console.
 
 To publish a new version, change `VERSION` in `balcony-solar-card-overengineered.js`, upload the file, and create a GitHub release with the same number, for example `v2.0.0`. HACS then offers it as an update.
+
+## License
+
+[MIT](LICENSE)

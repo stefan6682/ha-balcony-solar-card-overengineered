@@ -6,6 +6,33 @@ Eine Dashboard-Karte für Home Assistant, die den aktuellen Energiefluss eines B
 
 ![Die Karte im hellen und dunklen Design, mit Beispieldaten und allen optionalen Teilen](images/screenshot-de.png)
 
+**Eine übliche Anlage: PowerStream mit einem Delta 2 Max und 2+2 Modulen.** An jedem Solareingang des PowerStream hängt ein Modul, zwei Module hängen am Delta 2 Max:
+
+```text
+1 Modul  ─────────────────► PowerStream (Solareingang 1)    ─┐
+1 Modul  ─────────────────► PowerStream (Solareingang 2)    ─┼─► Haus
+2 Module ─► Delta 2 Max ◄─► PowerStream (Batterieanschluss) ─┘
+```
+
+```yaml
+type: custom:balcony-solar-card-overengineered
+solar_2_source: panels # ein Modul statt eines Akkus an Solareingang 2
+show_pictures: true
+show_totals: false # entferne diese Zeile, sobald du Energiesensoren einträgst, z. B. einer smarten Steckdose
+inverter_solar_1: sensor.power_stream_solar_1_watts
+inverter_solar_2: sensor.power_stream_solar_2_watts
+inverter_battery: sensor.power_stream_battery_input_watts
+inverter_output: sensor.power_stream_inverter_output_watts
+port_level: sensor.delta_2_max_battery_level
+port_solar_1: sensor.delta_2_max_solar_1_in_power
+port_solar_2: sensor.delta_2_max_solar_2_in_power
+port_in: sensor.delta_2_max_total_in_power
+port_out: sensor.delta_2_max_total_out_power
+grid_power: sensor.DEIN_STROMZAEHLER_LEISTUNG
+```
+
+Die Entitäten heißen mit der EcoFlow-Integration meist so; deine können abweichen. Teilen sich zwei Module einen Eingang, setze `solar_1_panels: 2`. Weitere Sensoren stehen unter [Konfiguration](#konfiguration).
+
 So ist die Anlage standardmäßig verkabelt (du kannst [Module und Solareingänge ändern](#solarmodule-und-solareingänge)):
 
 ```text
@@ -363,18 +390,31 @@ Die Karte zeigt die gemeinsame Leistung aller Verbraucher und die drei, die gera
 | `consumer_picture` | Bild |
 | --- | --- |
 | `car` | Elektroauto |
+| `wallbox` | Wallbox |
+| `e_bike` | E-Bike |
 | `heating` | Heizung |
 | `heat_pump` | Wärmepumpe |
 | `boiler` | Warmwasser |
 | `air_conditioner` | Klimaanlage |
 | `washing_machine` | Waschmaschine |
 | `dryer` | Trockner |
+| `dishwasher` | Geschirrspüler |
+| `oven` | Backofen |
+| `coffee_machine` | Kaffeemaschine |
+| `freezer` | Gefriertruhe |
 | `fridge` | Kühlschrank |
+| `sauna` | Sauna |
+| `pool_pump` | Poolpumpe |
+| `aquarium` | Aquarium |
+| `tv` | Fernseher |
 | `printer_3d` | 3D-Drucker, offener Rahmen |
 | `prusa_core_one` | Prusa CORE One+, 3D-Drucker mit Gehäuse |
 | `network_switch` | Netzwerk-Switch |
 | `router` | Router |
 | `pc` | PC |
+| `server` | Server oder NAS |
+| `light` | Glühbirne |
+| `lamp` | Stehlampe |
 | `other` | Stecker, für alles andere (Standard) |
 
 Das Bild erscheint nur mit `show_pictures: true`. Verbraucher gelten als Teil des Hausverbrauchs, ihre Leistung wird also nicht dazugezählt.

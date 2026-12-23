@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.20.0";
+const VERSION = "2.21.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -368,6 +368,19 @@ const GERMAN = {
   Fridge: "Kühlschrank",
   "3D printer": "3D-Drucker",
   "Network switch": "Netzwerk-Switch",
+  Wallbox: "Wallbox",
+  "E-bike": "E-Bike",
+  Dishwasher: "Geschirrspüler",
+  Oven: "Backofen",
+  "Coffee machine": "Kaffeemaschine",
+  Freezer: "Gefriertruhe",
+  Sauna: "Sauna",
+  "Pool pump": "Poolpumpe",
+  Aquarium: "Aquarium",
+  TV: "Fernseher",
+  "Server / NAS": "Server / NAS",
+  Light: "Licht",
+  Lamp: "Lampe",
   Consumer: "Verbraucher",
 
   // Editor
@@ -594,6 +607,19 @@ const FRENCH = {
   Fridge: "Réfrigérateur",
   "3D printer": "Imprimante 3D",
   "Network switch": "Switch réseau",
+  Wallbox: "Borne de recharge",
+  "E-bike": "Vélo électrique",
+  Dishwasher: "Lave-vaisselle",
+  Oven: "Four",
+  "Coffee machine": "Machine à café",
+  Freezer: "Congélateur",
+  Sauna: "Sauna",
+  "Pool pump": "Pompe de piscine",
+  Aquarium: "Aquarium",
+  TV: "Téléviseur",
+  "Server / NAS": "Serveur / NAS",
+  Light: "Éclairage",
+  Lamp: "Lampe",
   Consumer: "Consommateur",
 
   // Editor
@@ -820,6 +846,19 @@ const DUTCH = {
   Fridge: "Koelkast",
   "3D printer": "3D-printer",
   "Network switch": "Netwerkswitch",
+  Wallbox: "Laadpaal",
+  "E-bike": "E-bike",
+  Dishwasher: "Vaatwasser",
+  Oven: "Oven",
+  "Coffee machine": "Koffiemachine",
+  Freezer: "Vriezer",
+  Sauna: "Sauna",
+  "Pool pump": "Zwembadpomp",
+  Aquarium: "Aquarium",
+  TV: "Tv",
+  "Server / NAS": "Server / NAS",
+  Light: "Licht",
+  Lamp: "Lamp",
   Consumer: "Verbruiker",
 
   // Editor
@@ -1046,6 +1085,19 @@ const ITALIAN = {
   Fridge: "Frigorifero",
   "3D printer": "Stampante 3D",
   "Network switch": "Switch di rete",
+  Wallbox: "Wallbox",
+  "E-bike": "E-bike",
+  Dishwasher: "Lavastoviglie",
+  Oven: "Forno",
+  "Coffee machine": "Macchina da caffè",
+  Freezer: "Congelatore",
+  Sauna: "Sauna",
+  "Pool pump": "Pompa della piscina",
+  Aquarium: "Acquario",
+  TV: "TV",
+  "Server / NAS": "Server / NAS",
+  Light: "Luce",
+  Lamp: "Lampada",
   Consumer: "Utenza",
 
   // Editor
@@ -1284,6 +1336,27 @@ const CONSUMERS = {
       <g fill="#24282b" stroke="#8d949b" stroke-width="2"><circle cx="37" cy="62" r="13"/><circle cx="113" cy="62" r="13"/></g>
       <g fill="#c3c8cd"><circle cx="37" cy="62" r="5.500"/><circle cx="113" cy="62" r="5.500"/></g>`),
   },
+  wallbox: {
+    name: "Wallbox",
+    picture: drawing(90, 110, `
+      <defs>${gradient("body", "#f6f8f9", "#b9c1c8")}</defs>
+      <path d="M45 78 V88 Q45 104 61 104 Q79 104 79 86 V56" fill="none" stroke="#7f868d" stroke-width="6" stroke-linecap="round"/>
+      <rect x="8" y="4" width="58" height="78" rx="12" fill="url(#body)" stroke="#7f868d" stroke-width="1.500"/>
+      <path d="M18 14 H56" stroke="#45c16c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M41 24 L23 49 H35 L31 69 L52 41 H39 Z" fill="#ffc52e" stroke="#d99a1c" stroke-width="1.500" stroke-linejoin="round"/>
+      <path d="M74 28 V38 M84 28 V38" stroke="#8d949b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M69 37 H89 V48 Q89 58 79 58 Q69 58 69 48 Z" fill="#5c646b" stroke="#8d949b" stroke-width="1.500"/>`),
+  },
+  e_bike: {
+    name: "E-bike",
+    picture: drawing(140, 92, `
+      <g fill="none" stroke="#7f868d" stroke-width="5"><circle cx="29" cy="62" r="24"/><circle cx="111" cy="62" r="24"/></g>
+      <g fill="none" stroke="#2f9aa8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 62 L49 29 H93 L66 62 Z M66 62 L45 20"/><path d="M111 62 L91 14"/></g>
+      <path d="M36 18 H55" stroke="#5c646b" stroke-width="7" stroke-linecap="round"/><path d="M91 14 L80 10 M91 14 H101" stroke="#5c646b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M86 32 L68 54" stroke="#3a3f44" stroke-width="13" stroke-linecap="round"/><path d="M86 32 L68 54" stroke="#45c16c" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="66" cy="62" r="8" fill="#5c646b" stroke="#a9b2ba" stroke-width="2"/>
+      <circle cx="29" cy="62" r="4.500" fill="#a9b2ba"/><circle cx="111" cy="62" r="4.500" fill="#a9b2ba"/>`),
+  },
   heating: {
     name: "Heating",
     picture: drawing(110, 90, `
@@ -1349,6 +1422,51 @@ const CONSUMERS = {
       <path d="M35 72 Q29 66 35 60 T35 48 M45 72 Q39 66 45 60 T45 48 M55 72 Q49 66 55 60 T55 48"
             fill="none" stroke="#e8663d" stroke-width="3.500" stroke-linecap="round"/>`),
   },
+  dishwasher: {
+    name: "Dishwasher",
+    picture: drawing(90, 100, `
+      <defs>${gradient("body", "#f6f8f9", "#bcc4cb")}</defs>
+      <rect x="5" y="4" width="80" height="92" rx="8" fill="url(#body)" stroke="#7f868d" stroke-width="1.500"/>
+      <path d="M5 25 H85" stroke="#8d949b" stroke-width="1.500"/>
+      <path d="M14 14.500 H36" stroke="#5c646b" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="14.500" r="3" fill="#8d949b"/><circle cx="74" cy="14.500" r="3" fill="#45c16c"/>
+      <rect x="13" y="32" width="64" height="56" rx="5" fill="#3f4c56"/>
+      <g fill="#f3f5f7" stroke="#4f9bd8" stroke-width="2.500"><circle cx="31" cy="64" r="14"/><circle cx="45" cy="64" r="14"/><circle cx="59" cy="64" r="14"/></g><circle cx="59" cy="64" r="7.500" fill="#cfe8f5"/>
+      <path d="M17 81 H73" stroke="#c3c8cd" stroke-width="4" stroke-linecap="round"/>
+      <path d="M27 38 V44 M45 37 V43 M63 38 V44" stroke="#6fc3f2" stroke-width="4" stroke-linecap="round"/>`),
+  },
+  oven: {
+    name: "Oven",
+    picture: drawing(96, 100, `
+      <defs>${gradient("body", "#eef1f3", "#a9b2ba")}${gradient("glow", "#5a2a18", "#e8663d")}</defs>
+      <path d="M16 7 H40 M56 7 H80" stroke="#e8663d" stroke-width="5" stroke-linecap="round"/>
+      <rect x="5" y="11" width="86" height="85" rx="7" fill="url(#body)" stroke="#7f868d" stroke-width="1.500"/>
+      <g fill="#3a3f44"><circle cx="18" cy="23" r="5"/><circle cx="33" cy="23" r="5"/><circle cx="63" cy="23" r="5"/><circle cx="78" cy="23" r="5"/></g>
+      <path d="M16 38 H80" stroke="#5c646b" stroke-width="5" stroke-linecap="round"/>
+      <rect x="14" y="47" width="68" height="41" rx="5" fill="url(#glow)" stroke="#3a3f44" stroke-width="3"/>
+      <path d="M18 76 H78" stroke="#ffd95e" stroke-width="2.500"/>
+      <path d="M31 75 Q29 60 48 59 Q67 60 65 75 Z" fill="#f0b45c" stroke="#a86a1e" stroke-width="1.500"/>`),
+  },
+  coffee_machine: {
+    name: "Coffee machine",
+    picture: drawing(96, 104, `
+      <defs>${gradient("body", "#6d757c", "#363b40")}</defs>
+      <path d="M8 12 Q8 4 16 4 H80 Q88 4 88 12 V34 H36 V84 H84 Q90 84 90 90 V98 H8 Z" fill="url(#body)" stroke="#a9b2ba" stroke-width="1.500" stroke-linejoin="round"/>
+      <circle cx="21" cy="19" r="5" fill="#e8663d"/><path d="M36 19 H76" stroke="#c3c8cd" stroke-width="5" stroke-linecap="round"/>
+      <path d="M51 34 H71 L67 43 H55 Z" fill="#c3c8cd"/><path d="M61 43 V56" stroke="#7a4a2b" stroke-width="4"/>
+      <path d="M75 60 H79 Q87 60 87 67 Q87 74 74 74" fill="none" stroke="#a9b2ba" stroke-width="4"/>
+      <path d="M46 55 H76 V70 Q76 82 64 82 H58 Q46 82 46 70 Z" fill="#fff" stroke="#8d949b" stroke-width="1.500"/><path d="M48 59 H74" stroke="#7a4a2b" stroke-width="5"/>`),
+  },
+  freezer: {
+    name: "Freezer",
+    picture: drawing(120, 92, `
+      <defs>${gradient("body", "#eef1f3", "#a9b2ba")}</defs>
+      <rect x="16" y="82" width="14" height="7" fill="#5c646b"/><rect x="90" y="82" width="14" height="7" fill="#5c646b"/>
+      <rect x="7" y="22" width="106" height="62" rx="6" fill="url(#body)" stroke="#7f868d" stroke-width="1.500"/>
+      <rect x="3" y="6" width="114" height="19" rx="7" fill="#f6f8f9" stroke="#7f868d" stroke-width="1.500"/>
+      <path d="M47 25 H73" stroke="#5c646b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M60 36 V76 M42.700 46 L77.300 66 M77.300 46 L42.700 66" stroke="#4f9bd8" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="100" cy="74" r="3.500" fill="#45c16c"/>`),
+  },
   fridge: {
     name: "Fridge",
     picture: drawing(80, 110, `
@@ -1358,6 +1476,51 @@ const CONSUMERS = {
       <path d="M9 40 H71" stroke="#5c646b" stroke-width="2.500"/>
       <path d="M19 18 V32 M19 49 V72" stroke="#5c646b" stroke-width="4.500" stroke-linecap="round"/>
       <path d="M50 11 V33 M40.500 16.500 L59.500 27.500 M59.500 16.500 L40.500 27.500" stroke="#4f9bd8" stroke-width="3" stroke-linecap="round"/>`),
+  },
+  sauna: {
+    name: "Sauna",
+    picture: drawing(110, 104, `
+      <defs>${gradient("wood", "#e0ab6c", "#b5773a")}</defs>
+      <rect x="4" y="4" width="102" height="96" rx="7" fill="url(#wood)" stroke="#8a5626" stroke-width="2"/>
+      <path d="M5 23 H105 M5 42 H105 M5 61 H105 M5 80 H105" stroke="#8a5626" stroke-opacity=".6" stroke-width="2"/>
+      <path d="M31 48 Q23 39 31 30 T31 12 M55 48 Q47 39 55 30 T55 12 M79 48 Q71 39 79 30 T79 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#7f868d" stroke="#4a5056" stroke-width="1.500"><circle cx="33" cy="62" r="9"/><circle cx="77" cy="62" r="9"/><circle cx="48" cy="60" r="10"/><circle cx="63" cy="60" r="10"/></g>
+      <path d="M21 66 H89 L84 94 H26 Z" fill="#3a3f44" stroke="#24282b" stroke-width="1.500" stroke-linejoin="round"/>
+      <path d="M35 76 H75 M37 85 H73" stroke="#e8663d" stroke-width="4" stroke-linecap="round"/>`),
+  },
+  pool_pump: {
+    name: "Pool pump",
+    picture: drawing(130, 100, `
+      <defs>${gradient("body", "#5d656c", "#2e3337")}${gradient("water", "#6fc3f2", "#2f7fbd")}</defs>
+      <path d="M30 34 V7 M8 40 H20" stroke="#4f9bd8" stroke-width="13"/><path d="M20 8 H40" stroke="#8d949b" stroke-width="6" stroke-linecap="round"/>
+      <rect x="54" y="60" width="62" height="10" rx="2" fill="#8d949b"/>
+      <rect x="50" y="19" width="68" height="44" rx="8" fill="url(#body)" stroke="#8d949b" stroke-width="1.500"/>
+      <path d="M66 29 H106 M66 41 H106 M66 53 H106" stroke="#a9b2ba" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="35" cy="42" r="23" fill="url(#body)" stroke="#8d949b" stroke-width="1.500"/><circle cx="35" cy="42" r="14" fill="url(#water)"/>
+      <path d="M5 82 Q15 74 25 82 T45 82 T65 82 T85 82 T105 82 T125 82 M5 94 Q15 86 25 94 T45 94 T65 94 T85 94 T105 94 T125 94" fill="none" stroke="#4f9bd8" stroke-width="5" stroke-linecap="round"/>`),
+  },
+  aquarium: {
+    name: "Aquarium",
+    picture: drawing(130, 92, `
+      <defs>${gradient("water", "#8fd6f5", "#3a8fca")}</defs>
+      <rect x="6" y="12" width="118" height="74" rx="5" fill="#d8eef7"/><path d="M6 25 H124 V81 Q124 86 119 86 H11 Q6 86 6 81 Z" fill="url(#water)"/>
+      <path d="M6 76 Q35 69 65 76 T124 74 V81 Q124 86 119 86 H11 Q6 86 6 81 Z" fill="#e3c07a"/>
+      <path d="M22 76 Q14 64 22 54 T22 36 M33 76 Q40 66 33 57 T34 47" fill="none" stroke="#2f9e55" stroke-width="5" stroke-linecap="round"/>
+      <path d="M58 52 Q70 36 90 45 L104 36 V66 L90 58 Q70 67 58 52 Z" fill="#f98b3c" stroke="#c85a12" stroke-width="1.500" stroke-linejoin="round"/>
+      <path d="M79 42 Q84 51 79 61" fill="none" stroke="#fff" stroke-width="4"/><circle cx="68" cy="50" r="2.800" fill="#24282b"/>
+      <g fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="42" r="3.500"/><circle cx="46" cy="32" r="2.500"/></g>
+      <rect x="6" y="12" width="118" height="74" rx="5" fill="none" stroke="#7f868d" stroke-width="2.500"/>
+      <rect x="3" y="4" width="124" height="11" rx="4" fill="#3a3f44" stroke="#8d949b" stroke-width="1.500"/>`),
+  },
+  tv: {
+    name: "TV",
+    picture: drawing(130, 92, `
+      <defs>${gradient("screen", "#7a5bd0", "#2a7fc0")}</defs>
+      <path d="M36 74 L28 87 M94 74 L102 87" stroke="#8d949b" stroke-width="6" stroke-linecap="round"/>
+      <rect x="3" y="5" width="124" height="72" rx="6" fill="#24282b" stroke="#8d949b" stroke-width="1.500"/>
+      <rect x="9" y="11" width="112" height="60" rx="2" fill="url(#screen)"/>
+      <path d="M9 71 L38 42 L58 60 L82 34 L121 68 V71 Z" fill="#1d2f52" fill-opacity=".55"/><circle cx="96" cy="26" r="8" fill="#ffd95e"/>
+      <circle cx="58" cy="41" r="16" fill="#fff" fill-opacity=".92"/><path d="M53 32 L68 41 L53 50 Z" fill="#24282b"/>`),
   },
   printer_3d: {
     name: "3D printer",
@@ -1426,6 +1589,40 @@ const CONSUMERS = {
       <rect x="94" y="8" width="33" height="80" rx="5" fill="url(#case)" stroke="#8d949b" stroke-width="1.500"/>
       <path d="M101 19 H120 M101 27 H120" stroke="#a9b2ba" stroke-width="3" stroke-linecap="round"/>
       <circle cx="110.500" cy="64" r="10" fill="#1d2023" stroke="#4fd0e0" stroke-width="2.500"/><circle cx="110.500" cy="42" r="3.500" fill="#45c16c"/>`),
+  },
+  server: {
+    name: "Server / NAS",
+    picture: drawing(96, 100, `
+      <defs>${gradient("body", "#5d656c", "#2e3337")}</defs>
+      <rect x="14" y="91" width="14" height="6" rx="2" fill="#5c646b"/><rect x="68" y="91" width="14" height="6" rx="2" fill="#5c646b"/>
+      <rect x="4" y="4" width="88" height="88" rx="8" fill="url(#body)" stroke="#a9b2ba" stroke-width="1.500"/>
+      ${[12, 38, 64]
+        .map((y, i) => `<rect x="12" y="${y}" width="72" height="21" rx="4" fill="#1d2023" stroke="#8d949b" stroke-width="1.500"/>
+          <path d="M21 ${y + 10.5} H51" stroke="#a9b2ba" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="63" cy="${y + 10.5}" r="3.500" fill="${i === 1 ? "#ffc94d" : "#4fd0e0"}"/><circle cx="75" cy="${y + 10.5}" r="3.500" fill="#45c16c"/>`)
+        .join("")}`),
+  },
+  light: {
+    name: "Light",
+    picture: drawing(100, 110, `
+      <defs>${gradient("glass", "#fff0a8", "#ffc52e")}${gradient("base", "#c3c8cd", "#7f868d")}</defs>
+      <path d="M50 3 V12 M17 16 L23 22 M83 16 L77 22 M3 49 H12 M88 49 H97" stroke="#f5a623" stroke-width="5" stroke-linecap="round"/>
+      <path d="M50 20 A29 29 0 0 0 31 71 Q37 76 38 84 H62 Q63 76 69 71 A29 29 0 0 0 50 20 Z" fill="url(#glass)" stroke="#d99a1c" stroke-width="2"/>
+      <path d="M40 52 L46 60 L50 52 L54 60 L60 52 M46 60 V83 M54 60 V83" fill="none" stroke="#c77d0a" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 47 A19 19 0 0 1 41 33" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <rect x="37" y="84" width="26" height="15" rx="3" fill="url(#base)" stroke="#5c646b" stroke-width="1.500"/>
+      <path d="M37 89 H63 M37 94 H63" stroke="#5c646b" stroke-width="2"/><path d="M43 99 H57 L54 105 H46 Z" fill="#5c646b"/>`),
+  },
+  lamp: {
+    name: "Lamp",
+    picture: drawing(90, 116, `
+      <defs>${gradient("shade", "#ffe9a0", "#f3b13c")}</defs>
+      <path d="M17 44 H73 L86 82 H4 Z" fill="#ffd95e" fill-opacity=".28"/>
+      <path d="M45 44 V104" stroke="#7f868d" stroke-width="5"/>
+      <path d="M60 44 V60" stroke="#8d949b" stroke-width="2"/><circle cx="60" cy="63" r="3.500" fill="#8d949b"/>
+      <path d="M31 5 H59 L75 45 H15 Z" fill="url(#shade)" stroke="#c98a1f" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M34 11 L23 39" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+      <path d="M22 110 Q22 101 34 101 H56 Q68 101 68 110 Z" fill="#5c646b" stroke="#8d949b" stroke-width="1.500"/>`),
   },
   other: {
     name: "Consumer",

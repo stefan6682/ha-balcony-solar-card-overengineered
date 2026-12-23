@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.21.0
+
+- New: 13 more pictures for consumers: `light`, `lamp`, `wallbox`, `e_bike`, `dishwasher`, `oven`, `coffee_machine`, `freezer`, `sauna`, `pool_pump`, `aquarium`, `tv` and `server` (also for a NAS).
+
 ## 2.20.0
 
 - Changed: the visual editor has three tabs, Devices, Display and Behaviour. The groups and their options are the same as before. The editor of the chart card has the first two.

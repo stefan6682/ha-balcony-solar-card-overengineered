@@ -6,6 +6,33 @@ A Home Assistant dashboard card that shows the live energy flow of a balcony sol
 
 ![The card in the light and dark theme, with sample data and all optional parts turned on](images/screenshot.png)
 
+**A regular setup: PowerStream with one Delta 2 Max and 2+2 panels.** One panel is on each solar input of the PowerStream, and two panels are on the Delta 2 Max:
+
+```text
+1 panel  ─────────────────► PowerStream (solar input 1) ─┐
+1 panel  ─────────────────► PowerStream (solar input 2) ─┼─► Home
+2 panels ─► Delta 2 Max ◄─► PowerStream (battery port)  ─┘
+```
+
+```yaml
+type: custom:balcony-solar-card-overengineered
+solar_2_source: panels # a panel instead of a battery on solar input 2
+show_pictures: true
+show_totals: false # remove this line once you add energy sensors, e.g. of a smart plug
+inverter_solar_1: sensor.power_stream_solar_1_watts
+inverter_solar_2: sensor.power_stream_solar_2_watts
+inverter_battery: sensor.power_stream_battery_input_watts
+inverter_output: sensor.power_stream_inverter_output_watts
+port_level: sensor.delta_2_max_battery_level
+port_solar_1: sensor.delta_2_max_solar_1_in_power
+port_solar_2: sensor.delta_2_max_solar_2_in_power
+port_in: sensor.delta_2_max_total_in_power
+port_out: sensor.delta_2_max_total_out_power
+grid_power: sensor.YOUR_GRID_METER_POWER
+```
+
+The entity names are the usual ones of the EcoFlow integration; yours may differ. If two panels share one input, set `solar_1_panels: 2`. More sensors are listed under [Configuration](#configuration).
+
 How the system is wired by default (you can [change the panels and solar inputs](#panels-and-solar-inputs)):
 
 ```text
@@ -363,18 +390,31 @@ The card shows the combined power of all consumers and the three that use the mo
 | `consumer_picture` | Picture |
 | --- | --- |
 | `car` | Electric car |
+| `wallbox` | Wallbox |
+| `e_bike` | E-bike |
 | `heating` | Heating |
 | `heat_pump` | Heat pump |
 | `boiler` | Water heater |
 | `air_conditioner` | Air conditioner |
 | `washing_machine` | Washing machine |
 | `dryer` | Dryer |
+| `dishwasher` | Dishwasher |
+| `oven` | Oven |
+| `coffee_machine` | Coffee machine |
+| `freezer` | Chest freezer |
 | `fridge` | Fridge |
+| `sauna` | Sauna |
+| `pool_pump` | Pool pump |
+| `aquarium` | Aquarium |
+| `tv` | TV |
 | `printer_3d` | 3D printer, open frame |
 | `prusa_core_one` | Prusa CORE One+, enclosed 3D printer |
 | `network_switch` | Network switch |
 | `router` | Router |
 | `pc` | PC |
+| `server` | Server or NAS |
+| `light` | Light bulb |
+| `lamp` | Floor lamp |
 | `other` | Plug, for anything else (default) |
 
 The picture is only shown with `show_pictures: true`. Consumers are treated as part of the home consumption, so their power is not added to it.

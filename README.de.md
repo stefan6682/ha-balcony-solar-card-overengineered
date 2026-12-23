@@ -10,7 +10,7 @@ So ist die Anlage standardmäßig verkabelt (du kannst [Module und Solareingäng
 
 ```text
 1 Modul  ─────────────────► PowerStream (Solareingang 1)    ─┐
-3 Module ─► 2x Noah 2000 ─► PowerStream (Solareingang 2)    ─┼─► Haus (Shelly-Steckdose)
+3 Module ─► 2x Noah 2000 ─► PowerStream (Solareingang 2)    ─┼─► Haus (smarte Steckdose)
 2 Module ─► Delta 2 Max ◄─► PowerStream (Batterieanschluss) ─┘
 ```
 
@@ -19,7 +19,7 @@ Die Karte zeigt:
 - die Leistung jeder Modulgruppe und die Richtung jedes Energieflusses
 - den Akku des Delta 2 Max: Ladestand gesamt, Hauptgerät, Zusatzakku, Temperatur und Restzeit, mit einer Markierung an der Entladegrenze
 - die Noah-Akkus: Ladestand gesamt, jeder einzelne Akku, Temperatur und Lade- oder Entladeleistung (sobald du die Noah-Entitäten eingetragen hast)
-- die von der Shelly-Steckdose gemessene Energie von heute, diesem Monat und diesem Jahr
+- die von einer smarten Steckdose (z. B. Shelly Plug) gemessene Energie von heute, diesem Monat und diesem Jahr
 - die Leistung, die du aus dem Netz beziehst oder einspeist; beim Einspeisen läuft die Linie vom Haus zum Netz, in einer eigenen Farbe
 - den aktuellen Hausverbrauch, berechnet aus Netzleistung plus Ausgangsleistung des PowerStream
 - die am PowerStream eingestellte Leistung (auf Wunsch mit Regler)
@@ -70,7 +70,7 @@ lovelace:
 
 Bearbeite das Dashboard, wähle **Karte hinzufügen** und suche nach **Balcony Solar Card**. Alles lässt sich im visuellen Editor einstellen.
 
-Oben zeigt der Editor, wie mit den aktuellen Einstellungen alles verbunden ist, zum Beispiel „3 Module → 2× Noah 2000“.
+Der Editor hat drei Reiter: **Geräte** (die Verschaltung, die Sensoren und die Verbraucher), **Anzeige** (Darstellung, Summen, Diagramme, Farben und Bilder) und **Verhalten** (Bedienelemente, Aktionen beim Tippen, Warnungen und bewegte Punkte). Oben unter **Geräte** zeigt er, wie mit den aktuellen Einstellungen alles verbunden ist, zum Beispiel „3 Module → 2× Noah 2000“.
 
 Alle Entitäten sind anfangs leer. Für den PowerStream und den Delta 2 Max mit der EcoFlow-Integration heißen sie meist so (ersetze die Namen in Großbuchstaben durch deine):
 
@@ -115,7 +115,7 @@ battery_temperature: sensor.SERIAL_bat0_temperature
 battery_charge: sensor.SERIAL_charging_power
 battery_discharge: sensor.SERIAL_discharge_power
 battery_status: binary_sensor.SERIAL_connectivity
-shelly_power: sensor.DEINE_SHELLY_LEISTUNG
+plug_power: sensor.DEINE_SHELLY_LEISTUNG
 ```
 
 ### Beispielkonfigurationen
@@ -124,7 +124,7 @@ shelly_power: sensor.DEINE_SHELLY_LEISTUNG
 
 **EcoFlow PowerStream mit Delta 2 Max und Noah 2000** (die Standard-Verschaltung): beide Blöcke oben zusammen.
 
-**Zendure SolarFlow 2000 mit 4 Akkupacks und ein APsystems EZ1-M** (links im Bild): Die Module hängen am SolarFlow, der SolarFlow speist Solareingang 1 des Wechselrichters, und eine Shelly-Steckdose misst, was ins Haus geht.
+**Zendure SolarFlow 2000 mit 4 Akkupacks und ein APsystems EZ1-M** (links im Bild): Die Module hängen am SolarFlow, der SolarFlow speist Solareingang 1 des Wechselrichters, und eine smarte Steckdose (z. B. Shelly Plug) misst, was ins Haus geht.
 
 ```yaml
 type: custom:balcony-solar-card-overengineered
@@ -151,7 +151,7 @@ battery_level_4: sensor.solarflow_batterie_4_soclevel
 battery_temperature: sensor.solarflow_batterie_1_maxtemp
 battery_charge: sensor.solarflow_pack_input_power
 battery_discharge: sensor.solarflow_output_pack_power
-shelly_power: sensor.DEINE_SHELLY_LEISTUNG
+plug_power: sensor.DEINE_SHELLY_LEISTUNG
 energy_today: sensor.DEIN_SHELLY_ENERGIE_HEUTE
 energy_month: sensor.DEIN_SHELLY_ENERGIE_MONAT
 energy_year: sensor.DEIN_SHELLY_ENERGIE_JAHR
@@ -179,7 +179,7 @@ battery_solar: sensor.DEINE_SOLARLEISTUNG
 battery_level: sensor.DEIN_LADESTAND
 battery_charge: sensor.DEINE_LADELEISTUNG
 battery_discharge: sensor.DEINE_ENTLADELEISTUNG
-shelly_power: sensor.DEINE_AUSGANGSLEISTUNG
+plug_power: sensor.DEINE_AUSGANGSLEISTUNG
 energy_today: sensor.DEINE_AUSGANGSENERGIE_HEUTE
 grid_power: sensor.DEIN_STROMZAEHLER_LEISTUNG
 ```
@@ -235,7 +235,7 @@ Zahlen erscheinen im **Zahlenformat**, das in deinem Home-Assistant-Profil einge
 
 Die Gesamtkapazität gewichtet jeden Ladestand mit der Kapazität des Akkus. Hat ein Akku nur einen Gesamt-Ladestand, zählt die Kapazität aller seiner Einheiten, zum Beispiel `battery_capacity_1` und `battery_capacity_2` bei 2× Noah.
 
-Bis Version 1.24.0 begannen die Optionen des Akkus an den Solareingängen mit `noah_` (`noah_battery` heißt jetzt `battery_model`, `picture_noah` heißt `picture_battery`, und der Eingangswert `noah` heißt `battery`). Bis Version 1.25.0 begannen die Optionen des Akkus am Batterieanschluss mit `delta_` (`delta_battery` heißt jetzt `port_model`, `picture_delta` heißt `picture_port`). Die alten Namen funktionieren weiter; der Editor speichert die neuen. Bis Version 2.16.1 begannen die Optionen des Wechselrichters mit `ps_` (`picture_powerstream` heißt jetzt `picture_inverter`). Diese alten Namen funktionieren nicht mehr: Benenne sie in deinem YAML in `inverter_…` um oder trage die Sensoren im Editor neu ein.
+Bis Version 1.24.0 begannen die Optionen des Akkus an den Solareingängen mit `noah_` (`noah_battery` heißt jetzt `battery_model`, `picture_noah` heißt `picture_battery`, und der Eingangswert `noah` heißt `battery`). Bis Version 1.25.0 begannen die Optionen des Akkus am Batterieanschluss mit `delta_` (`delta_battery` heißt jetzt `port_model`, `picture_delta` heißt `picture_port`). Die alten Namen funktionieren weiter; der Editor speichert die neuen. Bis Version 2.16.1 begannen die Optionen des Wechselrichters mit `ps_` (`picture_powerstream` heißt jetzt `picture_inverter`). Diese alten Namen funktionieren nicht mehr: Benenne sie in deinem YAML in `inverter_…` um oder trage die Sensoren im Editor neu ein. Bis Version 2.19.0 hieß `plug_power` noch `shelly_power`; benenne es ebenfalls um, denn der alte Name funktioniert nicht mehr.
 
 ### Solarmodule und Solareingänge
 
@@ -285,7 +285,7 @@ Wähle einen anderen Wechselrichter, wenn du keinen PowerStream hast:
 | `growatt_neo` | Growatt NEO 800M-X |
 | `tsun` | TSUN TSOL-MS800 |
 | `generic_inverter` | Anderer Wechselrichter |
-| `integrated` | Im Akku eingebaut: kein eigenes Wechselrichter-Feld, die Linie geht vom Akku direkt zum Haus. Alle Module hängen am Akku (`battery_panels`), am Batterieanschluss ist nichts. Die Leistung ins Haus kommt aus `inverter_output` oder `shelly_power` |
+| `integrated` | Im Akku eingebaut: kein eigenes Wechselrichter-Feld, die Linie geht vom Akku direkt zum Haus. Alle Module hängen am Akku (`battery_panels`), am Batterieanschluss ist nichts. Die Leistung ins Haus kommt aus `inverter_output` oder `plug_power` |
 
 Mit `inverter_name` gibst du ihm einen eigenen Namen. Bei allen Wechselrichtern außer dem PowerStream sind die Sensoren `inverter_…` leer. Trage die ein, die du hast:
 
@@ -409,7 +409,7 @@ Am besten sehen PNG-Dateien mit transparentem Hintergrund aus. Ein Bild, das sic
 
 ### Farben
 
-Die Karte verwendet die Farben deines Designs und Hellgrün für das Haus. Eigene Farben wählst du im Editor unter **Farben**, oder du trägst eine CSS-Farbe oder `[Rot, Grün, Blau]` ein:
+Die Karte verwendet die Farben deines Designs und Hellgrün für das Haus. Eigene Farben wählst du im Editor unter **Anzeige → Farben**, oder du trägst eine CSS-Farbe oder `[Rot, Grün, Blau]` ein:
 
 ```yaml
 solar_color: "#ffb300"
@@ -442,7 +442,7 @@ Die Karte sieht eine neue Meldung nur, wenn sich ein Wert ändert. Ein Solareing
 
 ### Autarkie
 
-`show_self_sufficiency: true` zeigt den Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam. Dafür braucht die Karte `grid_power` und die Ausgangsleistung des Wechselrichters (`shelly_power`, sonst `inverter_output`). Wie die Solarenergie wird sie aus den 5-Minuten-Mittelwerten seit Mitternacht berechnet:
+`show_self_sufficiency: true` zeigt den Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam. Dafür braucht die Karte `grid_power` und die Ausgangsleistung des Wechselrichters (`plug_power`, sonst `inverter_output`). Wie die Solarenergie wird sie aus den 5-Minuten-Mittelwerten seit Mitternacht berechnet:
 
 - Hausverbrauch = Ausgangsleistung des Wechselrichters + Netzbezug − Einspeisung
 - Autarkie = (Ausgangsleistung des Wechselrichters − Einspeisung) ÷ Hausverbrauch
@@ -455,7 +455,7 @@ Bei vier Summen stehen sie im normalen Layout in zwei Reihen zu je zwei, in der 
 
 ### Diagramm
 
-`show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), den Ausgang des Wechselrichters (gestrichelt, aus `shelly_power`, sonst `inverter_output`), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
+`show_chart: true` zeigt die Leistung seit Mitternacht: Solar (alle Module zusammen), den Ausgang des Wechselrichters (gestrichelt, aus `plug_power`, sonst `inverter_output`), Hausverbrauch und Netz, unter null beim Einspeisen. Es verwendet die 5-Minuten-Mittelwerte, die Home Assistant aufzeichnet, braucht also Leistungssensoren mit `state_class` und wird alle 5 Minuten aktualisiert. Eine Linie, deren Sensoren fehlen, wird weggelassen.
 
 Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ein, ein weiterer öffnet es wieder. Zeige auf das Diagramm oder tippe am Handy darauf, um die Werte zu dieser Uhrzeit zu sehen. Unter dem Diagramm steht bei jedem Namen die Leistung im Moment. Klicke auf einen Namen, um seine Linie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit ‹ und › neben dem Titel gehst du tageweise zurück und vor; ein vergangener Tag zeigt über dem Diagramm seine Solarenergie, den Wechselrichter, den Hausverbrauch, den Netzbezug und die Einspeisung. Home Assistant hebt die 5-Minuten-Werte standardmäßig 10 Tage auf; ältere Tage werden aus den Stundenwerten gezeichnet. Mit `grid_energy_in`, `grid_energy_out` oder `energy_year` kommen diese Summen eines vergangenen Tages von den Zählern, das ist genauer; der Hausverbrauch ist dann die Energie des Wechselrichters plus Netzbezug minus Einspeisung. `charts_foldable: false` schaltet das Einklappen für beide Diagramme aus, sie bleiben dann immer offen.
 
@@ -465,7 +465,7 @@ Ein Klick auf den Titel, zum Beispiel **Leistung heute**, klappt das Diagramm ei
 
 `show_week: true` zeigt für jeden der letzten 7 Tage Balken: Solarenergie, Netzbezug und Einspeisung. Zeige auf einen Tag, um seine Werte zu sehen. Sie verwendet die stündlichen Langzeitstatistiken der Modul-Sensoren und von `grid_power`, deshalb wächst der Balken von heute einmal pro Stunde.
 
-`week_output: true` fügt einen grünen Balken für die Energie hinzu, die der Wechselrichter geliefert hat, aus der täglichen oder monatlichen Änderung von `energy_year`, zum Beispiel der Jahresenergie der Shelly-Steckdose.
+`week_output: true` fügt einen grünen Balken für die Energie hinzu, die der Wechselrichter geliefert hat, aus der täglichen oder monatlichen Änderung von `energy_year`, zum Beispiel der Jahresenergie der smarten Steckdose.
 
 Ein Klick auf den Titel klappt die Balken ein, ein weiterer öffnet sie wieder. Die Knöpfe **7 Tage**, **30 Tage** und **12 Monate** über den Balken wechseln zwischen der letzten Woche, dem letzten Monat und dem letzten Jahr mit einem Balken je Monat; `week_days: 30` oder `12` beginnt damit. Die Monate werden einmal am Tag geladen. Klicke auf einen Namen unter den Balken, um sie auszublenden, und noch einmal, um sie wieder zu zeigen. Mit `show_chart: true` zeigt ein Klick auf einen Tag dessen Leistung im Tagesdiagramm; ein Klick auf denselben Tag, auf heute oder auf **Zurück zu heute** führt zurück. Monate lassen sich nicht im Tagesdiagramm öffnen.
 
@@ -486,7 +486,7 @@ inverter_solar_1: sensor.power_stream_solar_1_watts
 inverter_solar_2: sensor.power_stream_solar_2_watts
 inverter_battery: sensor.power_stream_battery_input_watts
 inverter_output: sensor.power_stream_inverter_output_watts
-shelly_power: sensor.DEINE_SHELLY_LEISTUNG # optional; statt inverter_output
+plug_power: sensor.DEINE_SHELLY_LEISTUNG # optional; statt inverter_output
 energy_year: sensor.DEIN_SHELLY_ENERGIE_JAHR
 grid_power: sensor.DEIN_STROMZAEHLER_LEISTUNG
 grid_energy_in: sensor.DEIN_STROMZAEHLER_BEZUG # optional; genauere Netzenergie
@@ -536,14 +536,14 @@ Die Punkte auf den Linien laufen umso schneller, je mehr Leistung fließt, in 8 
 
 ### Entitäten
 
-Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten Solareingänge, den Akku-Anschluss, wenn dort ein Akku ist, die Ausgangsleistung des Wechselrichters (oder `shelly_power`) und `grid_power`. Er listet jeden, der nicht gesetzt ist, nicht existiert, nicht in W oder kW misst oder keine `state_class` hat, während ein Diagramm oder eine Summe seine Statistik braucht.
+Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten Solareingänge, den Akku-Anschluss, wenn dort ein Akku ist, die Ausgangsleistung des Wechselrichters (oder `plug_power`) und `grid_power`. Er listet jeden, der nicht gesetzt ist, nicht existiert, nicht in W oder kW misst oder keine `state_class` hat, während ein Diagramm oder eine Summe seine Statistik braucht.
 
 | Option | Standard |
 | --- | --- |
 | `inverter_status` | keine; der Status des Wechselrichters wird nicht geprüft |
 | `inverter_solar_1`, `inverter_solar_2` | keine; die Module an den Solareingängen zeigen „–“ |
 | `inverter_battery` | keine; die Linie zum Batterieanschluss zeigt keine Leistung |
-| `inverter_output` | keine; die Leistung ins Haus zeigt „–“, außer `shelly_power` ist eingetragen |
+| `inverter_output` | keine; die Leistung ins Haus zeigt „–“, außer `plug_power` ist eingetragen |
 | `inverter_load` | keine; kein Schieberegler |
 | `inverter_mode` | keine; keine Priorität-Auswahl |
 | `inverter_min_level` | keine; keine Markierung an der Entladegrenze des Akkus am Batterieanschluss |
@@ -570,7 +570,7 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 | `battery_status` | keine; die Verbindung des Akkus wird nicht geprüft |
 | `battery_health`, `port_health` | keine; Gesundheitszustand in %, erscheint hinter der Tätigkeit im Akku-Feld |
 | `battery_cycles`, `port_cycles` | keine; Ladezyklen, erscheinen, wenn kein Gesundheitszustand eingetragen ist |
-| `shelly_power` | keine; die Ausgangsleistung des PowerStream kommt von `inverter_output` |
+| `plug_power` | keine; die Ausgangsleistung des PowerStream kommt von `inverter_output` |
 
 `inverter_battery` muss positiv sein, wenn der Delta 2 Max den PowerStream speist, und negativ, wenn er geladen wird.
 

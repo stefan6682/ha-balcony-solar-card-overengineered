@@ -4,12 +4,12 @@
  * Default wiring; the panels and both solar inputs can be configured:
  *
  *   1 panel  ───────────────► PowerStream (solar 1)
- *   3 panels ► 2x Noah 2000 ► PowerStream (solar 2) ──► home (Shelly plug)
+ *   3 panels ► 2x Noah 2000 ► PowerStream (solar 2) ──► home (smart plug)
  *   2 panels ► Delta 2 Max ◄► PowerStream (battery port)
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.19.0";
+const VERSION = "2.20.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -190,7 +190,7 @@ const DEFAULTS = {
   noah_discharge: "", // discharging power
   noah_health: "", // state of health in %
   noah_cycles: "", // charge cycles
-  shelly_power: "", // live power of the Shelly plug; replaces ps_output as the PowerStream output
+  plug_power: "", // live power of the smart plug at the inverter (e.g. Shelly Plug); replaces ps_output as the PowerStream output
 };
 
 // Below this card width (px) the widescreen layout would be too small to read
@@ -223,7 +223,7 @@ const PICTURES = ["picture_noah", "picture_delta", "picture_powerstream"];
 // The batteries were called noah_… (at the solar inputs) and delta_… (at the battery port) in the
 // configuration; inside the card they still are. The configuration uses battery_… and port_…,
 // and the old names still work. The inverter options are inverter_… in the configuration and ps_… inside;
-// the old ps_… and picture_powerstream names are not read any more.
+// the old names ps_…, picture_powerstream and shelly_power (now plug_power) are not read any more.
 const RENAMED = Object.fromEntries([
   ...Object.keys(DEFAULTS).filter((key) => key.startsWith("ps_")).map((key) => [key, `inverter_${key.slice(3)}`]),
   ["picture_powerstream", "picture_inverter"],
@@ -235,7 +235,7 @@ const RENAMED = Object.fromEntries([
 
 const toInternal = (config) => {
   const c = { ...config };
-  for (const key of Object.keys(c)) if (key.startsWith("ps_") || key === "picture_powerstream") delete c[key];
+  for (const key of Object.keys(c)) if (key.startsWith("ps_") || ["picture_powerstream", "shelly_power"].includes(key)) delete c[key];
   for (const [old, now] of Object.entries(RENAMED)) {
     if (now in c) {
       c[old] = c[now];
@@ -391,6 +391,9 @@ const GERMAN = {
   "State of health (%)": "Gesundheitszustand (%)",
   "Charge cycles": "Ladezyklen",
   Wiring: "Verschaltung",
+  Devices: "Geräte",
+  Display: "Anzeige",
+  Behaviour: "Verhalten",
   "Solar input": "Solareingang",
   "battery port": "Batterieanschluss",
   "Show warnings (offline, empty battery)": "Warnungen anzeigen (offline, Akku leer)",
@@ -464,7 +467,7 @@ const GERMAN = {
   "Power sensor (adds the consumer)": "Leistungssensor (fügt den Verbraucher hinzu)",
   "Name (empty: name of the picture)": "Name (leer: Name des Bildes)",
   Picture: "Bild",
-  "Shelly plug": "Shelly-Steckdose",
+  "Smart plug (e.g. Shelly Plug)": "Smarte Steckdose (z. B. Shelly Plug)",
   Status: "Status",
   "Solar input 1 power": "Leistung Solareingang 1",
   "Solar input 2 power": "Leistung Solareingang 2",
@@ -614,6 +617,9 @@ const FRENCH = {
   "State of health (%)": "État de santé (%)",
   "Charge cycles": "Cycles de charge",
   Wiring: "Câblage",
+  Devices: "Appareils",
+  Display: "Affichage",
+  Behaviour: "Comportement",
   "Solar input": "Entrée solaire",
   "battery port": "port batterie",
   "Show warnings (offline, empty battery)": "Afficher les avertissements (hors ligne, batterie vide)",
@@ -687,7 +693,7 @@ const FRENCH = {
   "Power sensor (adds the consumer)": "Capteur de puissance (ajoute le consommateur)",
   "Name (empty: name of the picture)": "Nom (vide : nom de l'image)",
   Picture: "Image",
-  "Shelly plug": "Prise Shelly",
+  "Smart plug (e.g. Shelly Plug)": "Prise connectée (p. ex. Shelly Plug)",
   Status: "État",
   "Solar input 1 power": "Puissance de l'entrée solaire 1",
   "Solar input 2 power": "Puissance de l'entrée solaire 2",
@@ -837,6 +843,9 @@ const DUTCH = {
   "State of health (%)": "Gezondheid (%)",
   "Charge cycles": "Laadcycli",
   Wiring: "Bedrading",
+  Devices: "Apparaten",
+  Display: "Weergave",
+  Behaviour: "Gedrag",
   "Solar input": "Zonne-ingang",
   "battery port": "batterijaansluiting",
   "Show warnings (offline, empty battery)": "Waarschuwingen tonen (offline, lege batterij)",
@@ -910,7 +919,7 @@ const DUTCH = {
   "Power sensor (adds the consumer)": "Vermogenssensor (voegt de verbruiker toe)",
   "Name (empty: name of the picture)": "Naam (leeg: naam van de afbeelding)",
   Picture: "Afbeelding",
-  "Shelly plug": "Shelly-stekker",
+  "Smart plug (e.g. Shelly Plug)": "Slimme stekker (bijv. Shelly Plug)",
   Status: "Status",
   "Solar input 1 power": "Vermogen zonne-ingang 1",
   "Solar input 2 power": "Vermogen zonne-ingang 2",
@@ -1060,6 +1069,9 @@ const ITALIAN = {
   "State of health (%)": "Stato di salute (%)",
   "Charge cycles": "Cicli di carica",
   Wiring: "Collegamenti",
+  Devices: "Dispositivi",
+  Display: "Aspetto",
+  Behaviour: "Comportamento",
   "Solar input": "Ingresso solare",
   "battery port": "porta batteria",
   "Show warnings (offline, empty battery)": "Mostra gli avvisi (offline, batteria scarica)",
@@ -1133,7 +1145,7 @@ const ITALIAN = {
   "Power sensor (adds the consumer)": "Sensore di potenza (aggiunge l'utenza)",
   "Name (empty: name of the picture)": "Nome (vuoto: nome dell'immagine)",
   Picture: "Immagine",
-  "Shelly plug": "Presa Shelly",
+  "Smart plug (e.g. Shelly Plug)": "Presa smart (ad es. Shelly Plug)",
   Status: "Stato",
   "Solar input 1 power": "Potenza ingresso solare 1",
   "Solar input 2 power": "Potenza ingresso solare 2",
@@ -2686,7 +2698,7 @@ class BalconySolarCard extends HTMLElement {
 
     const open = (el) => {
       let key = el.dataset.entity;
-      if (key === "ps_output" && this._config.shelly_power) key = "shelly_power";
+      if (key === "ps_output" && this._config.plug_power) key = "plug_power";
       // Without its own sensor, Solar now opens the only solar input there is
       if (key === "solar_power" && !this._config.solar_power) key = this._solarNowKey();
       const entityId = key && this._config[key];
@@ -3008,7 +3020,7 @@ class BalconySolarCard extends HTMLElement {
     this._text("delta-sub", this._withHealth("delta", activity));
     this._fitSub("delta", 352, 288);
 
-    const outputId = c.shelly_power || c.ps_output;
+    const outputId = c.plug_power || c.ps_output;
     const statistics = [
       ...(c.show_solar_energy ? this._solarStatistics() : []),
       ...(c.show_self_sufficiency ? [outputId, c.grid_power] : []),
@@ -3032,7 +3044,7 @@ class BalconySolarCard extends HTMLElement {
 
     // PowerStream and home
     const load = this._pendingValue("ps_load", this._number("ps_load"));
-    const rawOutput = this._power(c.shelly_power ? "shelly_power" : "ps_output");
+    const rawOutput = this._power(c.plug_power ? "plug_power" : "ps_output");
     // A plug may report feed-in as negative; the direction here is always towards home
     const output = rawOutput === null ? null : Math.abs(rawOutput);
     const grid = this._power("grid_power");
@@ -3252,7 +3264,7 @@ class BalconySolarCard extends HTMLElement {
     const levels = (keys) => keys.map((key) => this._number(key)).filter((n) => n !== null);
     const devices = [
       { id: "n-ps", name: this._names.inverter, status: "ps_status", used: true,
-        sensors: ["ps_solar_1", "ps_solar_2", "ps_battery", "ps_output", "shelly_power"] },
+        sensors: ["ps_solar_1", "ps_solar_2", "ps_battery", "ps_output", "plug_power"] },
       { id: "n-delta", name: this._names.delta, status: "delta_status", used: this._hasDelta,
         levels: levels(["delta_level", "delta_main_level", "delta_extra_level"]), limit: this._number("ps_min_level"),
         sensors: ["delta_level", "delta_in", "delta_out", "delta_solar_1", "delta_solar_2"] },
@@ -3335,7 +3347,7 @@ class BalconySolarCard extends HTMLElement {
   // Home consumption = inverter output + drawn from the grid - fed into the grid.
   _renderSelfSufficiency() {
     const c = this._config;
-    const output = c.shelly_power || c.ps_output;
+    const output = c.plug_power || c.ps_output;
     const split = this._solar?.split;
     let share = null;
     const grid = this._gridToday();
@@ -3379,7 +3391,7 @@ class BalconySolarCard extends HTMLElement {
   // after a click in the week chart those of that day
   _renderChart() {
     const c = this._config;
-    const output = c.shelly_power || c.ps_output;
+    const output = c.plug_power || c.ps_output;
     const grid = c.grid_power;
     const day = this._chartDay;
     let series = this._solar?.series;
@@ -3497,7 +3509,7 @@ class BalconySolarCard extends HTMLElement {
     }
     if (c.chart_battery && this._hasDelta) battery.push(this._power("ps_battery"));
     const grid = this._power("grid_power");
-    const output = this._power(c.shelly_power ? "shelly_power" : "ps_output");
+    const output = this._power(c.plug_power ? "plug_power" : "ps_output");
     return {
       solar: c.solar_power ? this._power("solar_power") : total(this._solarKeys(c.noah_solar).map((key) => this._power(key)).map((v) => (v === null ? null : Math.abs(v)))),
       battery: total(battery),
@@ -4071,7 +4083,7 @@ const LABELS = {
   energy_today: "Energy today",
   energy_month: "Energy this month",
   energy_year: "Energy this year",
-  shelly_power: "Live power",
+  plug_power: "Live power",
   grid_power: "Grid meter power (negative when exporting)",
   grid_energy_in: "Energy meter drawn from the grid (kWh, optional, more precise)",
   grid_energy_out: "Energy meter fed into the grid (kWh, optional, more precise)",
@@ -4223,7 +4235,7 @@ const SCHEMA = [
       ])
     )]
   ),
-  section("Shelly plug", [...entityFields("energy_"), ...entityFields("shelly_")]),
+  section("Smart plug (e.g. Shelly Plug)", [...entityFields("energy_"), ...entityFields("plug_")]),
 ];
 
 // The chart card: its layout, the charts and totals, and only the sensors and wiring they are drawn from
@@ -4249,9 +4261,21 @@ const CHART_SCHEMA = [
   sectionOf("Battery at the solar inputs (optional)", ["noah_solar", "noah_energy_today", "noah_charge", "noah_discharge", "noah_level",
     "noah_level_1", "noah_level_2", "noah_level_3", "noah_level_4", "noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "noah_capacity_4"]),
   sectionOf("Grid", ["grid_power", "grid_energy_in", "grid_energy_out"]),
-  sectionOf("Shelly plug", ["shelly_power", "energy_today", "energy_month", "energy_year"]),
+  sectionOf("Smart plug (e.g. Shelly Plug)", ["plug_power", "energy_today", "energy_month", "energy_year"]),
   SCHEMA.find((field) => field.title === "Colours (empty: colours of your theme)"),
 ];
+
+// The tabs of the editor and their groups in order; "" stands for the fields outside of a group (the title)
+const TABS = [
+  ["Devices", ["Panels and solar inputs", "Batteries", "Inverter", "Battery at the battery port", "Battery at the solar inputs (optional)", "Grid", "Smart plug (e.g. Shelly Plug)",
+    "Power consumers (optional)"]],
+  ["Display", ["", "Layout", "Totals at the bottom", "Charts", "Colours (empty: colours of your theme)", "Your own pictures (optional)"]],
+  ["Behaviour", ["Controls", "Tap actions (empty: show the history)", "Warnings", "Lines and moving dots"]],
+];
+// [name, schema] of each tab; a tab without any group of the schema is left out
+const tabsOf = (schema) =>
+  TABS.map(([name, titles]) => [name, titles.flatMap((title) => schema.filter((field) => (field.title ?? "") === title))])
+    .filter(([, fields]) => fields.length);
 
 // Section titles and choices; the labels of the fields are translated when they are shown
 const translateSchema = (schema, language) =>
@@ -4303,7 +4327,7 @@ const requiredEntities = (config) => {
     });
     if (c.delta_battery !== "none") keys.push("ps_battery");
   }
-  keys.push(c.shelly_power ? "shelly_power" : "ps_output", "grid_power");
+  keys.push(c.plug_power ? "plug_power" : "ps_output", "grid_power");
   return keys;
 };
 
@@ -4346,29 +4370,29 @@ class BalconySolarCardEditor extends HTMLElement {
 
   _update() {
     if (!this._config || !this._hass) return;
-    if (!this._form) {
-      this._form = document.createElement("ha-form");
-      this._form.computeLabel = (field) => translate(LABELS[field.name], this._language) ?? field.title ?? field.name;
-      this._form.addEventListener("value-changed", (ev) => {
-        ev.stopPropagation();
-        this._changed(ev.detail.value);
-      });
+    if (!this._tabs) {
+      this._createTabs();
       const version = document.createElement("div");
       version.textContent = `${NAME} v${VERSION}`;
       version.style.cssText = "margin-top: 16px; font-size: 12px; color: var(--secondary-text-color);";
-      // The wiring as it is set now, above the form
+      // The wiring as it is set now, above the devices
       this._wiring = document.createElement("div");
       this._wiring.style.cssText = "margin-bottom: 16px; padding: 8px 12px; border: 1px solid var(--divider-color); border-radius: 8px; font-size: 14px; line-height: 1.6;";
       // Required sensors that are missing or not usable
       this._alert = document.createElement(customElements.get("ha-alert") ? "ha-alert" : "div");
       this._alert.setAttribute("alert-type", "warning");
       this._alert.style.cssText = "display: none; margin-bottom: 16px;";
-      this.append(this._wiring, this._alert, this._form, version);
+      this._tabs[0].panel.append(this._wiring);
+      this.append(this._alert, this._bar, ...this._tabs.map((tab) => tab.panel), version);
+      this._select(0);
     }
     // Home Assistant passes a new hass all the time; a new schema is only needed for another language
     if (this._language !== languageOf(this._hass)) {
       this._language = languageOf(this._hass);
-      this._form.schema = translateSchema(this.constructor.schema, this._language);
+      for (const tab of this._tabs) {
+        tab.button.textContent = translate(tab.name, this._language);
+        if (tab.form) tab.form.schema = translateSchema(tab.schema, this._language);
+      }
     }
     const head = document.createElement("div");
     head.style.cssText = "font-weight: 500;";
@@ -4390,8 +4414,68 @@ class BalconySolarCardEditor extends HTMLElement {
         ...warnings.map((line) => Object.assign(document.createElement("div"), { textContent: line })),
       );
     }
-    this._form.hass = this._hass;
-    this._form.data = { ...this._defaults(this._config), ...this._config };
+    for (const { form } of this._tabs) if (form) this._fill(form);
+  }
+
+  _fill(form) {
+    form.hass = this._hass;
+    form.data = { ...this._defaults(this._config), ...this._config };
+  }
+
+  // The buttons of the tabs and an empty panel for each
+  _createTabs() {
+    const style = document.createElement("style");
+    style.textContent = `
+      .bsc-tabs { display: flex; margin-bottom: 16px; border-bottom: 1px solid var(--divider-color); }
+      .bsc-tabs button { flex: 1; min-width: 0; padding: 12px 4px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none;
+                         color: var(--secondary-text-color); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+      .bsc-tabs button[aria-selected="true"] { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+      .bsc-tabs button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }`;
+    this._bar = document.createElement("div");
+    this._bar.className = "bsc-tabs";
+    this._bar.setAttribute("role", "tablist");
+    this._tabs = tabsOf(this.constructor.schema).map(([name, schema], i) => {
+      const button = document.createElement("button");
+      const panel = document.createElement("div");
+      button.type = "button";
+      button.id = `bsc-tab-${i}`;
+      panel.id = `bsc-panel-${i}`;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-controls", panel.id);
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", button.id);
+      button.addEventListener("click", () => this._select(i));
+      button.addEventListener("keydown", (ev) => {
+        const last = this._tabs.length - 1;
+        const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[ev.key];
+        if (next === undefined) return;
+        ev.preventDefault();
+        this._select(next);
+        this._tabs[next].button.focus();
+      });
+      return { name, schema, button, panel };
+    });
+    this._bar.append(style, ...this._tabs.map((tab) => tab.button));
+  }
+
+  // Each tab has a form of its own, made when it is first opened, so its groups stay open or closed
+  _select(index) {
+    this._tabs.forEach((tab, i) => {
+      tab.button.setAttribute("aria-selected", String(i === index));
+      tab.button.tabIndex = i === index ? 0 : -1;
+      tab.panel.style.display = i === index ? "" : "none";
+    });
+    const tab = this._tabs[index];
+    if (tab.form) return;
+    tab.form = document.createElement("ha-form");
+    tab.form.computeLabel = (field) => translate(LABELS[field.name], this._language) ?? field.title ?? field.name;
+    tab.form.addEventListener("value-changed", (ev) => {
+      ev.stopPropagation();
+      this._changed(ev.detail.value);
+    });
+    tab.form.schema = translateSchema(tab.schema, languageOf(this._hass));
+    this._fill(tab.form);
+    tab.panel.append(tab.form);
   }
 
   // Store only what differs from the defaults; a cleared field is stored as "".

@@ -2,6 +2,11 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.20.0
+
+- Changed: the visual editor has three tabs, Devices, Display and Behaviour. The groups and their options are the same as before. The editor of the chart card has the first two.
+- Changed: the group "Shelly plug" in the editor is now called "Smart plug (e.g. Shelly Plug)", and its option `shelly_power` is now `plug_power`. The old name is no longer read: rename it in your YAML, or enter the sensor again in the editor.
+
 ## 2.19.0
 
 - New: `battery_heating` and `port_heating`, a binary sensor that is on while a battery heats itself (such as the Growatt Noah). While it heats, the battery shows "Heating" in place of charging or discharging, and heat waves rise over its picture.

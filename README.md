@@ -4,6 +4,8 @@
 
 A Home Assistant dashboard card that shows the live energy flow of a balcony solar system: panels, batteries, inverter, grid and home. It started with an EcoFlow PowerStream, a Delta 2 Max and two Growatt Noah 2000, and also works with a Zendure SolarFlow, an APsystems EZ1-M, an EcoFlow Stream and many others.
 
+**Even unusual and complex setups are possible:** panels or a battery on each solar input, a second battery on the battery port, up to four battery packs, a battery with a built-in inverter, and up to 15 power consumers. You choose how everything is connected, and the card draws it.
+
 ![The card in the light and dark theme, with sample data and all optional parts turned on](images/screenshot.png)
 
 **A regular setup: PowerStream with one Delta 2 Max and 2+2 panels.** One panel is on each solar input of the PowerStream, and two panels are on the Delta 2 Max:

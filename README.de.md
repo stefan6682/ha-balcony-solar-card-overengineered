@@ -4,6 +4,8 @@
 
 Eine Dashboard-Karte für Home Assistant, die den aktuellen Energiefluss eines Balkonkraftwerks zeigt: Solarmodule, Akkus, Wechselrichter, Netz und Haus. Sie entstand für einen EcoFlow PowerStream, einen Delta 2 Max und zwei Growatt Noah 2000 und funktioniert auch mit einem Zendure SolarFlow, einem APsystems EZ1-M, einem EcoFlow Stream und vielen anderen.
 
+**Auch ungewöhnliche und komplexe Anlagen sind möglich:** Module oder ein Akku an jedem Solareingang, ein zweiter Akku am Batterieanschluss, bis zu vier Akkupacks, ein Akku mit eingebautem Wechselrichter und bis zu 15 Verbraucher. Du legst fest, wie alles verbunden ist, und die Karte zeichnet es.
+
 ![Die Karte im hellen und dunklen Design, mit Beispieldaten und allen optionalen Teilen](images/screenshot-de.png)
 
 **Eine übliche Anlage: PowerStream mit einem Delta 2 Max und 2+2 Modulen.** An jedem Solareingang des PowerStream hängt ein Modul, zwei Module hängen am Delta 2 Max:

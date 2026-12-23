@@ -31,6 +31,8 @@ port_out: sensor.delta_2_max_total_out_power
 grid_power: sensor.YOUR_GRID_METER_POWER
 ```
 
+![The regular setup by day and at night, with sample data](images/screenshot-regular.png)
+
 The entity names are the usual ones of the EcoFlow integration; yours may differ. If two panels share one input, set `solar_1_panels: 2`. More sensors are listed under [Configuration](#configuration).
 
 How the system is wired by default (you can [change the panels and solar inputs](#panels-and-solar-inputs)):
@@ -386,6 +388,8 @@ consumer_2_picture: heat_pump
 The others follow the same pattern, from `consumer_3_…` to `consumer_15_…`.
 
 The card shows the combined power of all consumers and the three that use the most at the moment. Click one to open its history, or point at the box to see the list of all consumers. Consumers without a value are left out of the total.
+
+![All consumer pictures in the light and dark theme](images/consumers.png)
 
 | `consumer_picture` | Picture |
 | --- | --- |

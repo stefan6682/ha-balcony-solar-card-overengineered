@@ -2,6 +2,11 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.21.1
+
+- Fixed: without a battery at the solar inputs, the grey line of the missing battery covered the moving dots between the panels on solar input 2 and the inverter.
+- New pictures in the README, also for the regular PowerStream setup and of all consumer drawings.
+
 ## 2.21.0
 
 - New: 13 more pictures for consumers: `light`, `lamp`, `wallbox`, `e_bike`, `dishwasher`, `oven`, `coffee_machine`, `freezer`, `sauna`, `pool_pump`, `aquarium`, `tv` and `server` (also for a NAS).

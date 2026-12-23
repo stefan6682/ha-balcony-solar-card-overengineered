@@ -31,6 +31,8 @@ port_out: sensor.delta_2_max_total_out_power
 grid_power: sensor.DEIN_STROMZAEHLER_LEISTUNG
 ```
 
+![Die übliche Anlage am Tag und in der Nacht, mit Beispieldaten](images/screenshot-regular-de.png)
+
 Die Entitäten heißen mit der EcoFlow-Integration meist so; deine können abweichen. Teilen sich zwei Module einen Eingang, setze `solar_1_panels: 2`. Weitere Sensoren stehen unter [Konfiguration](#konfiguration).
 
 So ist die Anlage standardmäßig verkabelt (du kannst [Module und Solareingänge ändern](#solarmodule-und-solareingänge)):
@@ -386,6 +388,8 @@ consumer_2_picture: heat_pump
 Die weiteren folgen demselben Muster, von `consumer_3_…` bis `consumer_15_…`.
 
 Die Karte zeigt die gemeinsame Leistung aller Verbraucher und die drei, die gerade am meisten verbrauchen. Ein Klick auf einen Verbraucher öffnet seinen Verlauf. Zeigst du mit der Maus auf das Feld, erscheint die Liste aller Verbraucher. Verbraucher ohne Wert werden in der Summe nicht mitgezählt.
+
+![Alle Bilder der Verbraucher im hellen und dunklen Design](images/consumers.png)
 
 | `consumer_picture` | Bild |
 | --- | --- |

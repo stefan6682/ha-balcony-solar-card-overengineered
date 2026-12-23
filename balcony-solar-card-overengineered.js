@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.21.0";
+const VERSION = "2.21.1";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -2374,7 +2374,8 @@ class BalconySolarCard extends HTMLElement {
     this._show(["n-delta", "f-delta", "delta-flow"], this._hasDelta);
     this._show(["f-noah-2", "noah-flow-2"], this._noahInputs.length === 2);
     // The line from the battery runs straight to home
-    this._show(["n-ps", "f-noah", "noah-flow"], !this._integrated);
+    this._show(["n-ps"], !this._integrated);
+    this._show(["f-noah", "noah-flow"], noah && !this._integrated);
     if (noah) this._show(["n-noah"], true);
     if (noah) this._$("n-noah").dataset.entity = c.noah_level || this._integrated ? "noah_level" : `ps_solar_${this._noahInputs[0]}`;
   }

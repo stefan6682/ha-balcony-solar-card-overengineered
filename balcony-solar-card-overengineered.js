@@ -9,7 +9,7 @@
  */
 
 // Keep this the same as the release tag on GitHub, which has a "v" in front
-const VERSION = "2.21.1";
+const VERSION = "2.22.0";
 
 // Up to version 1.30.0 the card was called EcoFlow PowerStream Card (custom:ecoflow-powerstream-card);
 // that type still works.
@@ -131,6 +131,7 @@ const DEFAULTS = {
   // All entities are empty by default.
   // Utility meter: + = drawn from the grid, - = exported. Home consumption = grid + PowerStream output.
   grid_power: "",
+  home_power: "", // optional sensor of the home consumption; replaces the calculated value and opens its history
   // Optional energy meters of the grid (kWh, total_increasing). With them the energy drawn from and fed into
   // the grid comes from the meter instead of being added up from grid_power, which is more precise.
   grid_energy_in: "",
@@ -517,6 +518,7 @@ const GERMAN = {
   "Energy this year": "Energie dieses Jahr",
   "Live power": "Aktuelle Leistung",
   "Grid meter power (negative when exporting)": "Leistung des Stromzählers (negativ beim Einspeisen)",
+  "Home consumption power (optional; without it, inverter output plus grid)": "Leistung des Hausverbrauchs (optional; ohne sie Wechselrichter plus Netz)",
 };
 
 const FRENCH = {
@@ -756,6 +758,7 @@ const FRENCH = {
   "Energy this year": "Énergie cette année",
   "Live power": "Puissance actuelle",
   "Grid meter power (negative when exporting)": "Puissance du compteur (négative en injection)",
+  "Home consumption power (optional; without it, inverter output plus grid)": "Puissance de la consommation maison (facultatif ; sinon onduleur plus réseau)",
 };
 
 const DUTCH = {
@@ -995,6 +998,7 @@ const DUTCH = {
   "Energy this year": "Energie dit jaar",
   "Live power": "Huidig vermogen",
   "Grid meter power (negative when exporting)": "Vermogen van de meter (negatief bij teruglevering)",
+  "Home consumption power (optional; without it, inverter output plus grid)": "Vermogen van het huisverbruik (optioneel; anders omvormer plus net)",
 };
 
 const ITALIAN = {
@@ -1234,6 +1238,7 @@ const ITALIAN = {
   "Energy this year": "Energia quest'anno",
   "Live power": "Potenza attuale",
   "Grid meter power (negative when exporting)": "Potenza del contatore (negativa in immissione)",
+  "Home consumption power (optional; without it, inverter output plus grid)": "Potenza del consumo casa (opzionale; altrimenti inverter più rete)",
 };
 
 const languageOf = (hass) => hass?.locale?.language ?? hass?.language ?? "en";
@@ -2118,7 +2123,7 @@ const TEMPLATE = `
       ${node("n-grid", "grid_power", 10, 392, 96, 54, `
         <image class="scene" x="14" y="397" width="88" height="42" href="${GRID_DRAWING}"/>
         <g class="scene-text"><text class="name" x="58" y="412" id="grid-name"></text><text class="value" x="58" y="434" id="grid"></text></g>`)}
-      <g id="n-home" role="img" data-entity="">
+      <g id="n-home" role="img" data-entity="home_power">
         <rect class="box" x="145" y="392" width="130" height="54" rx="12"/>
         <image class="scene" x="166" y="397" width="88" height="42" href="${HOME_DRAWING}"/>
         <g class="scene-text"><text class="name" x="210" y="412" data-t="Home consumption"></text><text class="value" x="210" y="434" id="home"></text></g>
@@ -2257,8 +2262,8 @@ class BalconySolarCard extends HTMLElement {
     this._$("grid-cell").hidden = !show_grid_energy;
     this._$("feed-cell").hidden = !show_feed_in;
     this._$("totals-row").hidden = this._config.show_totals === false;
-    // Home consumption has no sensor to open, so it is only a button with a tap action of its own
-    const homeTap = Boolean(this._tapAction("n-home"));
+    // Without a sensor of its own, Home consumption is only a button with a tap action
+    const homeTap = Boolean(this._config.home_power || this._tapAction("n-home"));
     this._$("n-home").classList.toggle("node", homeTap);
     this._$("n-home").setAttribute("role", homeTap ? "button" : "img");
     if (homeTap) this._$("n-home").setAttribute("tabindex", "0");
@@ -3221,9 +3226,9 @@ class BalconySolarCard extends HTMLElement {
     const outputId = c.plug_power || c.ps_output;
     const statistics = [
       ...(c.show_solar_energy ? this._solarStatistics() : []),
-      ...(c.show_self_sufficiency ? [outputId, c.grid_power] : []),
+      ...(c.show_self_sufficiency ? [outputId, c.grid_power, c.home_power] : []),
       ...(c.show_grid_energy || c.show_feed_in ? [c.grid_power] : []),
-      ...(c.show_chart ? [...this._chartSolar(), ...this._chartBattery().map(([id]) => id), outputId, c.grid_power] : []),
+      ...(c.show_chart ? [...this._chartSolar(), ...this._chartBattery().map(([id]) => id), outputId, c.grid_power, c.home_power] : []),
     ].filter(Boolean);
     if (statistics.length) this._loadToday([...new Set(statistics)]);
     const meters = [c.grid_energy_in, c.grid_energy_out].filter(Boolean);
@@ -3255,7 +3260,7 @@ class BalconySolarCard extends HTMLElement {
     this._flow("f-grid", grid);
     // Feed-in runs from Home to the grid, in its own colour
     this._$("f-grid").classList.toggle("export", grid !== null && grid <= -c.min_flow);
-    const home = grid === null || output === null ? null : grid + output;
+    const home = this._homeNow(grid, output);
     this._text("home", this._watts(home));
 
     if (this._consumers.length) this._renderConsumers(home);
@@ -3541,15 +3546,40 @@ class BalconySolarCard extends HTMLElement {
     return { pos, neg };
   }
 
-  // Share of today's home consumption that came from the inverter and not from the grid.
-  // Home consumption = inverter output + drawn from the grid - fed into the grid.
+  // Home consumption right now: its own sensor, otherwise grid plus inverter output
+  _homeNow(grid, output) {
+    if (this._config.home_power) return this._power("home_power");
+    return grid === null || output === null ? null : grid + Math.abs(output);
+  }
+
+  // Averages of the home consumption: its own sensor, and calculated where that has none
+  // (for example before it was created); null without any
+  _homeSeries(series) {
+    const c = this._config;
+    const grid = series[c.grid_power];
+    const output = series[c.plug_power || c.ps_output];
+    const home = new Map();
+    if (grid && output) {
+      const out = new Map(output);
+      for (const [t, v] of grid) home.set(t, Math.abs(out.get(t) ?? 0) + v);
+    }
+    for (const [t, v] of series[c.home_power] ?? []) home.set(t, v);
+    return home.size ? [...home].sort(([a], [b]) => a - b) : null;
+  }
+
+  // Share of today's home consumption that did not come from the grid.
+  // Home consumption = its own sensor, otherwise inverter output + drawn from the grid - fed into the grid.
   _renderSelfSufficiency() {
     const c = this._config;
     const output = c.plug_power || c.ps_output;
     const split = this._solar?.split;
     let share = null;
     const grid = this._gridToday();
-    if (split && output && this._hass.states[output]?.attributes.state_class && grid.pos !== null && grid.neg !== null) {
+    if (c.home_power && this._solar?.series?.[c.home_power]?.length && grid.pos !== null) {
+      // W in steps of 5 minutes -> kWh
+      const home = this._homeSeries(this._solar.series).reduce((sum, [, v]) => sum + v, 0) / 12000;
+      if (home > 0) share = Math.min(100, Math.max(0, ((home - grid.pos) / home) * 100));
+    } else if (split && output && this._hass.states[output]?.attributes.state_class && grid.pos !== null && grid.neg !== null) {
       const out = split[output] ?? { pos: 0, neg: 0 };
       // A plug may count its output as negative
       const produced = out.pos + out.neg;
@@ -3596,7 +3626,7 @@ class BalconySolarCard extends HTMLElement {
     // The averages belong to the middle of their 5 minutes, or of their hour for older days
     let half = 150000;
     if (day) {
-      const ids = [...new Set([...this._chartSolar(), ...this._chartBattery().map(([id]) => id), output, grid])].filter(Boolean);
+      const ids = [...new Set([...this._chartSolar(), ...this._chartBattery().map(([id]) => id), output, grid, c.home_power])].filter(Boolean);
       this._loadDay(ids, day);
       series = this._day?.key === `${ids.join(",")}|${this._dayMeters().join(",")}|${day}` ? this._day.series : null;
       if (series) half = this._day.interval / 2;
@@ -3615,14 +3645,15 @@ class BalconySolarCard extends HTMLElement {
     let times = [];
     if (series) {
       const maps = Object.fromEntries(Object.entries(series).map(([id, rows]) => [id, new Map(rows)]));
-      times = [...new Set([...solarIds, ...batteryIds.map(([id]) => id), output, grid].flatMap((id) => (series[id] ?? []).map(([t]) => t)))].sort((a, b) => a - b);
+      times = [...new Set([...solarIds, ...batteryIds.map(([id]) => id), output, grid, c.home_power].flatMap((id) => (series[id] ?? []).map(([t]) => t)))].sort((a, b) => a - b);
       if (solarIds.length) lines.solar = times.map((t) => [t, solarIds.reduce((sum, id) => sum + Math.abs(maps[id].get(t) ?? 0), 0)]);
       if (batteryIds.length) lines.battery = times.map((t) => [t, batteryIds.reduce((sum, [id, sign]) => sum + sign * Math.abs(maps[id].get(t) ?? 0), 0)]);
       if (series[grid]) {
         const at = times.filter((t) => maps[grid].has(t));
         lines.grid = at.map((t) => [t, maps[grid].get(t)]);
-        if (series[output]) lines.home = at.map((t) => [t, Math.abs(maps[output].get(t) ?? 0) + maps[grid].get(t)]);
       }
+      const homeLine = this._homeSeries(series);
+      if (homeLine) lines.home = homeLine;
       // What the inverter delivers; a plug may count it as negative
       if (series[output]) lines.output = series[output].map(([t, v]) => [t, Math.abs(v)]);
     }
@@ -3684,8 +3715,9 @@ class BalconySolarCard extends HTMLElement {
     const drawn = meter("grid_energy_in") ?? total("grid", 1);
     const fed = meter("grid_energy_out") ?? total("grid", -1);
     const byMeter = ["energy_year", "grid_energy_in", "grid_energy_out"].some((key) => meter(key) !== null);
-    // Home consumption is what the inverter delivered and what came from the grid, less what went into it
-    const home = byMeter && inverter !== null && drawn !== null && fed !== null ? inverter + drawn - fed : total("home");
+    // Home consumption is what the inverter delivered and what came from the grid, less what went into it,
+    // unless it has a sensor of its own
+    const home = !series?.[c.home_power]?.length && byMeter && inverter !== null && drawn !== null && fed !== null ? inverter + drawn - fed : total("home");
     const sums = [["Solar", total("solar")], ["Inverter", inverter], ["Home consumption", home], ["From grid", drawn], ["Feed-in", fed]]
       .filter(([, kwh]) => kwh !== null);
     const sum = this._$("chart-sum");
@@ -3712,7 +3744,7 @@ class BalconySolarCard extends HTMLElement {
       solar: c.solar_power ? this._power("solar_power") : total(this._solarKeys(c.noah_solar).map((key) => this._power(key)).map((v) => (v === null ? null : Math.abs(v)))),
       battery: total(battery),
       grid,
-      home: grid === null || output === null ? null : grid + Math.abs(output),
+      home: this._homeNow(grid, output),
       output: output === null ? null : Math.abs(output),
     };
   }
@@ -4285,6 +4317,7 @@ const LABELS = {
   grid_power: "Grid meter power (negative when exporting)",
   grid_energy_in: "Energy meter drawn from the grid (kWh, optional, more precise)",
   grid_energy_out: "Energy meter fed into the grid (kWh, optional, more precise)",
+  home_power: "Home consumption power (optional; without it, inverter output plus grid)",
 };
 
 for (const slot of CONSUMER_SLOTS) {
@@ -4408,7 +4441,7 @@ const SCHEMA = [
   ]),
   section("Battery at the battery port", [...entityFields("delta_"), ...capacityFields("delta_")]),
   section("Battery at the solar inputs (optional)", [...entityFields("noah_"), ...capacityFields("noah_")]),
-  section("Grid", entityFields("grid_")),
+  section("Grid", [...entityFields("grid_"), ...entityFields("home_")]),
   section(
     "Power consumers (optional)",
     [
@@ -4458,7 +4491,7 @@ const CHART_SCHEMA = [
   sectionOf("Battery at the battery port", ["delta_battery", "delta_solar_1", "delta_solar_2", "delta_level", "delta_main_level", "delta_extra_level", "delta_capacity_main", "delta_capacity_extra"]),
   sectionOf("Battery at the solar inputs (optional)", ["noah_solar", "noah_energy_today", "noah_charge", "noah_discharge", "noah_level",
     "noah_level_1", "noah_level_2", "noah_level_3", "noah_level_4", "noah_capacity_1", "noah_capacity_2", "noah_capacity_3", "noah_capacity_4"]),
-  sectionOf("Grid", ["grid_power", "grid_energy_in", "grid_energy_out"]),
+  sectionOf("Grid", ["grid_power", "grid_energy_in", "grid_energy_out", "home_power"]),
   sectionOf("Smart plug (e.g. Shelly Plug)", ["plug_power", "energy_today", "energy_month", "energy_year"]),
   SCHEMA.find((field) => field.title === "Colours (empty: colours of your theme)"),
 ];
@@ -4526,6 +4559,7 @@ const requiredEntities = (config) => {
     if (c.delta_battery !== "none") keys.push("ps_battery");
   }
   keys.push(c.plug_power ? "plug_power" : "ps_output", "grid_power");
+  if (c.home_power) keys.push("home_power");
   return keys;
 };
 

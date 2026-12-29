@@ -2,6 +2,10 @@
 
 All notable changes to the Balcony Solar Card Overengineered, called EcoFlow PowerStream Card up to version 1.30.0. Each version has a GitHub release with the same number, for example `v1.29.0`.
 
+## 2.22.0
+
+- New: `home_power`, an optional sensor of the home consumption (in the editor under **Grid**). With it, a tap on Home consumption opens its history, and the untracked consumption, self-sufficiency and the day chart use it instead of the calculated value. The README has a template sensor for those who have none yet.
+
 ## 2.21.1
 
 - Fixed: without a battery at the solar inputs, the grey line of the missing battery covered the moving dots between the panels on solar input 2 and the inverter.

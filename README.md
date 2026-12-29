@@ -52,7 +52,7 @@ It shows:
 - the Noah batteries: total level, each battery, temperature and charging or discharging power (once you set the Noah entities)
 - the energy measured by a smart plug (e.g. Shelly Plug) today, this month and this year
 - the power drawn from or exported to the grid; when you export, the line runs from Home to the grid in its own colour
-- the current consumption of your home, calculated as grid power plus PowerStream output
+- the current consumption of your home, calculated as grid power plus PowerStream output, or from your own sensor (`home_power`)
 - the power the PowerStream is set to deliver (with an optional slider)
 - the current power of all panels together (optional)
 - the solar energy of all panels today (optional)
@@ -64,7 +64,7 @@ It shows:
 - the last 7 days as bars of solar energy, energy from the grid and feed-in (optional)
 - the state of health or charge cycles of the batteries (once you set their sensors)
 
-Click any box except Home consumption to open the entity's history.
+Click any box to open the entity's history. Home consumption needs its own sensor for that, see [Home consumption](#home-consumption).
 
 ## Installation
 
@@ -490,7 +490,7 @@ The card only sees a new report when a value changes. A solar input that stays a
 
 `show_self_sufficiency: true` shows the share of today's home consumption that did not come from the grid. It needs `grid_power` and the inverter output (`plug_power`, otherwise `inverter_output`). Like the solar energy, it is calculated from the 5-minute averages since midnight:
 
-- home consumption = inverter output + drawn from the grid − exported
+- home consumption = inverter output + drawn from the grid − exported, or the sensor `home_power`
 - self-sufficiency = (inverter output − exported) ÷ home consumption
 
 `show_grid_energy: true` and `show_feed_in: true` show the energy drawn from and fed into the grid today, from the same averages of `grid_power`.
@@ -574,7 +574,7 @@ battery_tap_action:
   action: none
 ```
 
-The options are `solar_tap_action` (the panels), `battery_tap_action` and `port_tap_action` (the batteries), `inverter_tap_action`, `home_tap_action` and `grid_tap_action`. The actions are `more-info` (with `entity` for another sensor), `navigate`, `url`, `perform-action`, `toggle`, `assist` and `none`. **Home consumption** has no sensor, so a tap on it only does something with `home_tap_action`. In the editor they are under **Tap actions**.
+The options are `solar_tap_action` (the panels), `battery_tap_action` and `port_tap_action` (the batteries), `inverter_tap_action`, `home_tap_action` and `grid_tap_action`. The actions are `more-info` (with `entity` for another sensor), `navigate`, `url`, `perform-action`, `toggle`, `assist` and `none`. A tap on **Home consumption** only does something with `home_power` or `home_tap_action`. In the editor they are under **Tap actions**.
 
 ### Moving dots
 
@@ -604,6 +604,7 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 | `solar_power` | none; **Solar now** is the sum of the solar inputs. With it, **Solar now** shows this sensor and opens its history when clicked; without it, a click opens the sensor of the only solar input, if there is just one |
 | `energy_today`, `energy_month`, `energy_year` | none; these totals show "–" |
 | `grid_power` | none; the grid and the home consumption show "–" |
+| `home_power` | none; the home consumption is `grid_power` plus the inverter output, and a tap on it opens no history |
 | `grid_energy_in`, `grid_energy_out` | grid energy today and in the week view is added up from `grid_power` |
 | `battery_solar` | none; the panels on the battery show "–" |
 | `battery_energy_today` | none; calculated from `battery_solar` if that is set |
@@ -621,6 +622,26 @@ The visual editor checks the sensors the diagram needs: the solar inputs in use,
 `inverter_battery` must be positive when the Delta 2 Max feeds the PowerStream and negative when it is being charged.
 
 `grid_power` must be positive when you draw power from the grid and negative when you export it. While you export, the line between Home and the grid runs towards the grid in the feed-in colour.
+
+### Home consumption
+
+Without a sensor, the card adds `grid_power` and the inverter output. A calculated value has no history in Home Assistant, so there is nothing to open. Set `home_power` to a power sensor of your home consumption (W or kW), and the box shows that sensor and opens its history. **Untracked**, the consumers' shares, self-sufficiency and the day chart use it too. For times before the sensor existed, the chart shows the calculated value.
+
+If you have no such sensor, this one in `configuration.yaml` calculates the same value as the card and records it:
+
+```yaml
+template:
+  - sensor:
+      - name: Home consumption
+        unique_id: balcony_home_consumption
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: "{{ states('sensor.YOUR_GRID_METER_POWER') | float + states('sensor.YOUR_SHELLY_POWER') | float | abs }}"
+        availability: "{{ has_value('sensor.YOUR_GRID_METER_POWER') and has_value('sensor.YOUR_SHELLY_POWER') }}"
+```
+
+Without a smart plug, use the sensor of `inverter_output` in place of `sensor.YOUR_SHELLY_POWER`. Both sensors must report in W.
 
 ### How solar energy today is calculated
 

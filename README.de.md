@@ -52,7 +52,7 @@ Die Karte zeigt:
 - die Noah-Akkus: Ladestand gesamt, jeder einzelne Akku, Temperatur und Lade- oder Entladeleistung (sobald du die Noah-Entitäten eingetragen hast)
 - die von einer smarten Steckdose (z. B. Shelly Plug) gemessene Energie von heute, diesem Monat und diesem Jahr
 - die Leistung, die du aus dem Netz beziehst oder einspeist; beim Einspeisen läuft die Linie vom Haus zum Netz, in einer eigenen Farbe
-- den aktuellen Hausverbrauch, berechnet aus Netzleistung plus Ausgangsleistung des PowerStream
+- den aktuellen Hausverbrauch, berechnet aus Netzleistung plus Ausgangsleistung des PowerStream oder aus deinem eigenen Sensor (`home_power`)
 - die am PowerStream eingestellte Leistung (auf Wunsch mit Regler)
 - die aktuelle Leistung aller Module zusammen (optional)
 - die Solarenergie aller Module von heute (optional)
@@ -64,7 +64,7 @@ Die Karte zeigt:
 - die letzten 7 Tage als Balken mit Solarenergie, Netzbezug und Einspeisung (optional)
 - den Gesundheitszustand oder die Ladezyklen der Akkus (sobald du ihre Sensoren eingetragen hast)
 
-Ein Klick auf ein Feld öffnet den Verlauf der Entität. Nur beim Hausverbrauch geht das nicht.
+Ein Klick auf ein Feld öffnet den Verlauf der Entität. Der Hausverbrauch braucht dafür einen eigenen Sensor, siehe [Hausverbrauch](#hausverbrauch).
 
 ## Installation
 
@@ -490,7 +490,7 @@ Die Karte sieht eine neue Meldung nur, wenn sich ein Wert ändert. Ein Solareing
 
 `show_self_sufficiency: true` zeigt den Anteil des heutigen Hausverbrauchs, der nicht aus dem Netz kam. Dafür braucht die Karte `grid_power` und die Ausgangsleistung des Wechselrichters (`plug_power`, sonst `inverter_output`). Wie die Solarenergie wird sie aus den 5-Minuten-Mittelwerten seit Mitternacht berechnet:
 
-- Hausverbrauch = Ausgangsleistung des Wechselrichters + Netzbezug − Einspeisung
+- Hausverbrauch = Ausgangsleistung des Wechselrichters + Netzbezug − Einspeisung, oder der Sensor `home_power`
 - Autarkie = (Ausgangsleistung des Wechselrichters − Einspeisung) ÷ Hausverbrauch
 
 `show_grid_energy: true` und `show_feed_in: true` zeigen die heute aus dem Netz bezogene und eingespeiste Energie, aus denselben Mittelwerten von `grid_power`.
@@ -574,7 +574,7 @@ battery_tap_action:
   action: none
 ```
 
-Die Optionen sind `solar_tap_action` (die Solarmodule), `battery_tap_action` und `port_tap_action` (die Akkus), `inverter_tap_action`, `home_tap_action` und `grid_tap_action`. Die Aktionen sind `more-info` (mit `entity` für einen anderen Sensor), `navigate`, `url`, `perform-action`, `toggle`, `assist` und `none`. **Hausverbrauch** hat keinen Sensor, ein Tippen darauf tut also nur mit `home_tap_action` etwas. Im Editor stehen sie unter **Aktionen beim Tippen**.
+Die Optionen sind `solar_tap_action` (die Solarmodule), `battery_tap_action` und `port_tap_action` (die Akkus), `inverter_tap_action`, `home_tap_action` und `grid_tap_action`. Die Aktionen sind `more-info` (mit `entity` für einen anderen Sensor), `navigate`, `url`, `perform-action`, `toggle`, `assist` und `none`. Ein Tippen auf **Hausverbrauch** tut nur mit `home_power` oder `home_tap_action` etwas. Im Editor stehen sie unter **Aktionen beim Tippen**.
 
 ### Bewegte Punkte
 
@@ -604,6 +604,7 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 | `solar_power` | keine; **Solar jetzt** ist die Summe der Solareingänge. Mit ihr zeigt **Solar jetzt** diesen Sensor und öffnet bei einem Klick seinen Verlauf; ohne sie öffnet ein Klick den Sensor des einzigen Solareingangs, falls es nur einen gibt |
 | `energy_today`, `energy_month`, `energy_year` | keine; diese Summen zeigen „–“ |
 | `grid_power` | keine; Netz und Hausverbrauch zeigen „–“ |
+| `home_power` | keine; der Hausverbrauch ist `grid_power` plus die Ausgangsleistung des Wechselrichters, und ein Tippen darauf öffnet keinen Verlauf |
 | `grid_energy_in`, `grid_energy_out` | die Netzenergie von heute und in der Wochenansicht wird aus `grid_power` aufsummiert |
 | `battery_solar` | keine; die Module am Akku zeigen „–“ |
 | `battery_energy_today` | keine; wird aus `battery_solar` berechnet, falls eingetragen |
@@ -621,6 +622,26 @@ Der visuelle Editor prüft die Sensoren, die das Diagramm braucht: die genutzten
 `inverter_battery` muss positiv sein, wenn der Delta 2 Max den PowerStream speist, und negativ, wenn er geladen wird.
 
 `grid_power` muss positiv sein, wenn du Strom aus dem Netz beziehst, und negativ, wenn du einspeist. Beim Einspeisen läuft die Linie zwischen Haus und Netz in der Farbe der Einspeisung zum Netz.
+
+### Hausverbrauch
+
+Ohne Sensor addiert die Karte `grid_power` und die Ausgangsleistung des Wechselrichters. Ein berechneter Wert hat in Home Assistant keinen Verlauf, es gibt also nichts zu öffnen. Trage bei `home_power` einen Leistungssensor deines Hausverbrauchs ein (W oder kW), dann zeigt das Feld diesen Sensor und öffnet seinen Verlauf. **Nicht erfasst**, die Anteile der Verbraucher, die Autarkie und das Tagesdiagramm nutzen ihn auch. Für die Zeit, bevor es den Sensor gab, zeigt das Diagramm den berechneten Wert.
+
+Hast du keinen solchen Sensor, berechnet dieser in der `configuration.yaml` denselben Wert wie die Karte und zeichnet ihn auf:
+
+```yaml
+template:
+  - sensor:
+      - name: Hausverbrauch
+        unique_id: balcony_home_consumption
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: "{{ states('sensor.DEIN_STROMZAEHLER_LEISTUNG') | float + states('sensor.DEINE_SHELLY_LEISTUNG') | float | abs }}"
+        availability: "{{ has_value('sensor.DEIN_STROMZAEHLER_LEISTUNG') and has_value('sensor.DEINE_SHELLY_LEISTUNG') }}"
+```
+
+Ohne smarte Steckdose nimmst du statt `sensor.DEINE_SHELLY_LEISTUNG` den Sensor von `inverter_output`. Beide Sensoren müssen in W messen.
 
 ### So wird die Solarenergie von heute berechnet
 
